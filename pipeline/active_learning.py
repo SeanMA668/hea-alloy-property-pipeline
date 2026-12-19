@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import re
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -32,6 +31,7 @@ from scipy.stats import norm, spearmanr
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import RBF, ConstantKernel, WhiteKernel
 from sklearn.model_selection import LeaveOneOut
+
 from pipeline import paths as P
 
 ELS = ["W", "Mo", "Ta", "Nb", "V"]
@@ -108,25 +108,25 @@ def main(argv=None):
     m_split = gp(args.seed).fit(X, y_split)
     m_sol = gp(args.seed).fit(X, y_sol)
 
-    P = pool(20000, rng)
-    mu, sd = m_split.predict(P, return_std=True)
+    cand = pool(20000, rng)
+    mu, sd = m_split.predict(cand, return_std=True)
     sd = sd * cv_split["calib"]  # calibrated to leave-one-out errors
-    sol = m_sol.predict(P)
+    sol = m_sol.predict(cand)
     p_good = norm.cdf((SPLIT_GOAL - mu) / np.maximum(sd, 1e-6))
     feasible = sol >= SOLIDUS_MIN
 
     # Exploit: highest P(split < goal) among feasible, spread out in composition
     order = np.argsort(-np.where(feasible, p_good, -1))
     top = order[:400]
-    pick = [top[i] for i in farthest(P[top], X, args.batch - 1)]
+    pick = [top[i] for i in farthest(cand[top], X, args.batch - 1)]
     # Explore: most uncertain feasible point, away from data and picks
     unc = np.argsort(-np.where(feasible, sd, -1))[:400]
-    pick += [unc[farthest(P[unc], np.vstack([X, P[pick]]), 1)[0]]]
+    pick += [unc[farthest(cand[unc], np.vstack([X, cand[pick]]), 1)[0]]]
 
     rnd = next_round()
     rows = []
     for k, i in enumerate(pick, 1):
-        pct = {e: round(100 * P[i, j], 1) for j, e in enumerate(ELS) if e != "W"}
+        pct = {e: round(100 * cand[i, j], 1) for j, e in enumerate(ELS) if e != "W"}
         pct["W"] = round(100 - sum(pct.values()), 1)
         rows.append({"id": f"R{rnd}-{k}", "role": "explore" if k == len(pick) else "exploit",
                      **{e: pct[e] for e in ELS},

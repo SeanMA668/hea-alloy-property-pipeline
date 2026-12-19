@@ -65,6 +65,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 ignore = [
     "E501",   # long lines: many report strings are deliberately one table row per line
     "E741",   # 'l' / 'I' names follow the physics notation in a few places
+    "E731",   # small named lambdas in report builders
     "B905",   # zip() without strict=: inputs are same-length by construction
 ]
 

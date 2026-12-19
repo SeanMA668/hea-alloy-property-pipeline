@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
 from pipeline import paths as P
 
 # Compositions entered in Thermo-Calc (mole %, W = balance); see hea_model results.md
@@ -142,7 +143,7 @@ def main(argv=None):
         L.append("| # | Alloy | Liquidus (°C) | T at 50 % solid (°C) | T at 90 % solid (°C) | "
                  "Last liquid (°C) | Freezing range (°C) | Equilibrium solidus (°C) |")
         L.append("|---:|---|---:|---:|---:|---:|---:|---:|")
-        for n, label, comp, s, eq in scheil:
+        for n, _label, comp, s, eq in scheil:
             eq_sol = f"{eq['solidus']:.0f}" if eq else "-"
             L.append(f"| {n} | {comp} | {s['liquidus']:.0f} | {s['t50']:.0f} | {s['t90']:.0f} | "
                      f"{s['t_end']:.0f} (at {100 * s['fs_end']:.0f} % solid) | "

@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import io
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -72,10 +71,10 @@ def main(argv=None):
     m_split = al.gp(a.seed).fit(X, d["split_C"].to_numpy())
     m_sol = al.gp(a.seed).fit(X, d["solidus_C"].to_numpy())
 
-    P = al.pool(20000, rng)
-    mu, sd = m_split.predict(P, return_std=True)
+    cand = al.pool(20000, rng)
+    mu, sd = m_split.predict(cand, return_std=True)
     sd = sd * cv_split["calib"]
-    sol = m_sol.predict(P)
+    sol = m_sol.predict(cand)
     p_good = norm.cdf((al.SPLIT_GOAL - mu) / np.maximum(sd, 1e-6))
     feas = np.where((p_good >= P_MIN) & (sol >= al.SOLIDUS_MIN))[0]
 
@@ -83,22 +82,22 @@ def main(argv=None):
     from pymatgen.core import Element
     M = np.array([float(Element(e).atomic_mass) for e in ELS])
     V = M / np.array([float(Element(e).density_of_solid) / 1000 for e in ELS])
-    rho = (P @ M) / (P @ V)
-    Pf = P[feas]
+    rho = (cand @ M) / (cand @ V)
+    Pf = cand[feas]
     with contextlib.redirect_stdout(io.StringIO()):
         F = hm.compute_features_general([ELS] * len(Pf), [list(r) for r in Pf])
     ysm = strength_model(a.seed)
     Xs = np.column_stack([F[hm.FEATURES].to_numpy(), rho[feas], np.full(len(Pf), YS_T)])
-    ys = np.full(len(P), np.nan)
+    ys = np.full(len(cand), np.nan)
     ys[feas] = ysm.predict(Xs)
 
     # Pareto front on (solidus up, density down, strength up), spread out
     front = feas[pareto(np.column_stack([sol[feas], -rho[feas], ys[feas]]))]
     n_exp = a.batch - a.explore
-    picks = [front[i] for i in al.farthest(P[front], X, min(n_exp, len(front)))]
+    picks = [front[i] for i in al.farthest(cand[front], X, min(n_exp, len(front)))]
     unc = np.where(sol >= al.SOLIDUS_MIN)[0]
     unc = unc[np.argsort(-sd[unc])][:400]
-    picks += [unc[i] for i in al.farthest(P[unc], np.vstack([X, P[picks]]), a.explore)]
+    picks += [unc[i] for i in al.farthest(cand[unc], np.vstack([X, cand[picks]]), a.explore)]
 
     old = P.ROUNDS / f"calphad_round{al.next_round() - 1}_points.csv"
     rnd = al.next_round()
@@ -106,7 +105,7 @@ def main(argv=None):
         rnd -= 1   # previous round file was never run: replace it
     rows = []
     for k, i in enumerate(picks, 1):
-        pct = {e: round(100 * P[i, j], 1) for j, e in enumerate(ELS) if e != "W"}
+        pct = {e: round(100 * cand[i, j], 1) for j, e in enumerate(ELS) if e != "W"}
         pct["W"] = round(100 - sum(pct.values()), 1)
         rows.append({"id": f"R{rnd}-{k}", "role": "explore" if k > n_exp else "pareto",
                      **{e: pct[e] for e in ELS},
@@ -126,7 +125,7 @@ def main(argv=None):
          "## Goals\n",
          f"Keep only compositions predicted single-phase BCC (calibrated P(split < "
          f"{al.SPLIT_GOAL:.0f} °C) ≥ {P_MIN}) with solidus ≥ {al.SOLIDUS_MIN:.0f} °C: "
-         f"{len(feas)} of {len(P)} random compositions qualify. Among those, the "
+         f"{len(feas)} of {len(cand)} random compositions qualify. Among those, the "
          f"{len(front)} on the Pareto front of **solidus (higher)**, **density (lower)** and "
          f"**yield strength at {YS_T} °C (higher)** are candidates; {n_exp} spread-out ones "
          f"are picked, plus {a.explore} explore points where the split model is least certain.\n",

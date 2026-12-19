@@ -51,9 +51,21 @@ COMMANDS: dict[str, tuple[str, str, str]] = {
 # dependency order. Proposal scripts (active-learning, study-design) are excluded because
 # each run writes a new round file.
 REPORT_ORDER = [
-    "study-results", "figures", "finalists", "sensitivity", "cost", "ashby", "strength",
-    "ductility", "creep", "mlip-strength", "mlip-planar", "mlip-alloy-d", "mobo",
-    "benchmark", "dashboard",
+    "study-results",
+    "figures",
+    "finalists",
+    "sensitivity",
+    "cost",
+    "ashby",
+    "strength",
+    "ductility",
+    "creep",
+    "mlip-strength",
+    "mlip-planar",
+    "mlip-alloy-d",
+    "mobo",
+    "benchmark",
+    "dashboard",
 ]
 
 

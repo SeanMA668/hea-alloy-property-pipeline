@@ -286,7 +286,8 @@ def parity_figure(out=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from pipeline.figures import BLUE, ORANGE, INK, INK2, MUTED  # also sets rcParams
+
+    from pipeline.figures import BLUE, INK, INK2, MUTED, ORANGE  # also sets rcParams
 
     out = out or P.FIGURES / "strength_parity.png"
     v = validation_table()

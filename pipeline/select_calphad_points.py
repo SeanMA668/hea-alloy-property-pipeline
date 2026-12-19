@@ -23,8 +23,8 @@ import numpy as np
 import pandas as pd
 
 from pipeline import hea_model as hm
-from pipeline.hea_properties import CANDIDATES
 from pipeline import paths as P
+from pipeline.hea_properties import CANDIDATES
 
 ELS = hm.ELEMENTS  # W, Mo, Ta, Nb, V
 

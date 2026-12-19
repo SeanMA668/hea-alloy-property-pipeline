@@ -128,8 +128,12 @@ def _matching_study_alloy(comp: dict[str, float]) -> pd.Series | None:
 def _gp_block(name: str, x: np.ndarray) -> dict[str, float]:
     model, cv = _surrogates()[name]
     mu, sd = model.predict(x, return_std=True)
-    return {"mean_C": float(mu[0]), "sd_C": float(sd[0] * cv["calib"]),
-            "loo_mae_C": float(cv["mae"]), "calibration_factor": float(cv["calib"])}
+    return {
+        "mean_C": float(mu[0]),
+        "sd_C": float(sd[0] * cv["calib"]),
+        "loo_mae_C": float(cv["mae"]),
+        "calibration_factor": float(cv["calib"]),
+    }
 
 
 # ---------------- public API ----------------
@@ -161,9 +165,12 @@ def predict(
 
     match = _matching_study_alloy(comp)
     if match is not None:
-        out["thermocalc"] = {"alloy": str(match["alloy"]), "solidus_C": float(match["solidus_C"]),
-                             "split_C": float(match["split_C"]),
-                             "single_phase_500C": bool(match["single_phase_500C"])}
+        out["thermocalc"] = {
+            "alloy": str(match["alloy"]),
+            "solidus_C": float(match["solidus_C"]),
+            "split_C": float(match["split_C"]),
+            "single_phase_500C": bool(match["single_phase_500C"]),
+        }
 
     # Surrogates
     tm_C: float | None = float(match["solidus_C"]) if match is not None else None
@@ -172,7 +179,8 @@ def predict(
         sol = _gp_block("solidus", x)
         split = _gp_block("split", x)
         split["p_single_phase_to_550C"] = float(
-            norm.cdf((al.SPLIT_GOAL - split["mean_C"]) / max(split["sd_C"], 1e-6)))
+            norm.cdf((al.SPLIT_GOAL - split["mean_C"]) / max(split["sd_C"], 1e-6))
+        )
         out["solidus"], out["split"] = sol, split
         dmin = float(np.min(np.linalg.norm(_surrogates()["X"] - x, axis=1)))
         out["domain"] = {
@@ -186,15 +194,20 @@ def predict(
         out["gamma_usf_Jm2"] = {"mean": float(mu_u[0]), "sd": float(sd_u[0])}
 
     out["density_gcc"] = float(density(list(ELEMENTS), x[0]))
-    out["yield_strength_MPa"] = {f"{t:g}C": S.yield_strength(comp, T_K=float(t) + 273.15)
-                                 for t in temperatures_C}
+    out["yield_strength_MPa"] = {
+        f"{t:g}C": S.yield_strength(comp, T_K=float(t) + 273.15) for t in temperatures_C
+    }
 
     m = D.metrics(comp)
     out["ductility"] = {
-        "pugh_BG": float(m["pugh_BG"]), "cauchy_GPa": float(m["cauchy_GPa"]),
-        "VEC": float(m["VEC"]), "poisson": float(m["poisson"]),
-        "B_GPa": float(m["B_GPa"]), "G_GPa": float(m["G_GPa"]),
-        "pugh_above_1p75": bool(m["pugh_ductile"]), "cauchy_positive": bool(m["cauchy_ductile"]),
+        "pugh_BG": float(m["pugh_BG"]),
+        "cauchy_GPa": float(m["cauchy_GPa"]),
+        "VEC": float(m["VEC"]),
+        "poisson": float(m["poisson"]),
+        "B_GPa": float(m["B_GPa"]),
+        "G_GPa": float(m["G_GPa"]),
+        "pugh_above_1p75": bool(m["pugh_ductile"]),
+        "cauchy_positive": bool(m["cauchy_ductile"]),
         "vec_below_4p5": bool(m["vec_ductile"]),
     }
 
@@ -202,8 +215,11 @@ def predict(
         ref = _study().set_index("alloy").loc[C.REF]
         ref_comp = {e: float(ref[e]) for e in ELEMENTS}
         ref_tm = float(ref["solidus_C"]) + 273.15
-        creep: dict[str, Any] = {"reference": C.REF, "solidus_source": tm_source,
-                                 "Q_kJmol": float(C.activation_energy(tm_C + 273.15) / 1e3)}
+        creep: dict[str, Any] = {
+            "reference": C.REF,
+            "solidus_source": tm_source,
+            "Q_kJmol": float(C.activation_energy(tm_C + 273.15) / 1e3),
+        }
         for tc in C.T_C:
             T = tc + 273.15
             ls = C.log_creep_strength(comp, tm_C + 273.15, T) - C.log_creep_strength(ref_comp, ref_tm, T)
@@ -213,7 +229,9 @@ def predict(
         out["creep"] = creep
 
     cm = alloy_metrics(pd.DataFrame([comp])).iloc[0]
-    out["cost"] = {"usd_per_kg_2025": float(cm["cost_2025"]),
-                   "usd_per_kg_W_oct2026": float(cm["cost_W2026"]),
-                   "eu_supply_risk": float(cm["sr_eu"])}
+    out["cost"] = {
+        "usd_per_kg_2025": float(cm["cost_2025"]),
+        "usd_per_kg_W_oct2026": float(cm["cost_W2026"]),
+        "eu_supply_risk": float(cm["sr_eu"]),
+    }
     return out

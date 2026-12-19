@@ -77,8 +77,7 @@ def test_study_alloy_matches_thermocalc_and_reports(r5_13):
         assert r5_13["ductility"][k] == pytest.approx(duct[k], rel=1e-9)
 
     for t in (25, 1000, 1300):
-        assert r5_13["yield_strength_MPa"][f"{t}C"] == pytest.approx(
-            S.yield_strength(R5_13, T_K=t + 273.15))
+        assert r5_13["yield_strength_MPa"][f"{t}C"] == pytest.approx(S.yield_strength(R5_13, T_K=t + 273.15))
 
 
 def test_reference_alloy_creep_is_one():

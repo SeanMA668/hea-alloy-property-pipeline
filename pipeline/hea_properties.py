@@ -85,7 +85,6 @@ def main(argv=None):
     df = load(DATA)
     YS, HV, T = col(df, "YS (MPa)"), col(df, "HV"), col(df, "Test temperature")
     TT, MS, ED = col(df, "Type of test"), col(df, "Microstructure"), col(df, "Exp. Density")
-    in_sys = df["system"].isin(["Mo-Nb-Ta-V-W", "Mo-Nb-Ta-W"])
 
     # ---- density check ------------------------------------------------------
     d = df[df[ED].notna()].drop_duplicates("FORMULA")
