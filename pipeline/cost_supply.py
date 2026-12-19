@@ -115,7 +115,7 @@ def pareto(df: pd.DataFrame, maximise: list[str], minimise: list[str]) -> np.nda
 FINALISTS = ["R5-1", "R5-2", "R5-13", "R5-4"]
 
 
-def main():
+def main() -> None:
     d = alloy_metrics(pd.read_csv(P.CALPHAD / "study_results.csv"))
     sp = d[d["single_phase_500C"]].copy()
     sp["pareto3"] = pareto(sp, ["solidus_C"], ["density_gcc", "cost_2025"])

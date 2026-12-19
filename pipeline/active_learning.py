@@ -39,13 +39,13 @@ SPLIT_GOAL = 550.0      # want the split below this (C)
 SOLIDUS_MIN = 2450.0    # and a solidus at least this high (C)
 
 
-def gp(seed):
+def gp(seed: int) -> GaussianProcessRegressor:
     k = (ConstantKernel(1.0) * RBF(length_scale=[0.2] * len(ELS), length_scale_bounds=(0.02, 5))
          + WhiteKernel(0.1, (1e-4, 1)))
     return GaussianProcessRegressor(k, normalize_y=True, n_restarts_optimizer=5, random_state=seed)
 
 
-def loo(X, y, seed):
+def loo(X: np.ndarray, y: np.ndarray, seed: int) -> dict[str, float]:
     """Leave-one-out predictions. 'calib' rescales the model's own uncertainty so that
     held-out errors are, on average, one standard deviation (GPs fitted on a handful
     of points are usually overconfident)."""
@@ -58,7 +58,7 @@ def loo(X, y, seed):
             "mae_base": float(np.abs(y - y.mean()).mean()), "calib": max(calib, 1.0)}
 
 
-def pool(n, rng, cmin=0.05, cmax=0.35):
+def pool(n: int, rng: np.random.Generator, cmin: float = 0.05, cmax: float = 0.35) -> np.ndarray:
     out = []
     while sum(len(o) for o in out) < n:
         c = cmin + (1 - cmin * len(ELS)) * rng.dirichlet(np.ones(len(ELS)), size=4 * n)
@@ -66,7 +66,7 @@ def pool(n, rng, cmin=0.05, cmax=0.35):
     return np.vstack(out)[:n]
 
 
-def farthest(Xc, ref, k):
+def farthest(Xc: np.ndarray, ref: np.ndarray, k: int) -> list[int]:
     idx = []
     for _ in range(k):
         dmin = np.min(np.linalg.norm(Xc[:, None] - ref[None], axis=2), axis=1)
@@ -94,7 +94,7 @@ def next_round() -> int:
     return max(nums, default=1) + 1
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)

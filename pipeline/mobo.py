@@ -45,14 +45,14 @@ SENSE = np.array([1, 1, -1, -1])          # +1 maximise, -1 minimise
 
 # ---------------- objectives ----------------
 
-def density(X):
+def density(X: np.ndarray) -> np.ndarray:
     from pymatgen.core import Element
     M = np.array([float(Element(e).atomic_mass) for e in ELS])
     V = M / np.array([float(Element(e).density_of_solid) / 1000 for e in ELS])
     return (X @ M) / (X @ V)
 
 
-def strength(X):
+def strength(X: np.ndarray) -> np.ndarray:
     return np.array([yield_strength(dict(zip(ELS, 100 * x)), T_K=T_YS_C + 273.15) for x in X])
 
 
@@ -75,7 +75,7 @@ def _usf_data():
     return np.array(X), g
 
 
-def usf_rom(X):
+def usf_rom(X: np.ndarray) -> np.ndarray:
     e = pd.read_csv(P.DATA / "mlip" / "elemental_planar.csv").set_index("element")
     return X @ e.loc[ELS, "usf_mace"].to_numpy()
 
@@ -121,7 +121,7 @@ class UsfModel:
 
 # ---------------- hypervolume ----------------
 
-def pareto_mask(Y):
+def pareto_mask(Y: np.ndarray) -> np.ndarray:
     """Y in 'larger is better' form."""
     keep = np.ones(len(Y), bool)
     for i in range(len(Y)):
@@ -155,7 +155,7 @@ class HV:
 
 # ---------------- main ----------------
 
-def run(batch=8, seed=0, n_pool=6000, n_mc=24):
+def run(batch: int = 8, seed: int = 0, n_pool: int = 6000, n_mc: int = 24) -> dict:
     rng = np.random.default_rng(seed)
     d = pd.read_csv(P.COMPARISON)
     Xd = d[ELS].to_numpy() / 100
@@ -355,7 +355,7 @@ def report(res) -> str:
     return "\n".join(L)
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)

@@ -37,7 +37,7 @@ T_C = (1100, 1300, 1500)
 N_DEFAULT, KAPPA_DEFAULT, SIGMA_MPA = 4.0, 0.5, 100.0
 
 
-def activation_energy(Tm_K):
+def activation_energy(Tm_K: float | np.ndarray) -> np.ndarray:
     return 17.0 * R * np.asarray(Tm_K, float)       # J/mol
 
 
@@ -47,20 +47,22 @@ def _G_b(comp, T_K, Tm_K, kappa):
     return G, d["b_A"] * 1e-10
 
 
-def log_rate(comp, Tm_K, T_K, sigma_MPa=SIGMA_MPA, n=N_DEFAULT, kappa=KAPPA_DEFAULT):
+def log_rate(comp: dict, Tm_K: float, T_K: float, sigma_MPa: float = SIGMA_MPA,
+             n: float = N_DEFAULT, kappa: float = KAPPA_DEFAULT) -> float:
     """ln(eps_dot) up to the unknown constant ln(A D0)."""
     G, b = _G_b(comp, T_K, Tm_K, kappa)
     return (-activation_energy(Tm_K) / (R * T_K) + np.log(G * b / (K_B * T_K))
             + n * np.log(sigma_MPa * 1e6 / G))
 
 
-def log_creep_strength(comp, Tm_K, T_K, n=N_DEFAULT, kappa=KAPPA_DEFAULT):
+def log_creep_strength(comp: dict, Tm_K: float, T_K: float, n: float = N_DEFAULT,
+                       kappa: float = KAPPA_DEFAULT) -> float:
     """ln(stress for a fixed creep rate), up to a constant: solve the equation for sigma."""
     G, b = _G_b(comp, T_K, Tm_K, kappa)
     return np.log(G) + (activation_energy(Tm_K) / (R * T_K) - np.log(G * b / (K_B * T_K))) / n
 
 
-def table(n=N_DEFAULT, kappa=KAPPA_DEFAULT):
+def table(n: float = N_DEFAULT, kappa: float = KAPPA_DEFAULT) -> pd.DataFrame:
     d = pd.read_csv(P.CALPHAD / "study_results.csv")
     d = d[d["single_phase_500C"]].reset_index(drop=True)
     comps = [{e: r[e] for e in ELEMENTS} for _, r in d.iterrows()]
@@ -78,7 +80,7 @@ def table(n=N_DEFAULT, kappa=KAPPA_DEFAULT):
     return out
 
 
-def sensitivity():
+def sensitivity() -> pd.DataFrame:
     """Does the ranking at 1300 C survive changes to n and kappa?"""
     base = table()["strength_rel_1300C"]
     rows = []
@@ -182,7 +184,7 @@ def report() -> str:
     return "\n".join(L)
 
 
-def main():
+def main() -> None:
     txt = report()
     (P.REPORTS / "creep.md").write_text(txt)
     print(txt)

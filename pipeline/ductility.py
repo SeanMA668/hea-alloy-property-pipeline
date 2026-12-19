@@ -382,7 +382,7 @@ def report() -> str:
     return "\n".join(L)
 
 
-def main():
+def main() -> None:
     study = study_table()
     study.to_csv(P.CALPHAD / "ductility.csv", index=False)
     figure(study, element_table(), validation_alloys())

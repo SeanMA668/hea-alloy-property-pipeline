@@ -48,7 +48,7 @@ def col(df, s):
     return [c for c in df.columns if s in c][0]
 
 
-def density(els, fracs) -> float:
+def density(els: list[str], fracs) -> float:
     """g/cm^3: mass per mole over volume per mole of the pure elements."""
     from pymatgen.core import Element
     mass = sum(x * float(Element(e).atomic_mass) for e, x in zip(els, fracs))
