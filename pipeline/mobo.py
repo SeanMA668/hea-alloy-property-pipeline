@@ -309,6 +309,38 @@ def seed_table():
     return L
 
 
+def check_section(path=None):
+    """Independent check: MACE gamma_usf of proposed compositions vs the prediction made for them."""
+    path = path or P.DATA / "mlip" / "mobo_check_usf.csv"
+    if not path.exists():
+        return []
+    d = pd.read_csv(path)
+    g = d.groupby("alloy").agg(usf=("usf110", "mean"), n=("usf110", "size"),
+                               pred=("pred_usf_Jm2", "first"), sd=("usf_sd_Jm2", "first"),
+                               **{e: (e, "first") for e in ELS}).reset_index()
+    g["rom"] = usf_rom(g[ELS].to_numpy() / g[ELS].to_numpy().sum(1, keepdims=True))
+    g["err"] = g["pred"] - g["usf"]
+    g["z"] = g["err"] / np.sqrt(g["sd"] ** 2 + SQS_SD ** 2 / g["n"])
+    L = ["## Check of the proposal against new MACE calculations\n",
+         "γ_usf computed with MACE-MPA-0 on new SQS cells of the proposed compositions, which are "
+         "not in the Δ-learning training set (`data/mlip/mobo_check_usf.csv`; the prediction "
+         "stored there is the one in the proposal at the time of the run).\n",
+         "| ID | W | Mo | Ta | Nb | V | Predicted (± sd) | MACE SQS | Cells | Error | z | Rule of mixtures |",
+         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for _, r in g.iterrows():
+        L.append(f"| {r['alloy']} | " + " | ".join(f"{r[e]:.1f}" for e in ELS) +
+                 f" | {r['pred']:.2f} ± {r['sd']:.2f} | {r['usf']:.2f} | {r['n']} | {r['err']:+.2f} | "
+                 f"{r['z']:+.1f} | {r['rom']:.2f} |")
+    if len(g) >= 3:
+        rho = spearmanr(g["pred"], g["usf"]).statistic
+        L.append(f"\nn = {len(g)}. Mean absolute error {g['err'].abs().mean():.3f} J/m² "
+                 f"(rule of mixtures {(g['rom'] - g['usf']).abs().mean():.3f}); mean signed error "
+                 f"{g['err'].mean():+.3f}; {int((g['z'].abs() <= 2).sum())} of {len(g)} within 2σ "
+                 f"(σ includes the {SQS_SD:.2f} J/m² single-cell scatter); Spearman ρ {rho:.2f}. "
+                 "Compare with the leave-one-out MAE on the training alloys above.\n")
+    return L
+
+
 def report(res) -> str:
     p, o, lu = res["prop"], res["obs"], res["loo_usf"]
     mae_rom = (lu["rom"] - lu["measured"]).abs().mean()
@@ -380,6 +412,7 @@ def report(res) -> str:
     for _, r in o[o["on_front"]].sort_values("solidus_C", ascending=False).iterrows():
         L.append(f"| {r['alloy']} | {r['solidus_C']:.0f} | {r['YS_1300C_MPa']:.0f} | "
                  f"{r['density_gcc']:.2f} | {r['usf_Jm2']:.2f} |")
+    L += [""] + check_section()
     L += ["", "## Caveats\n",
           "- Only solidus and γ_usf carry uncertainty; strength and density are deterministic model "
           "outputs, so EHVI cannot account for their model error.",
