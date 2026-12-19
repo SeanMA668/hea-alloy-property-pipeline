@@ -192,6 +192,7 @@ python -m pipeline.ashby         # EduPack comparison chart -> reports/ashby.md
 python -m pipeline.strength_model # physics-based strength   -> reports/strength_model.md
 python -m pipeline.mlip_strength  # Vegard check with an ML potential -> reports/mlip_strength.md
 python -m pipeline.ductility     # ductility indicators         -> reports/ductility.md
+python -m pipeline.mlip_planar   # ML-potential check for D (--compute needs mace-torch, atomman) -> reports/mlip_planar.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
 pytest                           # tests
 ```
