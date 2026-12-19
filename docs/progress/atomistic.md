@@ -1,3 +1,4 @@
 # Atomistic / ML compute progress (branch `atomistic-compute`)
 
 - **2026-12-19 15:55 CST** — Started seed-2 γ_usf SQS runs for the 10 alloys in `alloy_usf.csv` (one MACE job at a time, ~7 min each). Wrote `pipeline/mlip_vacancy.py` with the vacancy pass criterion fixed before any vacancy was computed: |MACE − PBE (Ma & Dudarev 2019)| ≤ 0.30 eV per element and spread of signed errors ≤ 0.30 eV. `mlip_alloy_d.composition` now also resolves MOBO proposal ids for item 3.
+- **2026-12-19 16:46 CST** — All 10 seed-2 γ_usf cells done. Seed-to-seed |Δ| averages 0.10 J/m² (max 0.18, T6); pooled single-cell scatter 0.104 J/m² (22 dof) now replaces the assumed 0.13 as GP noise. Δ-learning LOO MAE 0.076 → 0.068 J/m², Spearman 0.91 → 0.90; MOBO batch keeps 5 of 8 compositions (3 new, all V ≈ 18–20 %). Pure-metal vacancy check running.

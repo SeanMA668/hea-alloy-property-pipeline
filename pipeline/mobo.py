@@ -56,16 +56,30 @@ def strength(X):
     return np.array([yield_strength(dict(zip(ELS, 100 * x)), T_K=T_YS_C + 273.15) for x in X])
 
 
-def _usf_data():
-    """Seed-averaged alloy gamma_usf from every SQS run (alloy_d.csv and alloy_usf.csv)."""
-    from pipeline.mlip_alloy_d import composition
+def usf_runs():
+    """Every SQS gamma_usf run (alloy_d.csv and alloy_usf.csv), one row per alloy and seed."""
     rows = []
     for f in ("alloy_d.csv", "alloy_usf.csv"):
         p = P.DATA / "mlip" / f
         if p.exists():
             d = pd.read_csv(p)
             rows.append(d[["alloy", "seed", "usf110"]])
-    d = pd.concat(rows).drop_duplicates(["alloy", "seed"])
+    return pd.concat(rows).drop_duplicates(["alloy", "seed"])
+
+
+def pooled_sd(d):
+    """Pooled within-alloy standard deviation of single-cell gamma_usf, and its degrees of freedom."""
+    g = [x.to_numpy() for _, x in d.groupby("alloy")["usf110"] if len(x) > 1]
+    dof = sum(len(x) - 1 for x in g)
+    if dof == 0:
+        return SQS_SD_PRIOR, 0
+    return float(np.sqrt(sum(((x - x.mean()) ** 2).sum() for x in g) / dof)), dof
+
+
+def _usf_data():
+    """Seed-averaged alloy gamma_usf from every SQS run."""
+    from pipeline.mlip_alloy_d import composition
+    d = usf_runs()
     g = d.groupby("alloy")["usf110"].agg(["mean", "std", "count"]).reset_index()
     X = []
     for a in g["alloy"]:
@@ -80,7 +94,8 @@ def usf_rom(X):
     return X @ e.loc[ELS, "usf_mace"].to_numpy()
 
 
-SQS_SD = 0.13   # J/m2, scatter of gamma_usf between single SQS cells (6 seeds, R5-1/R5-4)
+SQS_SD_PRIOR = 0.13   # J/m2, first estimate (6 seeds each of R5-1/R5-4); used only with no repeats
+SQS_SD, SQS_DOF = pooled_sd(usf_runs())   # pooled over every alloy with more than one cell
 
 
 def _usf_gp(seed, counts):
@@ -274,6 +289,26 @@ def figure(res, out=None):
     return out
 
 
+def seed_table():
+    """Seed 1 vs seed 2 for alloys with exactly those two cells: how noisy is one cell?"""
+    d = usf_runs()
+    w = d.pivot_table(index="alloy", columns="seed", values="usf110")
+    if 2 not in w.columns:
+        return []
+    w = w[w[1].notna() & w[2].notna()]
+    diff = w[2] - w[1]
+    L = ["### Seed-to-seed scatter (second SQS cell)\n",
+         "| Alloy | Seed 1 | Seed 2 | Difference |", "|---|---:|---:|---:|"]
+    for a, r in w.iterrows():
+        L.append(f"| {a} | {r[1]:.2f} | {r[2]:.2f} | {r[2] - r[1]:+.2f} |")
+    L.append(f"\nMean |difference| {diff.abs().mean():.3f} J/m², largest {diff.abs().max():.2f} "
+             f"({diff.abs().idxmax()}); mean signed difference {diff.mean():+.3f} (no systematic "
+             "shift between seeds). A single cell is therefore good to about ±0.1 J/m², comparable "
+             "to the Δ-learning error, so further gains in the model need more alloys rather than "
+             "more seeds of the same alloys.\n")
+    return L
+
+
 def report(res) -> str:
     p, o, lu = res["prop"], res["obs"], res["loo_usf"]
     mae_rom = (lu["rom"] - lu["measured"]).abs().mean()
@@ -307,10 +342,12 @@ def report(res) -> str:
              f"Spearman ρ: {rho_rom:.2f} vs {rho_gp:.2f}. The rule of mixtures underestimates "
              "γ_usf for every alloy (chemical disorder raises the fault energy) but already ranks "
              "them well; the GP removes most of the offset at the cost of slightly noisier ranking, "
-             "and is least accurate for the W-rich alloys (T6, R5-8). Training cells are single SQS "
-             "cells for most alloys, so each value carries about ±0.13 J/m² of configuration "
-             "scatter. Model uncertainty is inflated by a leave-one-out calibration factor of "
-             f"{res['usf'].calib:.2f}.\n")
+             "and is least accurate for the W-rich alloys (T6, R5-8). "
+             f"Every training alloy except MoNbTaVW now has at least two SQS cells; the pooled "
+             f"single-cell scatter is {SQS_SD:.3f} J/m² ({SQS_DOF} degrees of freedom), which sets "
+             "the GP noise (divided by the number of cells per alloy). Model uncertainty is "
+             f"inflated by a leave-one-out calibration factor of {res['usf'].calib:.2f}.\n")
+    L += seed_table()
     Yp = res["pool_Y"]
     r_su = spearmanr(Yp[:, 0], Yp[:, 3]).statistic
     L.append(f"**Trade-off found:** across the feasible pool, predicted solidus and γ_usf are "
