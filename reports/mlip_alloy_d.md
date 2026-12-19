@@ -1,18 +1,37 @@
 # Ductility parameter D for alloys (MACE-MPA-0, icet SQS)
 
-Code: `pipeline/mlip_alloy_d.py`. One special quasirandom structure (icet) per alloy, 2x2 in-plane (110) cells, about 24 Å thick; one fault position. Pure-element check in `mlip_planar.md`: MACE D within 5 % of DFT for W, Mo, Nb; 13 % low for Ta, 18 % low for V.
+Code: `pipeline/mlip_alloy_d.py`. Each run is one special quasirandom structure (icet, random seed given) in a 2x2 in-plane (110) cell about 24 Å thick (96 atoms), with the fault at mid-slab. Seed 1 was run first (PR #17); seeds 2 and 3 show that one cell per alloy understates the scatter, so the earlier note that differences above 0.2 are resolved is withdrawn. Pure-element check in `mlip_planar.md`: MACE D within 5 % of DFT for W, Mo, Nb; 13 % low for Ta, 18 % low for V.
 
-| Alloy | Atoms | a (Å) | γ_surf(110) (J/m²) | γ_usf(110) (J/m²) | D (MACE) | D published |
-|---|---:|---:|---:|---:|---:|---:|
-| MoNbTaW | 96 | 3.236 | 2.82 | 1.40 | 2.01 | 2.11 |
-| R5-4 | 96 | 3.237 | 2.40 | 0.98 | 2.45 |  |
-| R5-1 | 96 | 3.213 | 2.77 | 1.52 | 1.82 |  |
+## Every run
+
+| Alloy | Seed | a (Å) | γ_surf(110) (J/m²) | γ_usf(110) (J/m²) | D |
+|---|---:|---:|---:|---:|---:|
+| MoNbTaW | 1 | 3.236 | 2.82 | 1.40 | 2.01 |
+| MoNbTaW | 2 | 3.236 | 2.67 | 1.53 | 1.74 |
+| MoNbTaW | 3 | 3.235 | 2.62 | 1.26 | 2.08 |
+| MoNbTaVW | 1 | 3.199 | 2.63 | 1.30 | 2.02 |
+| R5-4 | 1 | 3.237 | 2.40 | 0.98 | 2.45 |
+| R5-4 | 2 | 3.237 | 2.47 | 1.16 | 2.13 |
+| R5-4 | 3 | 3.238 | 2.57 | 1.08 | 2.37 |
+| R5-1 | 1 | 3.213 | 2.77 | 1.52 | 1.82 |
+| R5-1 | 2 | 3.214 | 2.90 | 1.68 | 1.73 |
+| R5-1 | 3 | 3.213 | 2.98 | 1.39 | 2.15 |
+
+## Per alloy
+
+| Alloy | Runs | D mean | D range | γ_usf range (J/m²) | D published |
+|---|---:|---:|---:|---:|---:|
+| MoNbTaW | 3 | 1.95 | 1.74–2.08 | 1.26–1.53 | 2.11 |
+| MoNbTaVW | 1 | 2.02 | 2.02–2.02 | 1.30–1.30 | 2.28 |
+| R5-4 | 3 | 2.31 | 2.13–2.45 | 0.98–1.16 |  |
+| R5-1 | 3 | 1.90 | 1.73–2.15 | 1.39–1.68 |  |
 
 Published values: Hu et al., *Acta Mater.* 210 (2021) 116800, Table C.1 (model trained on SQS DFT).
 
 ## Reading
 
-- **Check passes**: MoNbTaW comes out at D = 2.01 against 2.11 published (−5 %), the same agreement as W, Mo and Nb on their own.
-- **R5-4 has a higher D than R5-1 (2.45 vs 1.82)**, which agrees with the ductility screen's ranking (ductility.md). The difference comes mostly from the stacking-fault energy (0.98 vs 1.52 J/m²): R5-4's Nb and V make slip easier to start. MACE reads V and Ta low, and R5-4 has 12 % V and 24 % Ta, so its true D is probably a little higher still.
-- **Neither reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 for the ductile pure metals by DFT). R5-1 sits below MoNbTaW, which fails at 2 % compressive strain; R5-4 sits above it and above MoNbTaVW (2.28).
-- **Limits**: one SQS and one fault plane per alloy; scatter between random configurations is not sampled, so differences under about 0.2 should not be trusted.
+- **Configuration scatter**: the largest D range across seeds for one alloy is 0.42.
+- **MoNbTaW check**: mean D 1.95 vs 2.11 published (-8 %).
+- **MoNbTaVW check**: mean D 2.02 vs 2.28 published (-11 %).
+- **R5-4 vs R5-1**: mean 2.31 vs 1.90; lowest R5-4 minus highest R5-1 = -0.02: the ranges overlap, so the ranking is not resolved. Welch t-test p = 0.06 (n = 3 each). The stacking-fault energies alone do separate cleanly: R5-4 0.98–1.16 J/m² vs R5-1 1.39–1.68 J/m²; the overlap in D comes from surface-energy scatter. More seeds, or larger cells, would settle it.
+- **Neither finalist reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 for the ductile pure metals by DFT). MACE reads V and Ta low, so R5-4's true D is probably slightly higher.
