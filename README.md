@@ -88,7 +88,7 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   room temperature but 1.3–1.9× too low at 1000–1600 °C (two alloys, one study), so its
   high-temperature values are rankings, not design numbers. Under Monte Carlo input uncertainty
   the finalist strength order never changes, but a 1 at.% casting-composition scatter reshuffles
-  it in a third to a half of draws; the creep order beyond "R5-1 first, R5-4 last" depends on
+  it in 34–57 % of draws; the creep order beyond "R5-1 first, R5-4 last" depends on
   solidus errors of a few tens of degrees. Raw Gaussian-process uncertainties are too narrow;
   calibrated intervals reach nominal coverage. One Thermo-Calc point (T3) looks like a mass-%
   entry error and is flagged for rechecking, not changed.
