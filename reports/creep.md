@@ -58,3 +58,4 @@ The ranking barely moves with n or κ; only the size of the differences changes.
 - Ranking only; no absolute creep rates or rupture lives (A and D0 unknown).
 - Power-law creep applies above roughly half the melting point; at lower temperatures glide-controlled creep (for example the Rao–Suzuki screw-dislocation model, Scripta Mater. 265 (2025)) would be the right physics and is not included.
 - Uses the solidus, so it inherits the Thermo-Calc (TCHEA6) solidus uncertainty; grain size, oxidation and microstructure are ignored.
+- Composition-resolved vacancy energetics were attempted with MACE-MPA-0 and dropped: the potential failed its pre-registered pure-metal check (V +0.68 eV vs PBE; `mlip_vacancy.md`), so Q stays tied to the solidus.

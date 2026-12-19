@@ -194,6 +194,18 @@ def report() -> str:
     L.append(f"\nLargest |error| {mx:.2f} eV; spread of signed errors {spread:.2f} eV; "
              f"Spearman ρ with PBE {rho:.2f}. **Verdict: {'PASS' if ok else 'FAIL'}.**\n")
     if not ok:
+        err = (p["Ev_eV"] - p["Ev_pbe_eV"])
+        bad = [f"{e} ({err[e]:+.2f} eV)" for e in err.index if abs(err[e]) > TOL_ABS]
+        rest = err.drop([e for e in err.index if abs(err[e]) > TOL_ABS])
+        L.append(f"Elements outside ±{TOL_ABS:.2f} eV: {', '.join(bad) or 'none'}. Without them the "
+                 f"spread of signed errors is {rest.max() - rest.min():.2f} eV "
+                 f"({rest.idxmax()} {rest.max():+.2f}, {rest.idxmin()} {rest.min():+.2f}). The sign "
+                 "pattern matters for the intended use: MACE raises E_v for the group-6 metals "
+                 "(W, Mo) and lowers it for Ta and Nb, which would exaggerate exactly the "
+                 "W-rich (R5-1) versus Nb/Ta-rich (R5-4) difference the creep check is about.\n")
+        L.append("V is the largest miss, and MACE's V value is also about 0.5 eV above the "
+                 "experimental ~2.2 eV, so the failure is not an artefact of the choice of reference. "
+                 "The criterion was fixed in advance and is applied as stated.\n")
         L += ["The potential does not meet the criterion, so alloy vacancy energies were not "
               "computed and the creep model is left as it is (Q from the solidus). A "
               "composition-resolved diffusion model needs DFT vacancy data or a potential "
