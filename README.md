@@ -168,7 +168,9 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Density** is a rule-of-mixtures estimate (median error 0.3 % on 31 measured alloys).
 - **Ductility** is screened only with rule-of-mixtures indicators whose absolute cut-offs
   fail on the pure elements; it gives a ranking and a direction, not a prediction.
-- **Not assessed:** oxidation, creep, processing.
+- **Creep** is ranked with a power-law model whose diffusion term depends only on the solidus;
+  it gives relative creep strength, not creep rates or rupture lives.
+- **Not assessed:** oxidation, processing.
 - **Selection bias:** 28 of 50 single-phase reflects targeted sampling, not how common
   single-phase alloys are in the system.
 
@@ -192,6 +194,7 @@ python -m pipeline.ashby         # EduPack comparison chart -> reports/ashby.md
 python -m pipeline.strength_model # physics-based strength   -> reports/strength_model.md
 python -m pipeline.mlip_strength  # Vegard check with an ML potential -> reports/mlip_strength.md
 python -m pipeline.ductility     # ductility indicators         -> reports/ductility.md
+python -m pipeline.creep         # power-law creep ranking       -> reports/creep.md
 python -m pipeline.mobo          # multi-objective Bayesian optimization -> reports/mobo.md
 python -m pipeline.mlip_planar   # ML-potential check for D (--compute needs mace-torch, atomman) -> reports/mlip_planar.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
