@@ -117,6 +117,17 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   Measured lattice parameters of four alloys do not favour the correction, so Vegard stays;
   the finalist ranking is the same either way
   ([`reports/mlip_strength.md`](reports/mlip_strength.md)).
+- **Expect brittleness at room temperature; R5-4 is the one to test.** Three cheap
+  ductility indicators (Pugh ratio, Cauchy pressure, valence electron concentration) each
+  get at least one pure element wrong, so only their direction is used. Inside this
+  system all three order the four measured alloys by compressive fracture strain (2, 2, 12,
+  21 %). Four finalists sit beyond the two brittle W+Mo alloys on every indicator; R5-4
+  (35 % Nb, least W) sits next to the two deformable ones. Nb raises the indicators most and
+  W lowers them most, the opposite of strength and solidus
+  ([`reports/ductility.md`](reports/ductility.md)).
+
+  <img src="reports/figures/ductility_map.png" alt="Pugh ratio vs VEC for the study alloys, finalists, measured alloys and pure elements" width="520">
+
 - **The cross-family ML classifier ties the textbook rules.** Under cross-validation
   grouped by chemical system, the Random Forest and the empirical δ/Ω/VEC rules both reach
   balanced accuracy 0.812 (AUC 0.89 for the forest). Within W-Mo-Ta-Nb-V its ranking
@@ -155,7 +166,9 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Cost** uses 2025 raw-material prices (ore, oxide, ferroalloy), not high-purity metal,
   and tungsten's price moved several-fold during 2026.
 - **Density** is a rule-of-mixtures estimate (median error 0.3 % on 31 measured alloys).
-- **Not assessed:** ductility, oxidation, creep, processing.
+- **Ductility** is screened only with rule-of-mixtures indicators whose absolute cut-offs
+  fail on the pure elements; it gives a ranking and a direction, not a prediction.
+- **Not assessed:** oxidation, creep, processing.
 - **Selection bias:** 28 of 50 single-phase reflects targeted sampling, not how common
   single-phase alloys are in the system.
 
@@ -178,6 +191,8 @@ python -m pipeline.finalists     # validation, Scheil, strength -> reports/final
 python -m pipeline.ashby         # EduPack comparison chart -> reports/ashby.md
 python -m pipeline.strength_model # physics-based strength   -> reports/strength_model.md
 python -m pipeline.mlip_strength  # Vegard check with an ML potential -> reports/mlip_strength.md
+python -m pipeline.ductility     # ductility indicators         -> reports/ductility.md
+python -m pipeline.mlip_planar   # ML-potential check for D (--compute needs mace-torch, atomman) -> reports/mlip_planar.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
 pytest                           # tests
 ```
