@@ -1,4 +1,77 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hea-design"
+version = "0.1.0"
+description = "Design pipeline for W-Mo-Ta-Nb-V refractory high-entropy alloys: Thermo-Calc-trained surrogates, strength, ductility, creep and multi-objective optimization."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Sean" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Intended Audience :: Science/Research",
+]
+# Lower bounds only; the exact versions the published reports were produced with are
+# pinned in requirements.txt (the lock file used by CI and the Dockerfile).
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "pymatgen>=2024.1",
+    "matminer>=0.9",
+]
+
+[project.optional-dependencies]
+# Materials Project ingestion in hea_model.py (falls back to pymatgen data without it).
+mp = ["mp-api>=0.45"]
+# Recomputing the MACE ML-potential results (data/mlip/ is committed, so reports rebuild
+# without these). Heavy: pulls in torch.
+mlip = ["mace-torch>=0.3.12", "atomman>=1.4", "icet>=3.0", "ase>=3.23"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mkdocs-material>=9.5"]
+
+[project.scripts]
+hea = "pipeline.cli:main"
+
+[project.urls]
+Repository = "https://github.com/SeanMA668/hea-alloy-property-pipeline"
+Dashboard = "https://seanma668.github.io/hea-alloy-property-pipeline/"
+
+[tool.setuptools]
+packages = ["pipeline"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning", "ignore::FutureWarning"]
+
+[tool.coverage.run]
+source = ["pipeline"]
+# Need MACE / atomman / icet or long runs; exercised by hand, not in CI.
+omit = ["pipeline/mlip_volumes.py"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["docs/research", "site"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",   # long lines: many report strings are deliberately one table row per line
+    "E741",   # 'l' / 'I' names follow the physics notation in a few places
+    "B905",   # zip() without strict=: inputs are same-length by construction
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B"]
+
+[tool.ruff.format]
+# Formatting is not enforced in CI yet: reformatting every module at once would bury the
+# scientific history in blame. New modules (api.py, cli.py) are formatted.
+quote-style = "double"
