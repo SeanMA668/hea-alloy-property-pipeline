@@ -115,6 +115,24 @@ Order for Thermo-Calc entry is Mo, Ta, Nb, V with W as balance, mole percent.
 | #1 | 2474 | 444 | 12.90 | 1.16 |
 | R2-5m | 2371 | 391 | 11.42 | 1.06 |
 
+## Check of the proposal against new MACE calculations
+
+γ_usf computed with MACE-MPA-0 on new SQS cells of the proposed compositions, which are not in the Δ-learning training set (`data/mlip/mobo_check_usf.csv`; the prediction stored there is the one in the proposal at the time of the run).
+
+| ID | W | Mo | Ta | Nb | V | Predicted (± sd) | MACE SQS | Cells | Error | z | Rule of mixtures |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BO-1 | 16.2 | 33.6 | 10.2 | 33.3 | 6.7 | 1.36 ± 0.05 | 1.29 | 1 | +0.07 | +0.6 | 1.14 |
+| BO-2 | 27.6 | 6.1 | 26.9 | 16.6 | 22.8 | 1.26 ± 0.04 | 1.38 | 1 | -0.12 | -1.1 | 1.09 |
+| BO-3 | 24.3 | 8.2 | 13.6 | 34.7 | 19.2 | 1.13 ± 0.03 | 1.04 | 1 | +0.09 | +0.9 | 1.05 |
+| BO-4 | 30.6 | 9.7 | 32.2 | 5.3 | 22.2 | 1.41 ± 0.05 | 1.30 | 1 | +0.11 | +0.9 | 1.15 |
+| BO-5 | 27.4 | 6.4 | 16.9 | 29.9 | 19.4 | 1.17 ± 0.04 | 1.03 | 1 | +0.14 | +1.3 | 1.07 |
+| BO-6 | 22.1 | 33.7 | 5.5 | 32.5 | 6.2 | 1.44 ± 0.05 | 1.50 | 1 | -0.06 | -0.5 | 1.20 |
+| BO-7 | 15.4 | 5.9 | 33.1 | 26.0 | 19.6 | 1.06 ± 0.04 | 1.18 | 1 | -0.12 | -1.1 | 0.96 |
+| BO-8 | 27.8 | 9.6 | 20.8 | 23.5 | 18.3 | 1.26 ± 0.03 | 1.28 | 1 | -0.02 | -0.2 | 1.10 |
+
+n = 8. Mean absolute error 0.091 J/m² (rule of mixtures 0.169); mean signed error +0.012; 8 of 8 within 2σ (σ includes the 0.10 J/m² single-cell scatter); Spearman ρ 0.80. Compare with the leave-one-out MAE on the training alloys above.
+
+
 ## Caveats
 
 - Only solidus and γ_usf carry uncertainty; strength and density are deterministic model outputs, so EHVI cannot account for their model error.
