@@ -186,18 +186,23 @@ def report() -> str:
                      f"({100 * (g[al].mean() / pub - 1):+.0f} %).")
     if "R5-4" in g and "R5-1" in g:
         sep = g["R5-4"].min() - g["R5-1"].max()
-        verdict = ("the ranges do not overlap, so R5-4 > R5-1 holds across random configurations"
-                   if sep > 0 else "the ranges overlap, so the ranking is not resolved")
         from scipy.stats import ttest_ind
         t = ttest_ind(g["R5-4"], g["R5-1"], equal_var=False)
+        if sep > 0:
+            verdict = "the ranges do not overlap, so R5-4 > R5-1 holds for every configuration"
+        elif t.pvalue < 0.05:
+            verdict = ("single configurations overlap, but the means differ significantly, so "
+                       "R5-4 > R5-1 on average is resolved")
+        else:
+            verdict = "the ranges overlap and the means do not differ significantly: not resolved"
         u4 = d.loc[d["alloy"] == "R5-4", "usf110"]
         u1 = d.loc[d["alloy"] == "R5-1", "usf110"]
         L.append(f"- **R5-4 vs R5-1**: mean {g['R5-4'].mean():.2f} vs {g['R5-1'].mean():.2f}; "
                  f"lowest R5-4 minus highest R5-1 = {sep:+.2f}: {verdict}. Welch t-test "
-                 f"p = {t.pvalue:.2f} (n = {len(g['R5-4'])} each). The stacking-fault energies "
+                 f"p = {t.pvalue:.3f} (n = {len(g['R5-4'])} each). The stacking-fault energies "
                  f"alone do separate cleanly: R5-4 {u4.min():.2f}–{u4.max():.2f} J/m² vs R5-1 "
                  f"{u1.min():.2f}–{u1.max():.2f} J/m²; the overlap in D comes from surface-energy "
-                 "scatter. More seeds, or larger cells, would settle it.")
+                 "scatter, which larger cells would reduce.")
     L.append("- **Neither finalist reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 "
              "for the ductile pure metals by DFT). MACE reads V and Ta low, so R5-4's true D is "
              "probably slightly higher.\n")
