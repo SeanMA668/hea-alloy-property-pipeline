@@ -8,12 +8,15 @@ Inputs, none fitted to creep data:
   Tm  - Thermo-Calc solidus (measured study alloys) or the solidus GP (new compositions);
         the solidus is used because diffusion speeds up as the solid nears melting.
   Q   - lattice-diffusion activation energy, Q = R Tm (16 + V) with Engel-Brewer valence
-        V = 1 for bcc (Brown & Ashby, Acta Metall. 28 (1980) 1085; formula as stated in
-        Metall. Trans. A, doi:10.1007/BF02658053), i.e. Q = 17 R Tm.
+        V = 1 for bcc (Cahoon & Sherby, Metall. Trans. A 23 (1992) 2491,
+        doi:10.1007/BF02658053), i.e. Q = 17 R Tm.
   G   - Hill shear modulus from rule-of-mixtures Cij (strength_model.py), softened with
         temperature as G(T) = G0 [1 - kappa (T - 300)/Tm], kappa = 0.5 (assumption, varied).
   b   - Burgers vector from Vegard lattice parameter.
   n   - stress exponent 4 (Nb45Ta25Ti15Hf15 measured 4.1, Sahragard-Monfared et al.).
+        Equiatomic VNbMoTaW shows n ~ 1 below ~390 MPa and n ~ 4 only at 390-520 MPa,
+        1123-1173 K (Shen et al., J. Mater. Res. Technol. 24 (2023) 4796; abstract), so n = 1
+        is included in the sensitivity check.
 A and D0 are not known for these alloys, so results are relative to a reference alloy
 (R5-1): rate ratio at fixed stress, and creep-strength ratio (stress for the same rate).
 Diffusion in HEAs may be sluggish and is not composition-resolved here; no mobility database
@@ -82,7 +85,7 @@ def sensitivity():
     """Does the ranking at 1300 C survive changes to n and kappa?"""
     base = table()["strength_rel_1300C"]
     rows = []
-    for n in (3.0, 4.0, 5.0):
+    for n in (1.0, 3.0, 4.0, 5.0):
         for kappa in (0.3, 0.5, 0.7):
             s = table(n, kappa)["strength_rel_1300C"]
             rows.append({"n": n, "kappa": kappa, "rho_vs_base": spearmanr(base, s).statistic,
@@ -132,12 +135,14 @@ def report() -> str:
          "to creep data:\n",
          "- **Tm**: Thermo-Calc solidus.",
          "- **Q = R·Tm·(16 + V)**, Engel–Brewer valence V = 1 for bcc, so Q = 17·R·Tm "
-         "(Brown & Ashby correlation, *Acta Metall.* 28 (1980) 1085; formula as given in "
-         "doi:10.1007/BF02658053).",
+         "(Cahoon & Sherby, *Metall. Trans. A* 23 (1992) 2491, doi:10.1007/BF02658053).",
          "- **G, b**: rule-of-mixtures Hill shear modulus and Vegard Burgers vector "
          "(`strength_model.py`); G(T) = G0[1 − κ(T − 300)/Tm], κ = 0.5 (assumption).",
          "- **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep "
-         "(Sahragard-Monfared et al.).\n",
+         "(Sahragard-Monfared et al.). The only W-Mo-Ta-Nb-V creep study (equiatomic VNbMoTaW, "
+         "Shen et al., *J. Mater. Res. Technol.* 24 (2023) 4796; abstract only) found n ≈ 1 below "
+         "about 390 MPa and n ≈ 4 only at 390–520 MPa and 1123–1173 K, so n = 1 is in the "
+         "sensitivity table below.\n",
          f"A and D0 are unknown for these alloys, so everything is relative to {REF}: the creep "
          f"**rate** at the same stress ({SIGMA_MPA:.0f} MPa) and the **creep strength**, the "
          "stress that gives the same rate. Diffusion is treated as a function of the solidus only; "
@@ -171,7 +176,14 @@ def report() -> str:
           "|---:|---:|---:|---:|"]
     for _, r in s.iterrows():
         L.append(f"| {r['n']:.0f} | {r['kappa']:.1f} | {r['rho_vs_base']:.3f} | {r['spread']:.2f} |")
-    L += ["", "The ranking barely moves with n or κ; only the size of the differences changes.\n",
+    s1 = s[s["n"] == 1.0]
+    L += ["", f"The ranking barely moves with n or κ (lowest ρ = {s['rho_vs_base'].min():.3f}); "
+          "only the size of the differences changes. With n = 1 (diffusional or viscous creep, "
+          f"the low-stress regime seen in VNbMoTaW) ρ ≥ {s1['rho_vs_base'].min():.3f}, but the "
+          f"max/min spread grows to {s1['spread'].max():.0f}×, because the stress no longer "
+          "absorbs the diffusion difference. The n = 1 case is still a power-law-form ranking; "
+          "true Coble/Nabarro-Herring creep would also depend on grain size, which is not "
+          "modelled.\n",
           "## Caveats\n",
           "- Ranking only; no absolute creep rates or rupture lives (A and D0 unknown).",
           "- Power-law creep applies above roughly half the melting point; at lower temperatures "

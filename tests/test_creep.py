@@ -27,3 +27,21 @@ def test_table_reference_is_one():
     assert t.loc[C.REF, "strength_rel_1300C"] == pytest.approx(1.0)
     assert t.loc[C.REF, "rate_rel_1300C"] == pytest.approx(1.0)
     assert len(t) == 28
+
+
+def test_n1_sensitivity_and_finalist_order():
+    from pipeline.creep import sensitivity, table
+    s = sensitivity()
+    assert 1.0 in set(s["n"])
+    assert s["rho_vs_base"].min() > 0.95
+    fin = ["R5-1", "R5-2", "R5-13", "T6", "R5-4"]
+    for n in (1.0, 4.0):
+        t = table(n=n).set_index("alloy").loc[fin, "strength_rel_1300C"]
+        assert list(t.sort_values(ascending=False).index) == fin
+
+
+def test_citation_is_cahoon_sherby():
+    import inspect
+    import pipeline.creep as c
+    src = inspect.getsource(c)
+    assert "Cahoon & Sherby" in src and "Brown & Ashby" not in src
