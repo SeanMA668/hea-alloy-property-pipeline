@@ -197,6 +197,16 @@ def density_uq(n: int = 4000, seed: int = 1, model_sd_pct: float | None = None) 
     return pd.DataFrame(rows)
 
 
+def density_rank_prob(n: int = 4000, seed: int = 1) -> float:
+    """P(R5-4 is the lightest finalist) under the density_uq sampling."""
+    from pipeline.validation import density_validation
+    rng = np.random.default_rng(seed)
+    sd = float(np.sqrt(np.mean(density_validation()["err_pct"] ** 2)))
+    comp = finalists()[E].to_numpy(float)
+    s = density_vec(sample_compositions(comp, n, rng)) * (1 + sd / 100 * rng.standard_normal((n, 1)))
+    return float((s.argmin(1) == ORDER.index("R5-4")).mean())
+
+
 def gp_solidus_at_finalists(seed: int = 0) -> pd.DataFrame:
     """Leave-one-out GP solidus at each finalist (the finalist itself held out)."""
     from pipeline import active_learning as al
