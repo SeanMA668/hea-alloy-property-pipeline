@@ -5,7 +5,7 @@ Code: `pipeline/creep.py`. Mukherjee–Bird–Dorn power law, ε̇ = A·D·G·b/
 - **Tm**: Thermo-Calc solidus.
 - **Q = R·Tm·(16 + V)**, Engel–Brewer valence V = 1 for bcc, so Q = 17·R·Tm (Cahoon & Sherby, *Metall. Trans. A* 23 (1992) 2491, doi:10.1007/BF02658053).
 - **G, b**: rule-of-mixtures Hill shear modulus and Vegard Burgers vector (`strength_model.py`); G(T) = G0[1 − κ(T − 300)/Tm], κ = 0.5 (assumption).
-- **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep (Sahragard-Monfared et al.). The only W-Mo-Ta-Nb-V creep study (equiatomic VNbMoTaW, Shen et al., *J. Mater. Res. Technol.* 24 (2023) 4796; abstract only) found n ≈ 1 below about 390 MPa and n ≈ 4 only at 390–520 MPa and 1123–1173 K, so n = 1 is in the sensitivity table below.
+- **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep (Sahragard-Monfared et al.). The only W-Mo-Ta-Nb-V creep study (equiatomic VNbMoTaW, Shen et al., *J. Mater. Res. Technol.* 24 (2023) 4796; abstract only) found n ≈ 1 at 130–390 MPa (lowest stress tested; 100 MPa is slightly below it) and n ≈ 4 only at 390–520 MPa and 1123–1173 K, so n = 1 is in the sensitivity table below.
 
 A and D0 are unknown for these alloys, so everything is relative to R5-1: the creep **rate** at the same stress (100 MPa) and the **creep strength**, the stress that gives the same rate. Diffusion is treated as a function of the solidus only; composition-specific (sluggish) diffusion is not modelled, because no HEA mobility database is available.
 

@@ -14,7 +14,8 @@ Inputs, none fitted to creep data:
         temperature as G(T) = G0 [1 - kappa (T - 300)/Tm], kappa = 0.5 (assumption, varied).
   b   - Burgers vector from Vegard lattice parameter.
   n   - stress exponent 4 (Nb45Ta25Ti15Hf15 measured 4.1, Sahragard-Monfared et al.).
-        Equiatomic VNbMoTaW shows n ~ 1 below ~390 MPa and n ~ 4 only at 390-520 MPa,
+        Equiatomic VNbMoTaW shows n ~ 1 at 130-390 MPa (lowest stress tested 130 MPa) and n ~ 4
+        only at 390-520 MPa,
         1123-1173 K (Shen et al., J. Mater. Res. Technol. 24 (2023) 4796; abstract), so n = 1
         is included in the sensitivity check.
 A and D0 are not known for these alloys, so results are relative to a reference alloy
@@ -140,8 +141,8 @@ def report() -> str:
          "(`strength_model.py`); G(T) = G0[1 − κ(T − 300)/Tm], κ = 0.5 (assumption).",
          "- **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep "
          "(Sahragard-Monfared et al.). The only W-Mo-Ta-Nb-V creep study (equiatomic VNbMoTaW, "
-         "Shen et al., *J. Mater. Res. Technol.* 24 (2023) 4796; abstract only) found n ≈ 1 below "
-         "about 390 MPa and n ≈ 4 only at 390–520 MPa and 1123–1173 K, so n = 1 is in the "
+         "Shen et al., *J. Mater. Res. Technol.* 24 (2023) 4796; abstract only) found n ≈ 1 at "
+         "130–390 MPa (lowest stress tested; 100 MPa is slightly below it) and n ≈ 4 only at 390–520 MPa and 1123–1173 K, so n = 1 is in the "
          "sensitivity table below.\n",
          f"A and D0 are unknown for these alloys, so everything is relative to {REF}: the creep "
          f"**rate** at the same stress ({SIGMA_MPA:.0f} MPa) and the **creep strength**, the "
