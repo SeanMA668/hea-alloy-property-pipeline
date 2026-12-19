@@ -174,6 +174,19 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Selection bias:** 28 of 50 single-phase reflects targeted sampling, not how common
   single-phase alloys are in the system.
 
+## Install and use as a package
+
+```bash
+pip install -r requirements.txt && pip install --no-deps -e .   # adds the `hea` command
+hea predict W=35 Mo=21.4 Ta=28.8 Nb=8.4 V=6.4                   # every modelled property, as JSON
+hea list                                                        # one subcommand per script below
+make reports                                                    # rebuild all reports from committed data
+```
+
+From Python: `from pipeline.api import predict`. Quickstart, API reference and a model
+card per model (inputs, validation, limitations) are in [`docs/`](docs/index.md)
+(`mkdocs serve` to browse); changes are in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Reproduce
 
 ```bash
@@ -213,7 +226,7 @@ pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
 tests/      pytest suite (runs without Thermo-Calc or an API key)
-docs/       literature notes, fact-checked by a multi-agent review (docs/research/)
+docs/       user docs and model cards (mkdocs.yml); literature notes (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```
 
