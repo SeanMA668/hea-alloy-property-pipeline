@@ -1,0 +1,6 @@
+# Atomistic / ML compute progress (branch `atomistic-compute`)
+
+- **2026-12-19 15:55 CST** — Started seed-2 γ_usf SQS runs for the 10 alloys in `alloy_usf.csv` (one MACE job at a time, ~7 min each). Wrote `pipeline/mlip_vacancy.py` with the vacancy pass criterion fixed before any vacancy was computed: |MACE − PBE (Ma & Dudarev 2019)| ≤ 0.30 eV per element and spread of signed errors ≤ 0.30 eV. `mlip_alloy_d.composition` now also resolves MOBO proposal ids for item 3.
+- **2026-12-19 16:46 CST** — All 10 seed-2 γ_usf cells done. Seed-to-seed |Δ| averages 0.10 J/m² (max 0.18, T6); pooled single-cell scatter 0.104 J/m² (22 dof) now replaces the assumed 0.13 as GP noise. Δ-learning LOO MAE 0.076 → 0.068 J/m², Spearman 0.91 → 0.90; MOBO batch keeps 5 of 8 compositions (3 new, all V ≈ 18–20 %). Pure-metal vacancy check running.
+- **2026-12-19 16:50 CST** — Vacancy check FAILED the pre-registered criterion: V +0.68 eV vs PBE (2.72 vs 2.04), spread of signed errors 0.82 eV (0.31 eV even without V). Alloy vacancy item stopped; creep model unchanged, caveat added.
+- **2026-12-19 17:40 CST** — γ_usf for all 8 MOBO proposals (one SQS cell each, not in training): MAE 0.091 J/m² vs 0.169 for rule of mixtures, 8/8 within 2σ, Spearman 0.80, no bias (+0.01). Δ-learning holds out of sample at about its LOO accuracy.

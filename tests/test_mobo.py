@@ -29,3 +29,17 @@ def test_usf_rom_reproduces_elements():
 
 def test_density_of_tungsten():
     assert M.density(np.array([[1, 0, 0, 0, 0]]))[0] == pytest.approx(19.25, abs=0.1)
+
+
+def test_check_section_scores_predictions(tmp_path):
+    import pandas as pd
+    rows = []
+    for i, (pred, got) in enumerate([(1.2, 1.25), (1.0, 0.95), (1.4, 1.42)]):
+        rows.append({"alloy": f"BO-{i + 1}", "W": 20, "Mo": 20, "Ta": 20, "Nb": 20, "V": 20,
+                     "seed": 1, "usf110": got, "pred_usf_Jm2": pred, "usf_sd_Jm2": 0.05})
+    f = tmp_path / "chk.csv"
+    pd.DataFrame(rows).to_csv(f, index=False)
+    txt = "\n".join(M.check_section(f))
+    assert "| BO-2 |" in txt and "+0.05" in txt
+    assert "3 of 3 within 2σ" in txt
+    assert M.check_section(tmp_path / "missing.csv") == []
