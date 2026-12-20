@@ -142,7 +142,7 @@ def validation_alloys() -> pd.DataFrame:
     rows = []
     for alloy, comp, _, _, _ in MEASURED:
         key = set(e for e, v in comp.items() if v > 0)
-        hit = m[(m["test"] == "C") & m["FORMULA"].map(lambda f: set(_parse_formula(f)) == key)]
+        hit = m[(m["test"] == "C") & m["FORMULA"].map(lambda f, key=key: set(_parse_formula(f)) == key)]
         rows.append({"alloy": alloy, **metrics(comp),
                      "fracture_strain_pct": float(hit["strain"].iloc[0]) if len(hit) else np.nan,
                      "process": hit["Processing method"].iloc[0] if len(hit) else "",
@@ -382,7 +382,7 @@ def report() -> str:
     return "\n".join(L)
 
 
-def main():
+def main() -> None:
     study = study_table()
     study.to_csv(P.CALPHAD / "ductility.csv", index=False)
     figure(study, element_table(), validation_alloys())

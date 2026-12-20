@@ -172,7 +172,8 @@ def report() -> str:
         a_v = (2 * c @ exp_v) ** (1 / 3)
         a_c = a_v * (volume(coef, c) / (c @ vpure)) ** (1 / 3)
         m = float(np.mean(vals))
-        err_v.append(a_v - m); err_c.append(a_c - m)
+        err_v.append(a_v - m)
+        err_c.append(a_c - m)
         L.append(f"| {name} | {' / '.join(f'{x:.4f}' for x in vals)} | {a_v:.4f} | {a_c:.4f} | {src} |")
     L += ["", f"Mean signed error against the measured values: Vegard {np.mean(err_v):+.4f} Å "
           f"(mean |error| {np.mean(np.abs(err_v)):.4f} Å), corrected {np.mean(err_c):+.4f} Å "

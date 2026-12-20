@@ -83,6 +83,15 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 
 ## Findings worth knowing
 
+- **Validation and uncertainty in one place** ([`reports/validation.md`](reports/validation.md)).
+  Against every measured W-Mo-Ta-Nb-V yield strength, the strength model is within about 11 % at
+  room temperature but 1.3–1.9× too low at 1000–1600 °C (two alloys, one study), so its
+  high-temperature values are rankings, not design numbers. Under Monte Carlo input uncertainty
+  the finalist strength order never changes, but a 1 at.% casting-composition scatter reshuffles
+  it in 34–57 % of draws; the creep order beyond "R5-1 first, R5-4 last" depends on
+  solidus errors of a few tens of degrees. Raw Gaussian-process uncertainties are too narrow;
+  calibrated intervals reach nominal coverage. One Thermo-Calc point (T3) looks like a mass-%
+  entry error and is flagged for rechecking, not changed.
 - **Thermo-Calc agrees with experiments on phases.** All four W-Mo-Ta-Nb-V alloys with
   reported phases (MoNbTaW, NbTaVW, MoNbTaV, WMoTaNbV) are single-phase BCC in experiments,
   and TCHEA6 predicts single-phase BCC for all of them at casting and annealing
@@ -168,9 +177,24 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Density** is a rule-of-mixtures estimate (median error 0.3 % on 31 measured alloys).
 - **Ductility** is screened only with rule-of-mixtures indicators whose absolute cut-offs
   fail on the pure elements; it gives a ranking and a direction, not a prediction.
-- **Not assessed:** oxidation, creep, processing.
+- **Creep** is ranked with a power-law model whose diffusion term depends only on the solidus;
+  it gives relative creep strength, not creep rates or rupture lives.
+- **Not assessed:** oxidation, processing.
 - **Selection bias:** 28 of 50 single-phase reflects targeted sampling, not how common
   single-phase alloys are in the system.
+
+## Install and use as a package
+
+```bash
+pip install -r requirements.txt && pip install --no-deps -e .   # adds the `hea` command
+hea predict W=35 Mo=21.4 Ta=28.8 Nb=8.4 V=6.4                   # every modelled property, as JSON
+hea list                                                        # one subcommand per script below
+make reports                                                    # rebuild all reports from committed data
+```
+
+From Python: `from pipeline.api import predict`. Quickstart, API reference and a model
+card per model (inputs, validation, limitations) are in [`docs/`](docs/index.md)
+(`mkdocs serve` to browse); changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Reproduce
 
@@ -192,6 +216,7 @@ python -m pipeline.ashby         # EduPack comparison chart -> reports/ashby.md
 python -m pipeline.strength_model # physics-based strength   -> reports/strength_model.md
 python -m pipeline.mlip_strength  # Vegard check with an ML potential -> reports/mlip_strength.md
 python -m pipeline.ductility     # ductility indicators         -> reports/ductility.md
+python -m pipeline.creep         # power-law creep ranking       -> reports/creep.md
 python -m pipeline.mobo          # multi-objective Bayesian optimization -> reports/mobo.md
 python -m pipeline.mlip_planar   # ML-potential check for D (--compute needs mace-torch, atomman) -> reports/mlip_planar.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
@@ -210,7 +235,7 @@ pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
 tests/      pytest suite (runs without Thermo-Calc or an API key)
-docs/       literature notes, fact-checked by a multi-agent review (docs/research/)
+docs/       user docs and model cards (mkdocs.yml); literature notes (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```
 

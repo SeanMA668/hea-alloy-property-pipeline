@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 
-def atomic_masses(elements) -> np.ndarray:
+def atomic_masses(elements: list[str]) -> np.ndarray:
     from pymatgen.core import Element
     return np.array([float(Element(e).atomic_mass) for e in elements])
 

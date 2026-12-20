@@ -13,6 +13,10 @@ Pure-element check (reports/mlip_planar.md): MACE D within 5 % for W, Mo, Nb; lo
 and 18 % (V). One SQS and one fault position per alloy, so chemical scatter is not sampled.
 
 Usage: python -m pipeline.mlip_alloy_d --compute [--seed=N] ALLOY [ALLOY ...]
+       python -m pipeline.mlip_alloy_d --usf [--seed=N] ALLOY ...   (gamma_usf only -> alloy_usf.csv)
+       python -m pipeline.mlip_alloy_d --usf --mobo-check [--seed=N] BO-1 ...
+           (MOBO proposal ids; -> mobo_check_usf.csv with the model prediction stored beside it,
+            kept out of the Delta-learning training set so it stays an independent check)
        python -m pipeline.mlip_alloy_d             (report from committed CSV)
 """
 from __future__ import annotations
@@ -32,11 +36,27 @@ CHECKS = {"MoNbTaW": ({"W": 25, "Mo": 25, "Ta": 25, "Nb": 25}, 2.113),
           "MoNbTaVW": ({e: 20 for e in ELEMENTS}, 2.280)}   # Hu et al. 2021 Table C.1
 
 
+PROPOSAL = P.ROUNDS / "mobo_proposal.csv"
+MOBO_CHECK_OUT = P.DATA / "mlip" / "mobo_check_usf.csv"
+
+
 def composition(alloy: str) -> dict:
+    """Mole percent. Looks in CHECKS, then study_results.csv, then the MOBO proposal (BO-n),
+    then mobo_check_usf.csv (so BO compositions stay readable after the proposal is replaced);
+    an explicit spec such as 'W=30,Mo=20,Ta=20,Nb=20,V=10' is also accepted."""
     if alloy in CHECKS:
         return CHECKS[alloy][0]
-    d = pd.read_csv(P.CALPHAD / "study_results.csv").set_index("alloy")
-    return {e: float(d.loc[alloy, e]) for e in ELEMENTS}
+    if "=" in alloy:
+        c = {k.strip(): float(v) for k, v in (x.split("=") for x in alloy.split(","))}
+        assert set(c) <= set(ELEMENTS), f"unknown element in {alloy}"
+        return {e: c.get(e, 0.0) for e in ELEMENTS}
+    for f, key in ((P.CALPHAD / "study_results.csv", "alloy"), (PROPOSAL, "id"),
+                   (MOBO_CHECK_OUT, "alloy")):
+        if f.exists():
+            d = pd.read_csv(f).drop_duplicates(key).set_index(key)
+            if alloy in d.index:
+                return {e: float(d.loc[alloy, e]) for e in ELEMENTS}
+    raise KeyError(f"composition of {alloy!r} not found")
 
 
 def _vegard_a(comp):
@@ -147,6 +167,13 @@ def compute_alloy(alloy, calc, seed=1):
 USF_OUT = P.DATA / "mlip" / "alloy_usf.csv"
 
 
+def _prediction(bo_id):
+    """The MOBO prediction being checked, copied from the proposal at run time."""
+    d = pd.read_csv(PROPOSAL).set_index("id")
+    return {"pred_usf_Jm2": float(d.loc[bo_id, "pred_usf_Jm2"]),
+            "usf_sd_Jm2": float(d.loc[bo_id, "usf_sd_Jm2"])}
+
+
 def compute_usf(alloy, calc, seed=1):
     """Only gamma_usf (two normal-only relaxations): the cleaner of D's two inputs."""
     warnings.filterwarnings("ignore")
@@ -230,13 +257,16 @@ if __name__ == "__main__":
     if "--usf" in sys.argv:
         alloys = [x for x in sys.argv[1:] if not x.startswith("--")]
         seed = int(next((x.split("=")[1] for x in sys.argv if x.startswith("--seed=")), 1))
+        out = MOBO_CHECK_OUT if "--mobo-check" in sys.argv else USF_OUT
         calc = _calc()
-        rows = pd.read_csv(USF_OUT).to_dict("records") if USF_OUT.exists() else []
+        rows = pd.read_csv(out).to_dict("records") if out.exists() else []
         for al in alloys:
             r = compute_usf(al, calc, seed=seed)
+            if out == MOBO_CHECK_OUT:
+                r.update(_prediction(al))
             print(r, flush=True)
             rows = [x for x in rows if (x["alloy"], int(x["seed"])) != (al, seed)] + [r]
-            pd.DataFrame(rows).to_csv(USF_OUT, index=False)
+            pd.DataFrame(rows).to_csv(out, index=False)
         sys.exit(0)
     if "--compute" in sys.argv:
         alloys = [x for x in sys.argv[1:] if not x.startswith("--")]

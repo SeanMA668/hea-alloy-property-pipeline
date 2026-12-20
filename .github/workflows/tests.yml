@@ -5,6 +5,19 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "ruff==0.16.9"
+      - name: Lint (ruff)
+        run: ruff check pipeline tests
+      - name: Format check (new modules only; see pyproject.toml)
+        run: ruff format --check pipeline/api.py pipeline/cli.py tests/test_api.py tests/test_proposal_scripts.py
+
   pytest:
     runs-on: ubuntu-latest
     steps:
@@ -13,7 +26,26 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - name: Install dependencies
-        run: "pip install --only-binary=:all: -r requirements.txt"
-      - name: Run tests (no Thermo-Calc or API key needed)
-        run: pytest -q
+      - name: Install pinned dependencies and the package
+        run: |
+          pip install --only-binary=:all: -r requirements.txt pytest-cov
+          pip install --no-deps -e .
+      - name: CLI smoke test
+        run: hea list
+      - name: Run tests with coverage (no Thermo-Calc or API key needed)
+        run: pytest -q --cov --cov-report=term-missing:skip-covered --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "mkdocs-material==9.7.7"
+      - name: Build docs (strict)
+        run: mkdocs build --strict
