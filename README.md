@@ -83,6 +83,15 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 
 ## Findings worth knowing
 
+- **Validation and uncertainty in one place** ([`reports/validation.md`](reports/validation.md)).
+  Against every measured W-Mo-Ta-Nb-V yield strength, the strength model is within about 11 % at
+  room temperature but 1.3–1.9× too low at 1000–1600 °C (two alloys, one study), so its
+  high-temperature values are rankings, not design numbers. Under Monte Carlo input uncertainty
+  the finalist strength order never changes, but a 1 at.% casting-composition scatter reshuffles
+  it in 34–57 % of draws; the creep order beyond "R5-1 first, R5-4 last" depends on
+  solidus errors of a few tens of degrees. Raw Gaussian-process uncertainties are too narrow;
+  calibrated intervals reach nominal coverage. One Thermo-Calc point (T3) looks like a mass-%
+  entry error and is flagged for rechecking, not changed.
 - **Thermo-Calc agrees with experiments on phases.** All four W-Mo-Ta-Nb-V alloys with
   reported phases (MoNbTaW, NbTaVW, MoNbTaV, WMoTaNbV) are single-phase BCC in experiments,
   and TCHEA6 predicts single-phase BCC for all of them at casting and annealing
