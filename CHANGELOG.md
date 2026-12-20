@@ -5,6 +5,26 @@ All notable changes to this project. Dates are when the change was made; version
 
 ## [Unreleased]
 
+### Added
+- Second SQS seed of γ_usf for 10 alloys; GP noise now set from the pooled single-cell
+  scatter (0.104 J/m²); out-of-sample γ_usf check on the 8 MOBO proposals (#22).
+- `pipeline/mlip_vacancy.py`: MACE vacancy-energy check with a pass criterion fixed in
+  advance. Result: FAIL (V +0.68 eV vs PBE), so no alloy vacancy runs (#22).
+- Dashboard v2: ductility, creep, γ_usf, MOBO front and side-by-side comparison (#23).
+- `pipeline/validation.py`, `pipeline/uncertainty.py`: strength vs temperature against all
+  measured W-Mo-Ta-Nb-V data, finalist Monte Carlo, GP coverage, optional conformal
+  intervals (#25).
+- Research run 2026-12-19 with independent fact-check and audit (#26).
+- `hea validation` and `hea mlip-vacancy` subcommands; both are in `hea reports`.
+
+### Changed
+- Creep: activation-energy formula credited to Cahoon & Sherby (1992); n = 1 added to the
+  sensitivity check (finalist order unchanged) (#27).
+- README updated for everything merged through #27.
+
+### Fixed
+- Lint errors and a stale `site/data.json` introduced when #22–#27 were merged together.
+
 ## [0.1.0] - 2026-12-19
 First packaged release. No scientific result or reported number changed.
 

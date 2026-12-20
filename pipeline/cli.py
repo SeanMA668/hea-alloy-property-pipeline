@@ -44,6 +44,8 @@ COMMANDS: dict[str, tuple[str, str, str]] = {
     "mlip-planar": ("mlip_planar", "MACE planar-fault check (--compute needs [mlip])", "mlip for --compute"),
     "mlip-alloy-d": ("mlip_alloy_d", "Alloy Rice D from SQS (--compute needs [mlip])", "mlip for --compute"),
     "mlip-volumes": ("mlip_volumes", "Relax random alloys with MACE", "mlip"),
+    "mlip-vacancy": ("mlip_vacancy", "MACE vacancy-energy check (--pure/--alloy need [mlip])", "mlip for --pure/--alloy"),
+    "validation": ("validation", "Validation and uncertainty report (strength vs T, Monte Carlo, GP coverage)", ""),
     "dashboard": ("dashboard", "Export site/data.json for the browser dashboard", ""),
 }
 
@@ -63,7 +65,9 @@ REPORT_ORDER = [
     "mlip-strength",
     "mlip-planar",
     "mlip-alloy-d",
+    "mlip-vacancy",
     "mobo",
+    "validation",
     "benchmark",
     "dashboard",
 ]
