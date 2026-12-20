@@ -144,6 +144,23 @@ def compute_alloy(alloy, calc, seed=1):
             "D_published": CHECKS.get(alloy, (None, np.nan))[1], "seed": seed, "model": MODEL}
 
 
+USF_OUT = P.DATA / "mlip" / "alloy_usf.csv"
+
+
+def compute_usf(alloy, calc, seed=1):
+    """Only gamma_usf (two normal-only relaxations): the cleaner of D's two inputs."""
+    warnings.filterwarnings("ignore")
+    comp = composition(alloy)
+    a0 = _vegard_a(comp)
+    bulk, *_ = build(comp, a0, seed=seed)
+    a = a0 * lattice_scale(bulk, calc)
+    _, slab, fault, area, _ = build(comp, a, seed=seed)
+    e_s = _relax(slab, calc, normal_only=True)
+    e_f = _relax(fault, calc, normal_only=True)
+    return {"alloy": alloy, **{e: comp.get(e, 0.0) for e in ELEMENTS}, "seed": seed,
+            "a_mace": a, "usf110": (e_f - e_s) / area * EV_A2_TO_J_M2, "model": MODEL}
+
+
 def report() -> str:
     d = pd.read_csv(OUT)
     order = [a for a in ("MoNbTaW", "MoNbTaVW", "R5-4", "R5-1") if a in set(d["alloy"])]
@@ -210,6 +227,17 @@ def report() -> str:
 
 
 if __name__ == "__main__":
+    if "--usf" in sys.argv:
+        alloys = [x for x in sys.argv[1:] if not x.startswith("--")]
+        seed = int(next((x.split("=")[1] for x in sys.argv if x.startswith("--seed=")), 1))
+        calc = _calc()
+        rows = pd.read_csv(USF_OUT).to_dict("records") if USF_OUT.exists() else []
+        for al in alloys:
+            r = compute_usf(al, calc, seed=seed)
+            print(r, flush=True)
+            rows = [x for x in rows if (x["alloy"], int(x["seed"])) != (al, seed)] + [r]
+            pd.DataFrame(rows).to_csv(USF_OUT, index=False)
+        sys.exit(0)
     if "--compute" in sys.argv:
         alloys = [x for x in sys.argv[1:] if not x.startswith("--")]
         seed = int(next((x.split("=")[1] for x in sys.argv if x.startswith("--seed=")), 1))
