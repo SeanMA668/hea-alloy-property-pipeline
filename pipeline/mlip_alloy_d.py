@@ -12,7 +12,7 @@ isotropically with the potential. Then, with the same atoms:
 Pure-element check (reports/mlip_planar.md): MACE D within 5 % for W, Mo, Nb; low by 13 % (Ta)
 and 18 % (V). One SQS and one fault position per alloy, so chemical scatter is not sampled.
 
-Usage: python -m pipeline.mlip_alloy_d --compute ALLOY [ALLOY ...]
+Usage: python -m pipeline.mlip_alloy_d --compute [--seed=N] ALLOY [ALLOY ...]
        python -m pipeline.mlip_alloy_d             (report from committed CSV)
 """
 from __future__ import annotations
@@ -146,44 +146,74 @@ def compute_alloy(alloy, calc, seed=1):
 
 def report() -> str:
     d = pd.read_csv(OUT)
+    order = [a for a in ("MoNbTaW", "MoNbTaVW", "R5-4", "R5-1") if a in set(d["alloy"])]
+    order += [a for a in d["alloy"].unique() if a not in order]
     L = ["# Ductility parameter D for alloys (MACE-MPA-0, icet SQS)\n",
-         "Code: `pipeline/mlip_alloy_d.py`. One special quasirandom structure (icet) per alloy, "
-         "2x2 in-plane (110) cells, about 24 Å thick; one fault position. Pure-element check in "
-         "`mlip_planar.md`: MACE D within 5 % of DFT for W, Mo, Nb; 13 % low for Ta, 18 % low for V.\n",
-         "| Alloy | Atoms | a (Å) | γ_surf(110) (J/m²) | γ_usf(110) (J/m²) | D (MACE) | D published |",
-         "|---|---:|---:|---:|---:|---:|---:|"]
-    for _, r in d.iterrows():
-        pub = "" if pd.isna(r["D_published"]) else f"{r['D_published']:.2f}"
-        L.append(f"| {r['alloy']} | {r['n_atoms']} | {r['a_mace']:.3f} | {r['surf110']:.2f} | "
-                 f"{r['usf110']:.2f} | {r['D']:.2f} | {pub} |")
+         "Code: `pipeline/mlip_alloy_d.py`. Each run is one special quasirandom structure (icet, "
+         "random seed given) in a 2x2 in-plane (110) cell about 24 Å thick (96 atoms), with the "
+         "fault at mid-slab. Seed 1 was run first (PR #17); seeds 2 and 3 show that one cell "
+         "per alloy understates the scatter, so the earlier note that differences above 0.2 "
+         "are resolved is withdrawn. Pure-element check in `mlip_planar.md`: MACE D within 5 % of DFT "
+         "for W, Mo, Nb; 13 % low for Ta, 18 % low for V.\n",
+         "## Every run\n",
+         "| Alloy | Seed | a (Å) | γ_surf(110) (J/m²) | γ_usf(110) (J/m²) | D |",
+         "|---|---:|---:|---:|---:|---:|"]
+    for al in order:
+        for _, r in d[d["alloy"] == al].sort_values("seed").iterrows():
+            L.append(f"| {al} | {int(r['seed'])} | {r['a_mace']:.3f} | {r['surf110']:.2f} | "
+                     f"{r['usf110']:.2f} | {r['D']:.2f} |")
+    L += ["", "## Per alloy\n",
+          "| Alloy | Runs | D mean | D range | γ_usf range (J/m²) | D published |",
+          "|---|---:|---:|---:|---:|---:|"]
+    g = {}
+    for al in order:
+        x = d[d["alloy"] == al]
+        g[al] = x["D"]
+        pub = x["D_published"].iloc[0]
+        L.append(f"| {al} | {len(x)} | {x['D'].mean():.2f} | {x['D'].min():.2f}–{x['D'].max():.2f} | "
+                 f"{x['usf110'].min():.2f}–{x['usf110'].max():.2f} | "
+                 f"{'' if pd.isna(pub) else f'{pub:.2f}'} |")
     L.append("\nPublished values: Hu et al., *Acta Mater.* 210 (2021) 116800, Table C.1 "
              "(model trained on SQS DFT).\n")
     L.append("## Reading\n")
-    L.append("- **Check passes**: MoNbTaW comes out at D = 2.01 against 2.11 published (−5 %), the "
-             "same agreement as W, Mo and Nb on their own.\n"
-             "- **R5-4 has a higher D than R5-1 (2.45 vs 1.82)**, which agrees with the ductility "
-             "screen's ranking (ductility.md). The difference comes mostly from the stacking-fault "
-             "energy (0.98 vs 1.52 J/m²): R5-4's Nb and V make slip easier to start. MACE reads "
-             "V and Ta low, and R5-4 has 12 % V and 24 % Ta, so its true D is probably a little "
-             "higher still.\n"
-             "- **Neither reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 for the "
-             "ductile pure metals by DFT). R5-1 sits below MoNbTaW, which fails at 2 % "
-             "compressive strain; R5-4 sits above it and above MoNbTaVW (2.28).\n"
-             "- **Limits**: one SQS and one fault plane per alloy; scatter between random "
-             "configurations is not sampled, so differences under about 0.2 should not be "
-             "trusted.\n")
+    spread = max(v.max() - v.min() for v in g.values() if len(v) > 1) if any(len(v) > 1 for v in g.values()) else float("nan")
+    L.append(f"- **Configuration scatter**: the largest D range across seeds for one alloy is "
+             f"{spread:.2f}.")
+    for al in ("MoNbTaW", "MoNbTaVW"):
+        if al in g:
+            pub = d.loc[d["alloy"] == al, "D_published"].iloc[0]
+            L.append(f"- **{al} check**: mean D {g[al].mean():.2f} vs {pub:.2f} published "
+                     f"({100 * (g[al].mean() / pub - 1):+.0f} %).")
+    if "R5-4" in g and "R5-1" in g:
+        sep = g["R5-4"].min() - g["R5-1"].max()
+        verdict = ("the ranges do not overlap, so R5-4 > R5-1 holds across random configurations"
+                   if sep > 0 else "the ranges overlap, so the ranking is not resolved")
+        from scipy.stats import ttest_ind
+        t = ttest_ind(g["R5-4"], g["R5-1"], equal_var=False)
+        u4 = d.loc[d["alloy"] == "R5-4", "usf110"]
+        u1 = d.loc[d["alloy"] == "R5-1", "usf110"]
+        L.append(f"- **R5-4 vs R5-1**: mean {g['R5-4'].mean():.2f} vs {g['R5-1'].mean():.2f}; "
+                 f"lowest R5-4 minus highest R5-1 = {sep:+.2f}: {verdict}. Welch t-test "
+                 f"p = {t.pvalue:.2f} (n = {len(g['R5-4'])} each). The stacking-fault energies "
+                 f"alone do separate cleanly: R5-4 {u4.min():.2f}–{u4.max():.2f} J/m² vs R5-1 "
+                 f"{u1.min():.2f}–{u1.max():.2f} J/m²; the overlap in D comes from surface-energy "
+                 "scatter. More seeds, or larger cells, would settle it.")
+    L.append("- **Neither finalist reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 "
+             "for the ductile pure metals by DFT). MACE reads V and Ta low, so R5-4's true D is "
+             "probably slightly higher.\n")
     return "\n".join(L)
 
 
 if __name__ == "__main__":
     if "--compute" in sys.argv:
         alloys = [x for x in sys.argv[1:] if not x.startswith("--")]
+        seed = int(next((x.split("=")[1] for x in sys.argv if x.startswith("--seed=")), 1))
         calc = _calc()
         rows = pd.read_csv(OUT).to_dict("records") if OUT.exists() else []
         for al in alloys:
-            r = compute_alloy(al, calc)
+            r = compute_alloy(al, calc, seed=seed)
             print(r, flush=True)
-            rows = [x for x in rows if x["alloy"] != al] + [r]
+            rows = [x for x in rows if (x["alloy"], int(x["seed"])) != (al, seed)] + [r]
             pd.DataFrame(rows).to_csv(OUT, index=False)
     (P.REPORTS / "mlip_alloy_d.md").write_text(report())
     print(report())
