@@ -3,9 +3,9 @@
 Code: `pipeline/creep.py`. Mukherjee–Bird–Dorn power law, ε̇ = A·D·G·b/(kT)·(σ/G)^n with D = D0·exp(−Q/RT). Inputs are physical, none fitted to creep data:
 
 - **Tm**: Thermo-Calc solidus.
-- **Q = R·Tm·(16 + V)**, Engel–Brewer valence V = 1 for bcc, so Q = 17·R·Tm (Brown & Ashby correlation, *Acta Metall.* 28 (1980) 1085; formula as given in doi:10.1007/BF02658053).
+- **Q = R·Tm·(16 + V)**, Engel–Brewer valence V = 1 for bcc, so Q = 17·R·Tm (Cahoon & Sherby, *Metall. Trans. A* 23 (1992) 2491, doi:10.1007/BF02658053).
 - **G, b**: rule-of-mixtures Hill shear modulus and Vegard Burgers vector (`strength_model.py`); G(T) = G0[1 − κ(T − 300)/Tm], κ = 0.5 (assumption).
-- **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep (Sahragard-Monfared et al.).
+- **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep (Sahragard-Monfared et al.). The only W-Mo-Ta-Nb-V creep study (equiatomic VNbMoTaW, Shen et al., *J. Mater. Res. Technol.* 24 (2023) 4796; abstract only) found n ≈ 1 at 130–390 MPa (lowest stress tested; 100 MPa is slightly below it) and n ≈ 4 only at 390–520 MPa and 1123–1173 K, so n = 1 is in the sensitivity table below.
 
 A and D0 are unknown for these alloys, so everything is relative to R5-1: the creep **rate** at the same stress (100 MPa) and the **creep strength**, the stress that gives the same rate. Diffusion is treated as a function of the solidus only; composition-specific (sluggish) diffusion is not modelled, because no HEA mobility database is available.
 
@@ -41,6 +41,9 @@ A and D0 are unknown for these alloys, so everything is relative to R5-1: the cr
 
 | n | κ | Spearman ρ vs base case | Max/min creep strength |
 |---:|---:|---:|---:|
+| 1 | 0.3 | 0.981 | 131.17 |
+| 1 | 0.5 | 0.981 | 131.17 |
+| 1 | 0.7 | 0.981 | 131.17 |
 | 3 | 0.3 | 0.996 | 6.47 |
 | 3 | 0.5 | 0.996 | 6.57 |
 | 3 | 0.7 | 0.996 | 6.68 |
@@ -51,7 +54,7 @@ A and D0 are unknown for these alloys, so everything is relative to R5-1: the cr
 | 5 | 0.5 | 0.997 | 3.61 |
 | 5 | 0.7 | 0.997 | 3.68 |
 
-The ranking barely moves with n or κ; only the size of the differences changes.
+The ranking barely moves with n or κ (lowest ρ = 0.981); only the size of the differences changes. With n = 1 (diffusional or viscous creep, the low-stress regime seen in VNbMoTaW) ρ ≥ 0.981, but the max/min spread grows to 131×, because the stress no longer absorbs the diffusion difference. The n = 1 case is still a power-law-form ranking; true Coble/Nabarro-Herring creep would also depend on grain size, which is not modelled.
 
 ## Caveats
 
