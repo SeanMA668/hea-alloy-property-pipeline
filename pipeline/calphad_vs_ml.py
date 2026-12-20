@@ -31,15 +31,15 @@ from scipy.stats import spearmanr
 
 from pipeline import calphad_summary as cs
 from pipeline import hea_model as hm
-from pipeline.hea_properties import CANDIDATES
 from pipeline import paths as P
+from pipeline.hea_properties import CANDIDATES
 
 SWEEP_MIN = 500.0
 
 
 def compositions() -> dict[str, dict[str, float]]:
     comps = {}
-    for (n, (label, _)), (name, c) in zip(cs.COMPOSITIONS.items(), CANDIDATES.items()):
+    for (n, (_label, _)), (_name, c) in zip(cs.COMPOSITIONS.items(), CANDIDATES.items()):
         comps[f"#{n}"] = c
     extra = P.ROUNDS / "calphad_extra_points.csv"  # runs at compositions other than planned (e.g. mass-% entry)
     for f in [P.ROUNDS / "calphad_test_points.csv", *sorted(P.ROUNDS.glob("calphad_round*_points.csv")),

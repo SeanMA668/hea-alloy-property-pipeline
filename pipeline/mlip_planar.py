@@ -73,7 +73,7 @@ def _ucell(el, a):
     return am.System(atoms=atoms, box=am.Box.cubic(a=a), scale=True, symbols=el)
 
 
-def gsf_curve(el, a, calc, width=30.0, shifts=np.linspace(0, 0.5, 11)):
+def gsf_curve(el, a, calc, width=30.0, shifts=np.linspace(0, 0.5, 11)):  # noqa: B008 (read-only)
     import atomman as am
     sf = am.defect.StackingFault([1, 1, 0], _ucell(el, a), a1vect_uvw=[0.5, -0.5, 0.5],
                                  a2vect_uvw=[0, 0, 1])

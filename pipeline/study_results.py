@@ -13,15 +13,14 @@ from __future__ import annotations
 
 import contextlib
 import io
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from pipeline import active_learning as al
 from pipeline import hea_model as hm
-from pipeline import study_design as sd
 from pipeline import paths as P
+from pipeline import study_design as sd
 
 ELS = al.ELS
 YS_T = sd.YS_T
@@ -102,7 +101,7 @@ def main():
           "not been checked against experiments here; real alloys may contain phases or "
           "segregation that equilibrium does not show (see the Scheil results in "
           "`calphad_results.md`).",
-          f"- **Strength is a rough estimate.** The yield-strength column comes from a model whose "
+          "- **Strength is a rough estimate.** The yield-strength column comes from a model whose "
           "error on unseen alloy families is about 200 MPa (`properties_results.md`); "
           "differences smaller than that are not meaningful.",
           "- **Density** is a rule-of-mixtures estimate (median error 0.3 % on measured alloys).",

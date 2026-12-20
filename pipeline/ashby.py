@@ -16,13 +16,14 @@ Usage: python -m pipeline.ashby
 from __future__ import annotations
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.patches import Rectangle
 
 from pipeline import paths as P
-from pipeline.figures import BLUE, ORANGE, INK, INK2, MUTED, SURFACE  # also sets rcParams
+from pipeline.figures import BLUE, INK, INK2, MUTED, SURFACE  # also sets rcParams
 
 EDUPACK = P.ROOT / "data" / "edupack" / "edupack_comparison.csv"
 FINALISTS = ["R5-1", "R5-2", "R5-13", "R5-4", "T6"]
