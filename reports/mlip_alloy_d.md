@@ -13,9 +13,15 @@ Code: `pipeline/mlip_alloy_d.py`. Each run is one special quasirandom structure 
 | R5-4 | 1 | 3.237 | 2.40 | 0.98 | 2.45 |
 | R5-4 | 2 | 3.237 | 2.47 | 1.16 | 2.13 |
 | R5-4 | 3 | 3.238 | 2.57 | 1.08 | 2.37 |
+| R5-4 | 4 | 3.238 | 2.49 | 0.91 | 2.74 |
+| R5-4 | 5 | 3.237 | 2.29 | 1.20 | 1.91 |
+| R5-4 | 6 | 3.237 | 2.64 | 1.14 | 2.32 |
 | R5-1 | 1 | 3.213 | 2.77 | 1.52 | 1.82 |
 | R5-1 | 2 | 3.214 | 2.90 | 1.68 | 1.73 |
 | R5-1 | 3 | 3.213 | 2.98 | 1.39 | 2.15 |
+| R5-1 | 4 | 3.213 | 2.82 | 1.74 | 1.62 |
+| R5-1 | 5 | 3.214 | 2.65 | 1.69 | 1.57 |
+| R5-1 | 6 | 3.214 | 2.65 | 1.59 | 1.67 |
 
 ## Per alloy
 
@@ -23,15 +29,15 @@ Code: `pipeline/mlip_alloy_d.py`. Each run is one special quasirandom structure 
 |---|---:|---:|---:|---:|---:|
 | MoNbTaW | 3 | 1.95 | 1.74–2.08 | 1.26–1.53 | 2.11 |
 | MoNbTaVW | 1 | 2.02 | 2.02–2.02 | 1.30–1.30 | 2.28 |
-| R5-4 | 3 | 2.31 | 2.13–2.45 | 0.98–1.16 |  |
-| R5-1 | 3 | 1.90 | 1.73–2.15 | 1.39–1.68 |  |
+| R5-4 | 6 | 2.32 | 1.91–2.74 | 0.91–1.20 |  |
+| R5-1 | 6 | 1.76 | 1.57–2.15 | 1.39–1.74 |  |
 
 Published values: Hu et al., *Acta Mater.* 210 (2021) 116800, Table C.1 (model trained on SQS DFT).
 
 ## Reading
 
-- **Configuration scatter**: the largest D range across seeds for one alloy is 0.42.
+- **Configuration scatter**: the largest D range across seeds for one alloy is 0.83.
 - **MoNbTaW check**: mean D 1.95 vs 2.11 published (-8 %).
 - **MoNbTaVW check**: mean D 2.02 vs 2.28 published (-11 %).
-- **R5-4 vs R5-1**: mean 2.31 vs 1.90; lowest R5-4 minus highest R5-1 = -0.02: the ranges overlap, so the ranking is not resolved. Welch t-test p = 0.06 (n = 3 each). The stacking-fault energies alone do separate cleanly: R5-4 0.98–1.16 J/m² vs R5-1 1.39–1.68 J/m²; the overlap in D comes from surface-energy scatter. More seeds, or larger cells, would settle it.
+- **R5-4 vs R5-1**: mean 2.32 vs 1.76; lowest R5-4 minus highest R5-1 = -0.24: single configurations overlap, but the means differ significantly, so R5-4 > R5-1 on average is resolved. Welch t-test p = 0.003 (n = 6 each). The stacking-fault energies alone do separate cleanly: R5-4 0.91–1.20 J/m² vs R5-1 1.39–1.74 J/m²; the overlap in D comes from surface-energy scatter, which larger cells would reduce.
 - **Neither finalist reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 for the ductile pure metals by DFT). MACE reads V and Ta low, so R5-4's true D is probably slightly higher.
