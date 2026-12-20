@@ -170,6 +170,7 @@ def density_validation() -> pd.DataFrame:
 
 def _gp_loo(X, y, seed=0):
     from sklearn.model_selection import LeaveOneOut
+
     from pipeline import active_learning as al
     mu, sd = np.zeros(len(y)), np.zeros(len(y))
     for tr, te in LeaveOneOut().split(X):
@@ -259,7 +260,9 @@ def gp_calibration(seed: int = 0, exclude=()) -> tuple[pd.DataFrame, pd.DataFram
             z = _abs_z(ytr, m_l, s_l, cens)
             m, s = al.gp(seed).fit(Xtr, ytr).predict(te[al.ELS].to_numpy() / 100, return_std=True)
             s = np.maximum(s, 1e-6)
-            Y.append(te[t].to_numpy()); M.append(m); S.append(s)
+            Y.append(te[t].to_numpy())
+            M.append(m)
+            S.append(s)
             F.append(np.full(len(te), max(float(np.sqrt(np.mean(z ** 2))), 1.0)))
             Q68.append(np.full(len(te), np.quantile(z, 0.68)))
             Q95.append(np.full(len(te), np.quantile(z, 0.95)))
@@ -299,7 +302,8 @@ def strength_figure(d: pd.DataFrame, beta: float, out=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from pipeline.figures import BLUE, ORANGE, INK, INK2, MUTED
+
+    from pipeline.figures import BLUE, INK, INK2, MUTED, ORANGE
 
     out = out or P.FIGURES / "strength_vs_temperature.png"
     fig, ax = plt.subplots(figsize=(7.0, 4.6), dpi=160)
@@ -338,6 +342,7 @@ def _pct(x):
 
 def build(seed: int = 0) -> str:
     import warnings
+
     from pipeline import uncertainty as U
     warnings.filterwarnings("ignore")
     OUT.mkdir(exist_ok=True)
@@ -347,7 +352,6 @@ def build(seed: int = 0) -> str:
     bands = band_metrics(main)
     bands_in = band_metrics(main, "mc_single_in")
     dl, info = loao_correction(d)
-    hot = dl[dl["T_C"] > 30]
     corr_bands = band_metrics(dl.assign(mc=dl["mc_corr_loao"]))
     d.drop(columns="comp").to_csv(OUT / "strength_vs_temperature.csv", index=False)
     strength_figure(d, info["beta_all"])

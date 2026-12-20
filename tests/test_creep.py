@@ -42,6 +42,7 @@ def test_n1_sensitivity_and_finalist_order():
 
 def test_citation_is_cahoon_sherby():
     import inspect
+
     import pipeline.creep as c
     src = inspect.getsource(c)
     assert "Cahoon & Sherby" in src and "Brown & Ashby" not in src

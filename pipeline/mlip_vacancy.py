@@ -132,6 +132,7 @@ def pick_sites(symbols, n_sites, seed=1):
 def alloy(name, calc, n_sites=16, seed=1):
     from ase.filters import FrechetCellFilter
     from ase.optimize import FIRE
+
     from pipeline.mlip_alloy_d import _vegard_a, composition
     warnings.filterwarnings("ignore")
     comp = composition(name)
@@ -238,9 +239,12 @@ def report() -> str:
     L += ["", f"Pure metals with MACE: E_v/(k·Tm) = {ratio_p.min():.1f}–{ratio_p.max():.1f} "
           f"(mean {ratio_p.mean():.1f}).\n"]
     if {"R5-1", "R5-4"} <= set(summ):
-        m1 = np.mean([x[0] for x in summ["R5-1"]]); t1 = summ["R5-1"][0][1]
-        m4 = np.mean([x[0] for x in summ["R5-4"]]); t4 = summ["R5-4"][0][1]
-        g1 = pd.concat([x[2] for x in summ["R5-1"]]); g4 = pd.concat([x[2] for x in summ["R5-4"]])
+        m1 = np.mean([x[0] for x in summ["R5-1"]])
+        t1 = summ["R5-1"][0][1]
+        m4 = np.mean([x[0] for x in summ["R5-4"]])
+        t4 = summ["R5-4"][0][1]
+        g1 = pd.concat([x[2] for x in summ["R5-1"]])
+        g4 = pd.concat([x[2] for x in summ["R5-4"]])
         se = np.sqrt(g1["Ev_eV"].var() / len(g1) + g4["Ev_eV"].var() / len(g4))
         # creep model: Q proportional to Tm. If instead Q scales with E_v, Q4' = Q1 * m4/m1.
         q1 = 17 * 8.314462618 * t1

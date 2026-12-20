@@ -23,7 +23,6 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
 
 from pipeline import paths as P
 from pipeline import strength_model as sm
@@ -237,7 +236,7 @@ def creep_uq(n: int = 4000, seed: int = 2, T_C: float = 1300.0,
     Tm0 = f["solidus_C"].to_numpy() + 273.15
     T = T_C + 273.15
     rows, ranks = [], []
-    scen = [(f"n 3-5, kappa 0.3-0.7, Cij; solidus exact", 0.0, 0.0)]
+    scen = [("n 3-5, kappa 0.3-0.7, Cij; solidus exact", 0.0, 0.0)]
     scen += [(f"+ solidus sd {s:g} C", s, 0.0) for s in solidus_sd if s > 0]
     scen += [(f"+ solidus sd {max(solidus_sd):g} C + Q/(R Tm) sd {q_sd:g} per alloy",
               max(solidus_sd), q_sd)]

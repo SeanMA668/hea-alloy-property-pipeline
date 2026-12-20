@@ -1,7 +1,10 @@
 import numpy as np
 import pytest
 
-from pipeline import creep, strength_model as sm, uncertainty as U, validation as V
+from pipeline import creep
+from pipeline import strength_model as sm
+from pipeline import uncertainty as U
+from pipeline import validation as V
 from pipeline.hea_properties import density
 
 
