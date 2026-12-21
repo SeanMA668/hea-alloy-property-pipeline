@@ -1,0 +1,7 @@
+T_C,scenario,P(R5-1 > R5-2),P(R5-2 > R5-13),P(R5-13 > T6),P(T6 > R5-4),P(full order),P(R5-1 first),P(R5-4 last)
+25,elemental inputs + temperature law,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+25,+ as-cast composition (sd 1 at.%),0.92425,0.7065,0.84125,0.88525,0.43025,0.91175,0.87725
+1000,elemental inputs + temperature law,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+1000,+ as-cast composition (sd 1 at.%),0.9555,0.77175,0.89775,0.999,0.6335,0.954,0.999
+1300,elemental inputs + temperature law,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+1300,+ as-cast composition (sd 1 at.%),0.95925,0.787,0.908,0.99975,0.66125,0.9585,0.99975

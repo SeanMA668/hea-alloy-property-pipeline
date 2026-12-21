@@ -3,225 +3,655 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>W-Mo-Ta-Nb-V alloy explorer</title>
+<title>W-Mo-Ta-Nb-V alloy design tool</title>
+<meta name="description" content="Composition design tool for W-Mo-Ta-Nb-V refractory high-entropy alloys: phase stability, solidus, strength, density, creep and ductility indicators, with the multi-objective optimization front.">
 <style>
   :root {
     color-scheme: light;
-    --surface-0: #f4f3f0; --surface-1: #fcfcfb; --border: #e0dfda; --grid: #e6e5e1;
-    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #8a8984;
-    --series-1: #2a78d6; --series-2: #eb6834; --accent: #2a78d6;
-    --warn-bg: #fff4e5; --warn-ink: #8a4b00;
+    --surface-0: #f4f3f0; --surface-1: #fcfcfb; --surface-2: #f0efeb; --border: #d9d8d2; --grid: #e6e5e1;
+    --text-primary: #0b0b0b; --text-secondary: #46453f; --text-muted: #63625c;
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --neutral: #a9a8a2;
+    --accent: #1a64b8; --focus: #1a64b8; --on-accent: #ffffff;
+    --warn-bg: #fff4e5; --warn-ink: #7a4200; --good-ink: #0b6b1d; --bad-ink: #a12a12;
+    --bar-W: #4b4a46; --bar-Mo: #257de0; --bar-Ta: #f47230; --bar-Nb: #00b894; --bar-V: #6a4ce2;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-      --surface-0: #121211; --surface-1: #1a1a19; --border: #33332f; --grid: #2c2c29;
-      --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
-      --series-1: #3987e5; --series-2: #d95926; --accent: #3987e5;
-      --warn-bg: #3a2a12; --warn-ink: #f2c27a;
+      --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #3a3a36; --grid: #2c2c29;
+      --text-primary: #f0efec; --text-secondary: #c9c8bf; --text-muted: #a3a29a;
+      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --neutral: #6b6a65;
+      --accent: #5aa2f0; --focus: #5aa2f0; --on-accent: #121211;
+      --warn-bg: #3a2a12; --warn-ink: #f2c27a; --good-ink: #7fd98f; --bad-ink: #ff9b85;
+      --bar-W: #b9b8b0; --bar-Mo: #338ced; --bar-Ta: #e76624; --bar-Nb: #00a888; --bar-V: #9887ef;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--surface-0); color: var(--text-primary);
          font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
-  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
-  .lede { color: var(--text-secondary); margin: 0 0 22px; max-width: 760px; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--surface-1); padding: 8px 12px; z-index: 10; }
+  .skip:focus { left: 8px; top: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  header.top { background: var(--surface-1); border-bottom: 1px solid var(--border); }
+  header.top .in { max-width: 1240px; margin: 0 auto; padding: 18px 20px 10px; }
+  h1 { font-size: 23px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .lede { color: var(--text-secondary); margin: 0 0 10px; max-width: 880px; }
+  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0; font-size: 14px; }
   a { color: var(--accent); }
-  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: 0 0 12px; font-weight: 600; }
-  .slider { display: grid; grid-template-columns: 34px 1fr 52px; align-items: center; gap: 10px; margin: 8px 0; }
-  .slider label { font-weight: 600; }
-  .slider output { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+  section.block { margin-bottom: 30px; scroll-margin-top: 10px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); margin: 0 0 12px; font-size: 14px; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .card h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: 0 0 10px; font-weight: 650; }
+  .slider { display: grid; grid-template-columns: 30px 1fr 74px; align-items: center; gap: 10px; margin: 7px 0; }
+  .slider label { font-weight: 650; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
-  .balance { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; }
+  input[type=number], select { font: inherit; font-size: 14px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border);
+         background: var(--surface-1); color: var(--text-primary); width: 100%; font-variant-numeric: tabular-nums; }
+  .balance { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; }
   .balance b { font-variant-numeric: tabular-nums; }
-  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .presets button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
-                    background: transparent; color: var(--text-primary); cursor: pointer; }
-  .presets button:hover, .presets button:focus-visible { border-color: var(--accent); outline: none; }
-  .presets .lbl { width: 100%; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .tile { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; transition: opacity .15s; }
-  .tile .k { font-size: 12px; color: var(--text-muted); }
-  .tile .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .hint { font-size: 12.5px; color: var(--text-muted); margin: 6px 0 0; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .presets .lbl { width: 100%; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+           background: transparent; color: var(--text-primary); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .notice { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-ink); font-size: 13.5px; }
+  .notice[hidden] { display: none; }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; }
+  .group { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-1); }
+  .group h4 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .group h4 .src { font-weight: 400; font-size: 12px; color: var(--text-muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .tile { border-radius: 8px; padding: 6px 8px; background: var(--surface-2); transition: opacity .15s; }
+  .tile .k { font-size: 12px; color: var(--text-secondary); }
+  .tile .v { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .tile .v small { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
   .tile .s { font-size: 12px; color: var(--text-secondary); }
-  .faded .tile.gp { opacity: .38; }
-  .notice { display: none; margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-ink); font-size: 13.5px; }
-  .faded .notice { display: block; }
-  .chartwrap { position: relative; margin-top: 16px; }
+  .faded .gp { opacity: .45; }
+  .usf-far .usf { opacity: .45; }
+  details.lim { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+  details.lim summary { cursor: pointer; color: var(--text-secondary); font-weight: 600; }
+  details.lim ul { margin: 6px 0 0; padding-left: 18px; }
+  details.lim li { margin: 2px 0; }
+  .meter { position: relative; height: 8px; border-radius: 4px; background: var(--grid); margin: 6px 0 2px; }
+  .meter i { position: absolute; top: -3px; width: 3px; height: 14px; border-radius: 2px; background: var(--text-primary); }
+  .meter b { position: absolute; top: 0; height: 8px; border-radius: 4px; background: var(--neutral); opacity: .55; }
+  .front-status { font-size: 13.5px; margin-top: 8px; }
+  .chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); margin-left: 4px; }
+  .chip.good { color: var(--good-ink); border-color: currentColor; }
+  .chip.bad { color: var(--bad-ink); border-color: currentColor; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin-bottom: 8px; }
+  .controls label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 2px; }
+  .controls .cb label { display: inline; font-size: 13.5px; color: var(--text-primary); }
+  .chartwrap { position: relative; }
   svg text { fill: var(--text-secondary); font-size: 11.5px; }
   svg text.lab { fill: var(--text-primary); font-weight: 600; paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
-  .tile .v small { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
   .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-         border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; white-space: nowrap; }
+         border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.14); display: none; white-space: nowrap; z-index: 5; }
   .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; flex-wrap: wrap; }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  details { margin-top: 18px; }
-  summary { cursor: pointer; color: var(--text-secondary); }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+  .legend svg { vertical-align: -2px; margin-right: 5px; }
+  .tablewrap { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; color: var(--text-secondary); font-size: 13px; padding-bottom: 6px; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
-  .foot { color: var(--text-muted); font-size: 12.5px; margin-top: 22px; max-width: 860px; }
-  .foot li { margin: 3px 0; }
+  thead th { color: var(--text-secondary); font-weight: 600; }
+  th button.sort { border: 0; padding: 0; border-radius: 0; font-weight: 600; color: var(--text-secondary); }
+  td.act { text-align: left; }
+  td.act button { padding: 1px 8px; font-size: 12px; }
+  tr.kind-bo td:first-child::after { content: " (proposed)"; color: var(--text-muted); font-size: 11.5px; }
+  .cmp th[scope=row] { text-align: left; font-weight: 500; color: var(--text-secondary); }
+  .cmp td { text-align: right; vertical-align: top; white-space: normal; }
+  .cmp thead th { text-align: right; }
+  .cmp .best { font-weight: 700; }
+  .cmp .star { color: var(--text-secondary); font-weight: 400; }
+  .cmp small { color: var(--text-secondary); }
+  .compbar { display: flex; height: 14px; width: 100%; min-width: 96px; margin-left: auto; border-radius: 3px; overflow: hidden; gap: 2px; }
+  .compbar span { display: block; height: 100%; }
+  .complegend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); margin-top: 6px; }
+  .complegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .model-table td, .model-table th { white-space: normal; text-align: left; vertical-align: top; }
+  .foot { color: var(--text-muted); font-size: 12.5px; margin-top: 18px; max-width: 900px; }
+  @media (forced-colors: active) { .tile, .group, .card { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>W-Mo-Ta-Nb-V refractory alloy explorer</h1>
-  <p class="lede">Pick a composition and see what the project's models predict: solidus and phase stability from
-    Gaussian-process surrogates trained on 50 Thermo-Calc calculations, density by rule of mixtures, and yield
-    strength from the Maresca–Curtin model. Predictions far from the calculated alloys are greyed out.
-    <a href="https://github.com/SeanMA668/hea-alloy-property-pipeline">Code and reports on GitHub</a>.</p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <h1>W-Mo-Ta-Nb-V refractory alloy design tool</h1>
+  <p class="lede">Set a composition and see what the project's models predict for phase stability, melting, strength,
+    density, creep and room-temperature ductility, with each model's known limits. Compare candidates side by side and
+    see where they sit on the multi-objective optimization front. Every number here is calculated; none of these alloys
+    has been made. <a href="https://github.com/SeanMA668/hea-alloy-property-pipeline">Code and reports on GitHub</a>.</p>
+  <nav aria-label="Sections"><ul>
+    <li><a href="#design">Design a composition</a></li>
+    <li><a href="#front">Pareto front and proposed batch</a></li>
+    <li><a href="#compare">Compare candidates</a></li>
+    <li><a href="#models">Models and limitations</a></li>
+  </ul></nav>
+</div></header>
 
+<main id="main">
+<section class="block" id="design" aria-labelledby="h-design">
+  <h2 id="h-design">Design a composition</h2>
+  <p class="sub">Atomic percent. Mo, Ta, Nb and V are set directly; W is the balance.</p>
   <div class="grid">
-    <section class="card" aria-label="Composition">
-      <h2>Composition (at.%)</h2>
+    <div class="card">
+      <h3>Composition (at.%)</h3>
       <div id="sliders"></div>
       <div class="balance"><span>W (balance)</span><b id="wbal">–</b></div>
-      <div class="presets" id="presets"></div>
-    </section>
-
-    <section class="card" id="results" aria-live="polite">
-      <h2>Predicted properties</h2>
-      <p class="notice" id="notice"></p>
-      <div class="tiles">
-        <div class="tile gp"><div class="k">Solidus</div><div class="v" id="t-sol">–</div><div class="s" id="t-sol-s"></div></div>
-        <div class="tile gp"><div class="k">Single-phase BCC to 500 °C</div><div class="v" id="t-p">–</div><div class="s" id="t-p-s"></div></div>
-        <div class="tile"><div class="k">Density</div><div class="v" id="t-rho">–</div><div class="s">rule of mixtures</div></div>
-        <div class="tile"><div class="k">Yield strength, 25 °C</div><div class="v" id="t-ys">–</div><div class="s" id="t-ys-s"></div></div>
+      <p class="hint">The surrogates were trained on alloys with each element between about 5 and 35 at.%.</p>
+      <div class="presets" id="presets" role="group" aria-label="Load a preset composition"></div>
+      <div class="actions">
+        <button class="primary" id="pin" type="button">Add to comparison</button>
+        <button id="share" type="button">Copy link to this composition</button>
       </div>
-      <div class="chartwrap">
-        <svg id="chart" viewBox="0 0 720 360" width="100%" role="img" aria-label="Solidus vs density of the 50 calculated alloys, with the selected composition"></svg>
-        <div class="tip" id="tip"></div>
-        <div class="legend">
-          <span><i style="background:var(--series-1)"></i>Single-phase BCC to 500 °C (calculated)</span>
-          <span><i style="background:var(--series-2)"></i>Splits into two BCC phases (calculated)</span>
-          <span><i style="border:2px solid var(--text-primary);background:transparent"></i>Your composition (predicted)</span>
+      <p class="hint" id="share-msg" role="status"></p>
+    </div>
+
+    <div id="results">
+      <p class="sr" id="live" aria-live="polite"></p>
+      <p class="notice" id="notice" hidden></p>
+      <div class="groups">
+        <div class="group">
+          <h4>Phase stability and melting <span class="src">GP surrogates of Thermo-Calc</span></h4>
+          <div class="tiles">
+            <div class="tile gp"><div class="k">Solidus</div><div class="v" id="t-sol">–</div><div class="s" id="t-sol-s"></div></div>
+            <div class="tile gp"><div class="k">P(single-phase BCC to 500 °C)</div><div class="v" id="t-p">–</div><div class="s" id="t-p-s"></div></div>
+          </div>
+          <details class="lim"><summary>Limitations</summary><ul>
+            <li>Gaussian processes trained on 50 Thermo-Calc (TCHEA6) calculations; leave-one-out error about <span id="mae-sol">10</span> °C (solidus) and <span id="mae-split">26</span> °C (split temperature) inside the sampled region.</li>
+            <li>Thermo-Calc itself agrees with all four experimental phase reports for this family, but those are all single-phase and equiatomic, so failure predictions are untested.</li>
+            <li>"Single-phase" means the predicted two-BCC split stays below 550 °C; uncertainties are rescaled to match leave-one-out errors.</li>
+            <li>Greyed out when the composition is more than 0.12 (fraction-space distance) from every calculated alloy or the solidus uncertainty exceeds 60 °C.</li>
+          </ul></details>
+        </div>
+
+        <div class="group">
+          <h4>Strength and density <span class="src">physics model, rule of mixtures</span></h4>
+          <div class="tiles">
+            <div class="tile"><div class="k">Density</div><div class="v" id="t-rho">–</div><div class="s">rule of mixtures</div></div>
+            <div class="tile"><div class="k">Yield strength, 25 °C</div><div class="v" id="t-ys">–</div><div class="s">Maresca–Curtin, 10⁻³ s⁻¹</div></div>
+            <div class="tile"><div class="k">Yield strength, 1300 °C</div><div class="v" id="t-ys13">–</div><div class="s">ranking aid only</div></div>
+          </div>
+          <details class="lim"><summary>Limitations</summary><ul>
+            <li>Reduced Maresca–Curtin edge-dislocation model with elemental inputs, nothing fitted. Mean error about 150 MPa on four measured alloys at room temperature.</li>
+            <li>It underpredicts measured strength at high temperature, so the 1300 °C value ranks alloys rather than predicts them.</li>
+            <li>Density: rule of mixtures, about 0.3 % median error on measured alloys.</li>
+          </ul></details>
+        </div>
+
+        <div class="group">
+          <h4>Creep resistance <span class="src">relative to R5-1</span></h4>
+          <div class="tiles">
+            <div class="tile gp"><div class="k"><label for="creep-T">Creep strength vs R5-1 at</label>
+              <select id="creep-T" style="width:auto;padding:0 4px;font-size:12px"></select></div>
+              <div class="v" id="t-creep">–</div><div class="s" id="t-creep-s"></div></div>
+            <div class="tile gp"><div class="k">Creep rate vs R5-1, same stress</div><div class="v" id="t-rate">–</div><div class="s" id="t-rate-s"></div></div>
+          </div>
+          <details class="lim"><summary>Limitations</summary><ul>
+            <li>Power-law (Mukherjee–Bird–Dorn) creep with n = 4 and activation energy Q = 17·R·T<sub>m</sub> (Brown–Ashby); the solidus here comes from the GP, so creep inherits its uncertainty (range shown is solidus ±1σ).</li>
+            <li>A ranking only: the prefactor and diffusion constant are unknown, so no absolute rates or rupture lives.</li>
+            <li>Diffusion depends only on the solidus; sluggish diffusion, solute drag, grain size and oxidation are not modelled. Within this model creep strength tracks solidus almost exactly (Spearman ρ 0.98).</li>
+            <li>Valid above roughly half the melting point; lower-temperature glide-controlled creep is not included.</li>
+          </ul></details>
+        </div>
+
+        <div class="group">
+          <h4>Room-temperature ductility indicators <span class="src">relative rankings only</span></h4>
+          <div class="tiles">
+            <div class="tile"><div class="k">VEC <span class="sr">(lower leans ductile)</span></div><div class="v" id="t-vec">–</div><div class="s" id="t-vec-s"></div></div>
+            <div class="tile"><div class="k">Pugh ratio B/G <span class="sr">(higher leans ductile)</span></div><div class="v" id="t-bg">–</div><div class="s" id="t-bg-s"></div></div>
+            <div class="tile"><div class="k">Cauchy pressure C12−C44 <span class="sr">(higher leans ductile)</span></div><div class="v" id="t-cp">–</div><div class="s" id="t-cp-s"></div></div>
+            <div class="tile usf"><div class="k">γ<sub>usf</sub> (110) <span class="sr">(lower leans ductile)</span></div><div class="v" id="t-usf">–</div><div class="s" id="t-usf-s"></div></div>
+          </div>
+          <p class="hint">Percentiles compare with the 50 calculated alloys (γ<sub>usf</sub>: the 28 single-phase alloys); higher percentile = leans more ductile.</p>
+          <details class="lim"><summary>Limitations</summary><ul>
+            <li>No criterion is a ductility prediction. Pugh (B/G &gt; 1.75) and Cauchy (&gt; 0) call pure tungsten ductile; VEC &lt; 4.5 calls ductile Nb, Ta and V brittle. Every alloy in this system sits on the "ductile" side of Pugh and Cauchy and the "brittle" side of VEC.</li>
+            <li>As relative rankings, all three order the four measured W-Mo-Ta-Nb-V alloys by compressive fracture strain (2–21 %), but four points are too few for significance.</li>
+            <li>Elastic constants are rule-of-mixtures single-crystal values (Hill averages); alloying effects are ignored.</li>
+            <li>γ<sub>usf</sub>: MACE-MPA-0 machine-learned-potential value, Δ-learning (rule of mixtures + GP on residuals of <span id="usf-n">14</span> SQS alloys). Leave-one-out MAE <span id="usf-mae">0.08</span> J/m² vs <span id="usf-mae-rom">0.21</span> for the rule of mixtures; least accurate for W-rich alloys; single SQS cells scatter about ±0.13 J/m². A proxy, not a ductility prediction.</li>
+            <li>Expect the W- and Mo-rich finalists to be brittle at room temperature (reports/ductility.md).</li>
+          </ul></details>
         </div>
       </div>
-      <details>
-        <summary>Table of the 50 calculated alloys</summary>
-        <table id="tbl"><thead><tr><th>Alloy</th><th>W</th><th>Mo</th><th>Ta</th><th>Nb</th><th>V</th><th>Solidus °C</th><th>Split °C</th><th>Density</th></tr></thead><tbody></tbody></table>
-      </details>
-    </section>
+      <div class="group" style="margin-top:12px">
+        <h4>Multi-objective standing <span class="src">solidus ↑, YS 1300 °C ↑, density ↓, γ<sub>usf</sub> ↓</span></h4>
+        <div class="front-status" id="front-status"></div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <ul class="foot">
-    <li>Everything here is calculated; none of these alloys has been made. Solidus and phase stability come from Thermo-Calc (TCHEA6) via the surrogate; leave-one-out errors are about 10 °C (solidus) and 26 °C (split temperature) inside the sampled region.</li>
-    <li>"Single-phase" is the surrogate's calibrated probability that the two-BCC split stays below 550 °C. Uncertainties are rescaled to match leave-one-out errors.</li>
-    <li>Strength: reduced Maresca–Curtin edge-dislocation model, elemental inputs, 10⁻³ s⁻¹. On four measured alloys its mean error is about 150 MPa; the 1300 °C value is a ranking aid, not a design number.</li>
-    <li>Greyed out: the composition is farther than 0.12 (fraction-space distance) from every calculated alloy, or the solidus uncertainty exceeds 60 °C.</li>
-  </ul>
+<section class="block" id="front" aria-labelledby="h-front">
+  <h2 id="h-front">Pareto front and proposed batch</h2>
+  <p class="sub">Constrained multi-objective Bayesian optimization (expected hypervolume improvement, P(single-phase) ≥ <span id="pmin">0.9</span>)
+    over four objectives. Circles: Thermo-Calc single-phase alloys (solidus calculated). Diamonds: the proposed batch for the next
+    Thermo-Calc round (solidus predicted). Ring: your composition. Click a point or use the table to load it.</p>
+  <div class="card">
+    <div class="controls">
+      <div><label for="ax-x">Horizontal axis</label><select id="ax-x"></select></div>
+      <div><label for="ax-y">Vertical axis</label><select id="ax-y"></select></div>
+      <div class="cb"><input type="checkbox" id="show-2p"> <label for="show-2p">Show two-phase alloys (excluded by the constraint)</label></div>
+    </div>
+    <div class="chartwrap">
+      <svg id="chart" viewBox="0 0 760 400" width="100%" role="img" aria-labelledby="chart-desc"></svg>
+      <p class="sr" id="chart-desc"></p>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--series-1)"/></svg>Thermo-Calc single-phase (calculated)</span>
+      <span><svg width="12" height="12"><path d="M6 0.5 L11.5 6 L6 11.5 L0.5 6Z" fill="var(--series-2)"/></svg>Proposed batch BO-1…8 (predicted)</span>
+      <span id="lg-2p" hidden><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="var(--neutral)"/></svg>Two-phase (excluded)</span>
+      <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--text-primary)" stroke-width="2"/></svg>Your composition (predicted)</span>
+      <span>Labelled: finalists and proposed alloys</span>
+    </div>
+    <div class="tablewrap">
+      <table id="ftbl">
+        <caption>Single-phase Thermo-Calc alloys and the proposed batch. Select a column header to sort.</caption>
+        <thead></thead><tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="compare" aria-labelledby="h-compare">
+  <h2 id="h-compare">Compare candidates</h2>
+  <p class="sub">Up to six compositions side by side. ★ marks the best value in each row (for ductility indicators, the most ductile-leaning).
+    Add the current design with “Add to comparison”, or use the Compare buttons in the table above.</p>
+  <div class="card">
+    <div class="tablewrap"><table class="cmp" id="cmp"><caption class="sr">Property comparison</caption><thead></thead><tbody></tbody></table></div>
+    <div class="complegend" aria-hidden="true" id="complegend"></div>
+    <div class="actions">
+      <button type="button" id="cmp-csv">Download comparison (CSV)</button>
+      <button type="button" id="cmp-reset">Reset to finalists</button>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="models" aria-labelledby="h-models">
+  <h2 id="h-models">Models and limitations</h2>
+  <div class="card tablewrap">
+    <table class="model-table">
+      <thead><tr><th scope="col">Quantity</th><th scope="col">Model</th><th scope="col">Check</th><th scope="col">Main limitation</th><th scope="col">Report</th></tr></thead>
+      <tbody>
+        <tr><td>Solidus, phase stability</td><td>Gaussian processes on 50 Thermo-Calc (TCHEA6) results</td><td>Leave-one-out MAE 10 °C / 26 °C</td><td>Only as good as TCHEA6; unreliable outside the sampled region</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/calphad_vs_ml.md">calphad_vs_ml.md</a></td></tr>
+        <tr><td>Yield strength</td><td>Maresca–Curtin, elemental inputs</td><td>~150 MPa mean error, 4 measured alloys</td><td>Underpredicts at high temperature</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/strength_model.md">strength_model.md</a></td></tr>
+        <tr><td>Density</td><td>Rule of mixtures</td><td>~0.3 % median error</td><td>Ignores excess volume</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/properties_results.md">properties_results.md</a></td></tr>
+        <tr><td>Creep strength vs R5-1</td><td>Power-law creep, Q = 17·R·T<sub>m</sub>, n = 4</td><td>Ranking robust to n = 3–5, κ = 0.3–0.7</td><td>Relative only; mostly duplicates solidus</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/creep.md">creep.md</a></td></tr>
+        <tr><td>VEC, Pugh B/G, Cauchy pressure</td><td>Rule-of-mixtures Cij, Hill averages</td><td>Correct order for 4 measured alloys</td><td>Absolute thresholds fail on the pure elements</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/ductility.md">ductility.md</a></td></tr>
+        <tr><td>γ<sub>usf</sub></td><td>Δ-learning: MACE elemental rule of mixtures + GP on SQS residuals</td><td>Leave-one-out MAE <span id="usf-mae2">0.08</span> J/m²</td><td>MLIP quantity; few training alloys; a proxy for ductility</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/mobo.md">mobo.md</a></td></tr>
+        <tr><td>Proposed batch</td><td>Monte-Carlo EHVI, greedy Kriging-believer batch</td><td>Hypervolume +0.046 vs +0.013 random</td><td>Strength and density carry no uncertainty in the acquisition</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/mobo.md">mobo.md</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="foot">All calculations run in your browser from <code>data.json</code>, exported by <code>pipeline/dashboard.py</code>.
+    The JavaScript models are tested against the Python pipeline (<code>tests/test_dashboard.py</code>); the page also logs a self-check table to the browser console.</p>
+</section>
 </main>
 
 <script src="model.js"></script>
 <script>
+"use strict";
 let comp = {Mo: 20, Ta: 20, Nb: 20, V: 20};
+let creepT = 1300;
+const $ = id => document.getElementById(id);
+const fmt = (v, n = 0) => Number.isFinite(v) ? v.toFixed(n) : "–";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const compStr = c => ELS.map(e => `${e}${(+c[e]).toFixed(1)}`).join(" ");
 
-// ---- UI ----
+// ---------- catalogue of known compositions ----------
+let CAT = {};            // id -> {id, kind, comp (5 els), solTC?, split?}
+let REF50 = null;        // ductility indicators of the 50 calculated alloys, for percentiles
+function buildCatalogue() {
+  D.alloys.forEach(a => CAT[a.id] = {id: a.id, kind: a.single ? "tc" : "tc2", comp: pick(a), solTC: a.solidus, split: a.split});
+  D.mobo.proposal.forEach(p => CAT[p.id] = {id: p.id, kind: "bo", comp: pick(p)});
+  [["WMoTaNbV", {W: 20, Mo: 20, Ta: 20, Nb: 20, V: 20}], ["MoNbTaW", {W: 25, Mo: 25, Ta: 25, Nb: 25, V: 0}],
+   ["NbTaVW", {W: 25, Mo: 0, Ta: 25, Nb: 25, V: 25}], ["MoNbTaV", {W: 0, Mo: 25, Ta: 25, Nb: 25, V: 25}]]
+    .forEach(([id, c]) => CAT[id] = {id, kind: "measured", comp: c});
+  REF50 = D.alloys.map(a => ductility(a));
+}
+function pick(o) { const c = {}; ELS.forEach(e => c[e] = +o[e]); return c; }
+
+// evaluate any entry: models from predict(); Thermo-Calc solidus used where it exists (also for creep)
+function evaluate(entry) {
+  const free = {}; FREE.forEach(e => free[e] = entry.comp[e]);
+  const r = predict(free);
+  const hasTC = entry.solTC !== undefined;
+  const sol = hasTC ? entry.solTC : r.sol.mu;
+  const creep = {}; D.creep.temps_C.forEach(T => creep[T] = creepRel(r.fc, sol, T));
+  return {...r, solidus: sol, solSrc: hasTC ? "Thermo-Calc" : "GP", creepAt: creep,
+          single: entry.kind === "tc" ? true : entry.kind === "tc2" ? false : null,
+          front: dominators([sol, r.ys1300, r.rho, r.usf.mu]).length === 0};
+}
+function pctile(arr, v, higherBetter) {
+  const n = arr.filter(a => higherBetter ? a < v : a > v).length;
+  return Math.round(100 * n / arr.length);
+}
+
+// ---------- design panel ----------
 function buildSliders() {
-  const box = document.getElementById("sliders");
+  const box = $("sliders");
   FREE.forEach(e => {
     const row = document.createElement("div"); row.className = "slider";
-    row.innerHTML = `<label for="s-${e}">${e}</label><input id="s-${e}" type="range" min="0" max="60" step="0.5"><output id="o-${e}"></output>`;
+    row.innerHTML = `<label for="s-${e}">${e}</label><input id="s-${e}" type="range" min="0" max="60" step="0.5" aria-describedby="wbal-lbl">` +
+      `<input id="n-${e}" type="number" min="0" max="100" step="0.1" aria-label="${e} at.% (exact value)">`;
     box.appendChild(row);
-    row.querySelector("input").addEventListener("input", ev => setEl(e, +ev.target.value));
+    row.querySelector("input[type=range]").addEventListener("input", ev => setEl(e, +ev.target.value));
+    row.querySelector("input[type=number]").addEventListener("change", ev => { const v = +ev.target.value; if (Number.isFinite(v)) setEl(e, Math.max(0, v)); });
   });
+  $("wbal").previousElementSibling.id = "wbal-lbl";
 }
 function setEl(e, val) {
   const others = FREE.filter(k => k !== e).reduce((a, k) => a + comp[k], 0);
-  comp[e] = Math.min(val, 100 - others); update();
+  comp[e] = Math.round(Math.min(val, 100 - others) * 10) / 10; update();
 }
-function setComp(c) { FREE.forEach(e => comp[e] = c[e]); update(); }
+function setComp(c) { FREE.forEach(e => comp[e] = +c[e]); update(); }
 
+let liveTimer = null;
 function update() {
-  FREE.forEach(e => { document.getElementById("s-" + e).value = comp[e]; document.getElementById("o-" + e).textContent = comp[e].toFixed(1); });
+  FREE.forEach(e => { $("s-" + e).value = comp[e]; $("n-" + e).value = comp[e].toFixed(1); $("s-" + e).setAttribute("aria-valuetext", `${comp[e].toFixed(1)} at.%`); });
   const r = predict(comp);
-  document.getElementById("wbal").textContent = r.fc.W.toFixed(1);
-  const far = r.dmin > 0.12 || r.sol.sd > 60;
-  document.getElementById("results").classList.toggle("faded", far);
-  document.getElementById("notice").textContent = far
-    ? `Outside the calculated data (nearest calculated alloy ${r.dmin.toFixed(2)} away; solidus ±${r.sol.sd.toFixed(0)} °C). Surrogate values are unreliable here; density and strength do not depend on the surrogate.`
-    : "";
-  document.getElementById("t-sol").innerHTML = `${r.sol.mu.toFixed(0)} <small>°C</small>`;
-  document.getElementById("t-sol-s").textContent = `± ${r.sol.sd.toFixed(0)} °C (1σ)`;
-  document.getElementById("t-p").innerHTML = `${(100 * r.p).toFixed(0)} <small>%</small>`;
-  document.getElementById("t-p-s").textContent = r.sp.mu <= 505 ? "split predicted below 500 °C" : `split predicted at ${r.sp.mu.toFixed(0)} ± ${r.sp.sd.toFixed(0)} °C`;
-  document.getElementById("t-rho").innerHTML = `${r.rho.toFixed(2)} <small>g/cm³</small>`;
-  document.getElementById("t-ys").innerHTML = `${r.ys25.toFixed(0)} <small>MPa</small>`;
-  document.getElementById("t-ys-s").textContent = `${r.ys1300.toFixed(0)} MPa at 1300 °C`;
-  drawCursor(r);
-}
+  $("wbal").textContent = r.fc.W.toFixed(1) + " %";
+  const far = r.dmin > 0.12 || r.sol.sd > 60, usfFar = r.usf.dmin > 0.15;
+  $("results").classList.toggle("faded", far);
+  $("results").classList.toggle("usf-far", usfFar);
+  const msgs = [];
+  if (far) msgs.push(`Outside the calculated data (nearest calculated alloy ${r.dmin.toFixed(2)} away; solidus ±${r.sol.sd.toFixed(0)} °C). Solidus, phase and creep values are unreliable here.`);
+  if (usfFar) msgs.push(`γ_usf is far from the SQS training alloys (distance ${r.usf.dmin.toFixed(2)}); treat it as rule of mixtures plus an uncertain correction.`);
+  $("notice").hidden = !msgs.length; $("notice").textContent = msgs.join(" ");
 
-// ---- chart: solidus vs density ----
-const W = 720, H = 360, M = {l: 56, r: 16, t: 14, b: 40};
-let sx, sy;
-function drawChart() {
-  const svg = document.getElementById("chart"), A = D.alloys;
-  const xs = A.map(a => a.density), ys = A.map(a => a.solidus);
-  const x0 = Math.floor(Math.min(...xs) - 0.5), x1 = Math.ceil(Math.max(...xs) + 0.5);
-  const y0 = Math.floor((Math.min(...ys) - 60) / 100) * 100, y1 = Math.ceil((Math.max(...ys) + 60) / 100) * 100;
-  sx = v => M.l + (v - x0) / (x1 - x0) * (W - M.l - M.r);
-  sy = v => H - M.b - (v - y0) / (y1 - y0) * (H - M.t - M.b);
-  let g = "";
-  for (let v = y0; v <= y1; v += 100) g += `<line x1="${M.l}" x2="${W - M.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${M.l - 8}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
-  for (let v = x0; v <= x1; v += 1) g += `<text x="${sx(v)}" y="${H - M.b + 18}" text-anchor="middle">${v}</text>`;
-  g += `<text x="${(M.l + W - M.r) / 2}" y="${H - 4}" text-anchor="middle">Density (g/cm³)</text>`;
-  g += `<text transform="translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)" text-anchor="middle">Solidus (°C)</text>`;
-  A.forEach((a, i) => {
-    const col = a.single ? "var(--series-1)" : "var(--series-2)";
-    g += `<circle class="pt" data-i="${i}" cx="${sx(a.density)}" cy="${sy(a.solidus)}" r="5" fill="${col}" stroke="var(--surface-1)" stroke-width="2"/>`;
-    g += `<circle class="hit" data-i="${i}" cx="${sx(a.density)}" cy="${sy(a.solidus)}" r="11" fill="transparent" style="cursor:pointer"/>`;
-  });
-  D.finalists.forEach(id => { const a = A.find(z => z.id === id); if (a) g += `<text class="lab" x="${sx(a.density) - 8}" y="${sy(a.solidus) - 9}" text-anchor="end">${id}</text>`; });
-  g += `<g id="cursor"><circle r="8" fill="none" stroke="var(--text-primary)" stroke-width="2"/></g>`;
-  svg.innerHTML = g;
-  const tip = document.getElementById("tip");
-  svg.querySelectorAll(".hit").forEach(el => {
-    const a = A[+el.dataset.i];
-    el.addEventListener("mouseenter", () => {
-      tip.innerHTML = `<b>${a.id}</b> &nbsp;W${a.W} Mo${a.Mo} Ta${a.Ta} Nb${a.Nb} V${a.V}<br>Solidus ${a.solidus.toFixed(0)} °C · ${a.density.toFixed(2)} g/cm³<br>${a.single ? "single-phase BCC to 500 °C" : "two BCC phases below " + a.split.toFixed(0) + " °C"}<br><span style="color:var(--text-muted)">click to load</span>`;
-      const box = svg.getBoundingClientRect(), k = box.width / W;
-      tip.style.left = Math.min(sx(a.density) * k + 12, box.width - 260) + "px"; tip.style.top = (sy(a.solidus) * k - 10) + "px"; tip.style.display = "block";
-    });
-    el.addEventListener("mouseleave", () => tip.style.display = "none");
-    el.addEventListener("click", () => setComp({Mo: a.Mo, Ta: a.Ta, Nb: a.Nb, V: a.V}));
-  });
-}
-function drawCursor(r) {
-  const c = document.querySelector("#cursor circle"); if (!c || !sx) return;
-  c.setAttribute("cx", sx(r.rho)); c.setAttribute("cy", sy(r.sol.mu));
+  $("t-sol").innerHTML = `${fmt(r.sol.mu)} <small>°C</small>`;
+  $("t-sol-s").textContent = `± ${fmt(r.sol.sd)} °C (1σ)`;
+  $("t-p").innerHTML = `${fmt(100 * r.p)} <small>%</small>`;
+  $("t-p-s").textContent = r.sp.mu <= 505 ? "split predicted below 500 °C" : `split predicted at ${fmt(r.sp.mu)} ± ${fmt(r.sp.sd)} °C`;
+  $("t-rho").innerHTML = `${fmt(r.rho, 2)} <small>g/cm³</small>`;
+  $("t-ys").innerHTML = `${fmt(r.ys25)} <small>MPa</small>`;
+  $("t-ys13").innerHTML = `${fmt(r.ys1300)} <small>MPa</small>`;
+  const c = r.creep[creepT];
+  $("t-creep").innerHTML = `${fmt(c.mid, 2)} <small>×</small>`;
+  $("t-creep-s").textContent = `${fmt(c.lo, 2)}–${fmt(c.hi, 2)} for solidus ±1σ`;
+  const rate = c.mid ** -D.creep.n;
+  $("t-rate").innerHTML = rate >= 10 || rate < 0.1 ? `${rate.toPrecision(2)} <small>×</small>` : `${fmt(rate, 2)} <small>×</small>`;
+  $("t-rate-s").textContent = `at ${creepT} °C (n = ${D.creep.n})`;
+
+  const d = r.duct;
+  $("t-vec").textContent = fmt(d.VEC, 2);
+  $("t-vec-s").textContent = `leans more ductile than ${pctile(REF50.map(a => a.VEC), d.VEC, false)} % of study alloys`;
+  $("t-bg").textContent = fmt(d.BG, 2);
+  $("t-bg-s").textContent = `leans more ductile than ${pctile(REF50.map(a => a.BG), d.BG, true)} %`;
+  $("t-cp").innerHTML = `${fmt(d.cauchy)} <small>GPa</small>`;
+  $("t-cp-s").textContent = `leans more ductile than ${pctile(REF50.map(a => a.cauchy), d.cauchy, true)} %`;
+  $("t-usf").innerHTML = `${fmt(r.usf.mu, 2)} <small>J/m²</small>`;
+  $("t-usf-s").textContent = `± ${fmt(r.usf.sd, 2)}; rule of mixtures ${fmt(r.usf.rom, 2)}; ${pctile(D.mobo.observed.map(o => o.usf), r.usf.mu, false)} %`;
+
+  const self = Object.values(CAT).find(e => ELS.every(k => Math.abs(e.comp[k] - r.fc[k]) < 0.05));
+  const dom = r.dominatedBy.filter(id => !self || id !== self.id);
+  $("front-status").innerHTML = dom.length === 0
+    ? `<span class="chip good">Not dominated</span> No calculated single-phase alloy beats this composition on all four objectives at the predicted means` +
+      (r.p < D.mobo.p_min ? `, <b>but</b> P(single-phase) is ${fmt(100 * r.p)} %, below the ${fmt(100 * D.mobo.p_min)} % constraint.` : ".")
+    : `<span class="chip bad">Dominated</span> by ${dom.length} calculated alloy${dom.length > 1 ? "s" : ""}: ${dom.slice(0, 8).map(esc).join(", ")}${dom.length > 8 ? ", …" : ""}` +
+      (r.p < D.mobo.p_min ? `. P(single-phase) ${fmt(100 * r.p)} % is also below the constraint.` : ".");
+  if (self) $("front-status").innerHTML += ` <span class="hint">This is ${esc(self.id)}${self.solTC !== undefined ? ` (Thermo-Calc solidus ${fmt(self.solTC)} °C; the designer shows the GP value)` : ""}.</span>`;
+
+  drawCursor(r);
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => {
+    $("live").textContent = `${compStr(r.fc)}: solidus ${fmt(r.sol.mu)} plus or minus ${fmt(r.sol.sd)} °C, single-phase probability ${fmt(100 * r.p)} %, density ${fmt(r.rho, 2)}, yield strength ${fmt(r.ys25)} MPa at 25 °C.`;
+  }, 600);
 }
 
 function buildPresets() {
-  const box = document.getElementById("presets");
-  const add = (label, c) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => setComp(c); box.appendChild(b); };
+  const box = $("presets");
+  const add = (id) => { const b = document.createElement("button"); b.type = "button"; b.textContent = id;
+    b.setAttribute("aria-label", `Load ${id}: ${compStr(CAT[id].comp)}`); b.onclick = () => setComp(CAT[id].comp); box.appendChild(b); };
   const lbl = t => { const s = document.createElement("span"); s.className = "lbl"; s.textContent = t; box.appendChild(s); };
-  lbl("Finalists");
-  D.check.forEach(f => add(f.id, f));
-  lbl("Measured alloys");
-  add("WMoTaNbV", {Mo: 20, Ta: 20, Nb: 20, V: 20}); add("MoNbTaW", {Mo: 25, Ta: 25, Nb: 25, V: 0});
-  add("NbTaVW", {Mo: 0, Ta: 25, Nb: 25, V: 25}); add("MoNbTaV", {Mo: 25, Ta: 25, Nb: 25, V: 25});
-}
-function buildTable() {
-  const tb = document.querySelector("#tbl tbody");
-  D.alloys.forEach(a => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${a.id}</td>${ELS.map(e => `<td>${a[e]}</td>`).join("")}<td>${a.solidus.toFixed(0)}</td><td>${a.single ? "< 500" : a.split.toFixed(0)}</td><td>${a.density.toFixed(2)}</td>`;
-    tb.appendChild(tr);
-  });
+  lbl("Finalists"); D.finalists.forEach(add);
+  lbl("Proposed batch (MOBO)"); D.mobo.proposal.forEach(p => add(p.id));
+  lbl("Measured alloys (literature)"); ["WMoTaNbV", "MoNbTaW", "NbTaVW", "MoNbTaV"].forEach(add);
 }
 
+// ---------- Pareto explorer ----------
+const AX = {
+  solidus: {label: "Solidus (°C)", get: m => m.solidus, n: 0, better: 1},
+  ys1300: {label: "Yield strength at 1300 °C (MPa)", get: m => m.ys1300, n: 0, better: 1},
+  density: {label: "Density (g/cm³)", get: m => m.rho, n: 2, better: -1},
+  usf: {label: "γ_usf (J/m²), lower leans ductile", get: m => m.usf.mu, n: 2, better: -1},
+  creep: {label: "Creep strength vs R5-1 at 1300 °C", get: m => m.creepAt[1300], n: 2, better: 1},
+  VEC: {label: "VEC, lower leans ductile", get: m => m.duct.VEC, n: 2, better: -1},
+  BG: {label: "Pugh ratio B/G, higher leans ductile", get: m => m.duct.BG, n: 2, better: 1},
+  ys25: {label: "Yield strength at 25 °C (MPa)", get: m => m.ys25, n: 0, better: 1},
+};
+let PTS = [];            // {entry, m}
+const CW = 760, CH = 400, M = {l: 62, r: 18, t: 14, b: 44};
+let sx, sy, axX = "usf", axY = "solidus";
+function buildFront() {
+  PTS = Object.values(CAT).filter(e => e.kind === "tc" || e.kind === "bo" || e.kind === "tc2").map(entry => ({entry, m: evaluate(entry)}));
+  ["ax-x", "ax-y"].forEach((id, k) => {
+    const s = $(id);
+    Object.entries(AX).forEach(([key, a]) => { const o = document.createElement("option"); o.value = key; o.textContent = a.label; s.appendChild(o); });
+    s.value = k ? axY : axX;
+    s.addEventListener("change", () => { if (k) axY = s.value; else axX = s.value; drawChart(); });
+  });
+  $("show-2p").addEventListener("change", () => { $("lg-2p").hidden = !$("show-2p").checked; drawChart(); buildFrontTable(); });
+  drawChart(); buildFrontTable();
+}
+function niceTicks(lo, hi, n = 6) {
+  const span = hi - lo, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => span / s <= n) || 10 * mag;
+  const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10));
+  return {t, step};
+}
+function drawChart() {
+  const svg = $("chart"), ax = AX[axX], ay = AX[axY];
+  const show2 = $("show-2p").checked;
+  const pts = PTS.filter(p => show2 || p.entry.kind !== "tc2");
+  const xs = pts.map(p => ax.get(p.m)), ys = pts.map(p => ay.get(p.m));
+  const pad = (a, b) => { const d = (b - a) || 1; return [a - 0.06 * d, b + 0.06 * d]; };
+  const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
+  sx = v => M.l + (v - x0) / (x1 - x0) * (CW - M.l - M.r);
+  sy = v => CH - M.b - (v - y0) / (y1 - y0) * (CH - M.t - M.b);
+  sx.lo = x0; sx.hi = x1; sy.lo = y0; sy.hi = y1;
+  let g = "";
+  const tx = niceTicks(x0, x1), ty = niceTicks(y0, y1);
+  const dec = s => s.step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(s.step)));
+  ty.t.forEach(v => g += `<line x1="${M.l}" x2="${CW - M.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${M.l - 8}" y="${sy(v) + 4}" text-anchor="end">${v.toFixed(dec(ty))}</text>`);
+  tx.t.forEach(v => g += `<text x="${sx(v)}" y="${CH - M.b + 18}" text-anchor="middle">${v.toFixed(dec(tx))}</text>`);
+  g += `<line x1="${M.l}" x2="${CW - M.r}" y1="${CH - M.b}" y2="${CH - M.b}" stroke="var(--border)"/>`;
+  g += `<text x="${(M.l + CW - M.r) / 2}" y="${CH - 6}" text-anchor="middle">${esc(ax.label)}${ax.better > 0 ? " →  better" : "  ←  better"}</text>`;
+  g += `<text transform="translate(14 ${(M.t + CH - M.b) / 2}) rotate(-90)" text-anchor="middle">${esc(ay.label)}${ay.better > 0 ? "  (up = better)" : "  (down = better)"}</text>`;
+  const order = {tc2: 0, tc: 1, bo: 2};
+  const sorted = pts.map((p, i) => ({p, i})).sort((a, b) => order[a.p.entry.kind] - order[b.p.entry.kind]);
+  sorted.forEach(({p}) => {
+    const x = sx(ax.get(p.m)), y = sy(ay.get(p.m)), k = p.entry.kind;
+    if (k === "bo") g += `<path d="M${x} ${y - 7} L${x + 7} ${y} L${x} ${y + 7} L${x - 7} ${y}Z" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="2"/>`;
+    else g += `<circle cx="${x}" cy="${y}" r="${k === "tc2" ? 4 : 5.5}" fill="${k === "tc2" ? "var(--neutral)" : "var(--series-1)"}" stroke="var(--surface-1)" stroke-width="2"/>`;
+  });
+  pts.forEach(p => {
+    const id = p.entry.id, isFin = D.finalists.includes(id);
+    if (isFin || p.entry.kind === "bo")
+      g += `<text class="lab" x="${sx(ax.get(p.m)) + 8}" y="${sy(ay.get(p.m)) - 7}">${esc(id)}</text>`;
+  });
+  pts.forEach(p => g += `<circle class="hit" data-id="${esc(p.entry.id)}" cx="${sx(ax.get(p.m))}" cy="${sy(ay.get(p.m))}" r="11" fill="transparent" style="cursor:pointer"/>`);
+  g += `<g id="cursor" aria-hidden="true"><circle r="9" fill="none" stroke="var(--text-primary)" stroke-width="2.5"/></g>`;
+  svg.innerHTML = g;
+  $("chart-desc").textContent = `Scatter plot of ${ay.label} against ${ax.label} for ${pts.filter(p => p.entry.kind !== "bo").length} calculated alloys and ${D.mobo.proposal.length} proposed alloys. The same data is in the table below.`;
+  const tip = $("tip");
+  svg.querySelectorAll(".hit").forEach(el => {
+    const p = PTS.find(q => q.entry.id === el.dataset.id);
+    el.addEventListener("mouseenter", () => {
+      const k = p.entry.kind, m = p.m;
+      tip.innerHTML = `<b>${esc(p.entry.id)}</b> ${k === "bo" ? "(proposed, predicted)" : k === "tc2" ? "(two-phase, excluded)" : "(Thermo-Calc)"}<br>${compStr(p.entry.comp)}<br>` +
+        `Solidus ${fmt(m.solidus)} °C${k === "bo" ? " ± " + fmt(m.sol.sd) : ""} · YS 1300 °C ${fmt(m.ys1300)} MPa<br>` +
+        `${fmt(m.rho, 2)} g/cm³ · γ_usf ${fmt(m.usf.mu, 2)} J/m² · creep ${fmt(m.creepAt[1300], 2)}× R5-1<br><span style="color:var(--text-muted)">click to load</span>`;
+      const box = svg.getBoundingClientRect(), kk = box.width / CW, px = +el.getAttribute("cx"), py = +el.getAttribute("cy");
+      tip.style.left = Math.max(0, Math.min(px * kk + 14, box.width - 300)) + "px"; tip.style.top = Math.max(0, py * kk - 12) + "px"; tip.style.display = "block";
+    });
+    el.addEventListener("mouseleave", () => tip.style.display = "none");
+    el.addEventListener("click", () => { setComp(p.entry.comp); $("design").scrollIntoView({behavior: "smooth"}); });
+  });
+  drawCursor(predict(comp));
+}
+function drawCursor(r) {
+  const c = document.querySelector("#cursor circle"); if (!c || !sx) return;
+  const m = {...r, solidus: r.sol.mu, creepAt: {1300: r.creep[1300].mid}};
+  const x = AX[axX].get(m), y = AX[axY].get(m);
+  const inside = x >= sx.lo && x <= sx.hi && y >= sy.lo && y <= sy.hi;
+  c.setAttribute("cx", sx(Math.min(Math.max(x, sx.lo), sx.hi))); c.setAttribute("cy", sy(Math.min(Math.max(y, sy.lo), sy.hi)));
+  c.setAttribute("stroke-dasharray", inside ? "" : "3 3");
+}
+
+// sortable table of the front and the batch
+const FCOLS = [
+  ["id", "Alloy", p => p.entry.id, null],
+  ...ELS.map(e => [e, e, p => p.entry.comp[e], 1]),
+  ["solidus", "Solidus °C", p => p.m.solidus, 0],
+  ["p", "P(single)", p => p.entry.kind === "bo" ? p.m.p : null, 2],
+  ["ys1300", "YS 1300 °C MPa", p => p.m.ys1300, 0],
+  ["density", "Density g/cm³", p => p.m.rho, 2],
+  ["usf", "γ_usf J/m²", p => p.m.usf.mu, 2],
+  ["creep", "Creep vs R5-1 (1300 °C)", p => p.m.creepAt[1300], 2],
+  ["VEC", "VEC", p => p.m.duct.VEC, 2],
+  ["BG", "B/G", p => p.m.duct.BG, 2],
+];
+let fsort = {key: "solidus", dir: -1};
+function buildFrontTable() {
+  const t = $("ftbl"), show2 = $("show-2p").checked;
+  t.querySelector("thead").innerHTML = "<tr>" + FCOLS.map(([k, l], i) => {
+    const s = fsort.key === k ? (fsort.dir < 0 ? "descending" : "ascending") : "none";
+    return `<th scope="col" aria-sort="${s}"><button type="button" class="sort" data-k="${k}">${esc(l)}${fsort.key === k ? (fsort.dir < 0 ? " ▼" : " ▲") : ""}</button></th>` + (i === 0 ? `<th scope="col">Actions</th>` : "");
+  }).join("") + `</tr>`;
+  const col = FCOLS.find(c => c[0] === fsort.key);
+  const rows = PTS.filter(p => show2 || p.entry.kind !== "tc2").slice().sort((a, b) => {
+    const va = col[2](a), vb = col[2](b);
+    if (typeof va === "string") return fsort.dir * va.localeCompare(vb, undefined, {numeric: true});
+    return fsort.dir * ((va ?? -Infinity) - (vb ?? -Infinity));
+  });
+  t.querySelector("tbody").innerHTML = rows.map(p => `<tr class="kind-${p.entry.kind}">` + FCOLS.map(([k, , f, n], i) => {
+    const v = f(p);
+    if (i === 0) return `<th scope="row">${esc(v)}${D.finalists.includes(v) ? " <span class='chip'>finalist</span>" : ""}${p.entry.kind === "tc2" ? " <span class='chip'>two-phase</span>" : ""}</th>` +
+      `<td class="act"><button type="button" data-load="${esc(v)}" aria-label="Load ${esc(v)} into the designer">Load</button> ` +
+      `<button type="button" data-cmp="${esc(v)}" aria-label="Add ${esc(v)} to comparison">Compare</button></td>`;
+    let txt = v === null ? "–" : fmt(v, n);
+    if (k === "solidus" && p.entry.kind === "bo") txt += ` ± ${fmt(p.m.sol.sd)}`;
+    return `<td>${txt}</td>`;
+  }).join("") + `</tr>`).join("");
+  t.querySelectorAll("button.sort").forEach(b => b.onclick = () => {
+    const k = b.dataset.k; fsort = {key: k, dir: fsort.key === k ? -fsort.dir : (k === "id" ? 1 : -1)}; buildFrontTable();
+    t.querySelector(`button.sort[data-k="${k}"]`).focus();
+  });
+  t.querySelectorAll("button[data-load]").forEach(b => b.onclick = () => { setComp(CAT[b.dataset.load].comp); $("s-Mo").focus(); $("design").scrollIntoView({behavior: "smooth"}); });
+  t.querySelectorAll("button[data-cmp]").forEach(b => b.onclick = () => addCompare(b.dataset.cmp));
+}
+
+// ---------- comparison ----------
+let CMP = [];
+let customN = 0;
+const MAXCMP = 6;
+function addCompare(id, entry) {
+  if (CMP.some(c => c.id === id)) { announce(`${id} is already in the comparison.`); return; }
+  if (CMP.length >= MAXCMP) { announce(`The comparison holds at most ${MAXCMP} alloys; remove one first.`); return; }
+  CMP.push(entry || CAT[id]); drawCompare(); writeHash(); announce(`${id} added to the comparison (${CMP.length} of ${MAXCMP}).`);
+}
+function announce(t) { $("share-msg").textContent = t; }
+const CROWS = [
+  ["Composition", null],
+  ["Solidus (°C)", m => m.solidus, 0, 1, m => m.solSrc === "GP" ? `± ${fmt(m.sol.sd)} (GP)` : "Thermo-Calc"],
+  ["P(single-phase BCC to 500 °C)", m => m.single === null ? m.p : (m.single ? 1 : 0), 2, 1, m => m.single === null ? "GP" : "Thermo-Calc"],
+  ["Density (g/cm³)", m => m.rho, 2, -1],
+  ["Yield strength 25 °C (MPa)", m => m.ys25, 0, 1],
+  ["Yield strength 1300 °C (MPa)", m => m.ys1300, 0, 1],
+  ["Creep strength vs R5-1, 1300 °C", m => m.creepAt[1300], 2, 1],
+  ["VEC", m => m.duct.VEC, 2, -1],
+  ["Pugh ratio B/G", m => m.duct.BG, 2, 1],
+  ["Cauchy pressure (GPa)", m => m.duct.cauchy, 0, 1],
+  ["γ_usf (J/m²)", m => m.usf.mu, 2, -1, m => `± ${fmt(m.usf.sd, 2)}`],
+  ["On the 4-objective front?", m => m.front ? "yes" : "no", null, null],
+];
+function drawCompare() {
+  const t = $("cmp"), ms = CMP.map(evaluate);
+  t.querySelector("thead").innerHTML = `<tr><td></td>` + CMP.map(c => `<th scope="col">${esc(c.id)}${c.kind === "bo" ? "<br><small>proposed</small>" : c.kind === "custom" ? "<br><small>custom</small>" : ""}` +
+    `<br><button type="button" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.id)} from comparison" style="padding:0 7px;font-size:11.5px;margin-top:3px">Remove</button></th>`).join("") + `</tr>`;
+  let body = "";
+  CROWS.forEach(([label, f, n, better, note]) => {
+    if (!f) {
+      body += `<tr><th scope="row">${label} (at.%)</th>` + CMP.map(c => `<td><div class="compbar" role="img" aria-label="${compStr(c.comp)}">` +
+        ELS.filter(e => c.comp[e] > 0).map(e => `<span style="flex:${c.comp[e]};background:var(--bar-${e})" title="${e} ${c.comp[e].toFixed(1)}"></span>`).join("") +
+        `</div><small style="white-space:normal;display:block;max-width:150px;margin-left:auto">${compStr(c.comp)}</small></td>`).join("") + "</tr>";
+      return;
+    }
+    const vals = ms.map(f);
+    let best = null;
+    if (better && CMP.length > 1) best = better > 0 ? Math.max(...vals) : Math.min(...vals);
+    body += `<tr><th scope="row">${label}</th>` + ms.map((m, i) => {
+      const v = vals[i], isBest = best !== null && Math.abs(v - best) < 1e-9 && n !== null && fmt(v, n) === fmt(best, n);
+      return `<td${isBest ? ' class="best"' : ""}>${typeof v === "string" ? v : fmt(v, n)}${isBest ? '<span class="star" aria-hidden="true"> ★</span><span class="sr"> (best)</span>' : ""}${note ? `<br><small>${note(m)}</small>` : ""}</td>`;
+    }).join("") + "</tr>";
+  });
+  t.querySelector("tbody").innerHTML = CMP.length ? body : `<tr><td>Nothing to compare yet.</td></tr>`;
+  t.querySelectorAll("button[data-rm]").forEach(b => b.onclick = () => { CMP = CMP.filter(c => c.id !== b.dataset.rm); drawCompare(); writeHash(); announce(`${b.dataset.rm} removed.`); });
+}
+function compareCSV() {
+  const ms = CMP.map(evaluate);
+  const head = ["property", ...CMP.map(c => c.id)];
+  const lines = [head, ...ELS.map(e => [`${e} (at.%)`, ...CMP.map(c => c.comp[e])])];
+  CROWS.slice(1).forEach(([label, f, n]) => lines.push([label, ...ms.map(m => { const v = f(m); return typeof v === "string" ? v : (+v).toFixed(n === null ? 3 : Math.max(n, 2)); })]));
+  lines.push(["solidus source", ...ms.map(m => m.solSrc)]);
+  lines.push(["note", "All values calculated (models in reports/); not measured"]);
+  const csv = lines.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "alloy_comparison.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- shareable state in the URL hash ----------
+function writeHash() {
+  const q = new URLSearchParams();
+  FREE.forEach(e => q.set(e, comp[e].toFixed(1)));
+  const ids = CMP.filter(c => c.kind !== "custom").map(c => c.id);
+  if (ids.length) q.set("cmp", ids.join(","));
+  history.replaceState(null, "", "#" + q.toString());
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const ok = FREE.every(e => q.has(e) && Number.isFinite(+q.get(e)));
+  if (ok) { const c = {}; FREE.forEach(e => c[e] = Math.max(0, +q.get(e))); if (FREE.reduce((a, e) => a + c[e], 0) <= 100) comp = c; }
+  if (q.has("cmp")) CMP = q.get("cmp").split(",").filter(id => CAT[id]).slice(0, MAXCMP).map(id => CAT[id]);
+}
+
+// ---------- start ----------
 fetch("data.json").then(r => r.json()).then(d => {
-  setData(d); buildSliders(); buildPresets(); buildTable(); drawChart();
-  setComp(D.check[0]);
-  // self-check against the Python pipeline (shown in the console only)
-  const rows = D.check.map(f => { const r = predict(f); return {id: f.id, solidus: [r.sol.mu.toFixed(1), f.solidus.toFixed(1)], ys25: [r.ys25.toFixed(1), f.ys25.toFixed(1)], density: [r.rho.toFixed(3), f.density.toFixed(3)]}; });
-  console.table(rows);
-});
+  setData(d); buildCatalogue();
+  $("mae-sol").textContent = fmt(D.gp_solidus.loo_mae); $("mae-split").textContent = fmt(D.gp_split.loo_mae);
+  $("usf-n").textContent = D.usf.alloys.length; $("usf-mae").textContent = $("usf-mae2").textContent = fmt(D.usf.loo_mae_delta, 3);
+  $("usf-mae-rom").textContent = fmt(D.usf.loo_mae_rom, 3); $("pmin").textContent = D.mobo.p_min;
+  const sel = $("creep-T");
+  D.creep.temps_C.forEach(T => { const o = document.createElement("option"); o.value = T; o.textContent = `${T} °C`; sel.appendChild(o); });
+  sel.value = creepT; sel.onchange = () => { creepT = +sel.value; update(); };
+  $("complegend").innerHTML = ELS.map(e => `<span><i style="background:var(--bar-${e})"></i>${e}</span>`).join("");
+  buildSliders(); buildPresets();
+  CMP = D.finalists.map(id => CAT[id]);
+  comp = pick(CAT[D.finalists[0]].comp); delete comp.W;
+  readHash();
+  buildFront(); update(); drawCompare();
+  ["s-Mo", "s-Ta", "s-Nb", "s-V", "n-Mo", "n-Ta", "n-Nb", "n-V"].forEach(id => $(id).addEventListener("change", writeHash));
+  document.querySelectorAll("#presets button").forEach(b => b.addEventListener("click", writeHash));
+  $("pin").onclick = () => { customN++; const fc = predict(comp).fc; addCompare(`Custom ${customN}`, {id: `Custom ${customN}`, kind: "custom", comp: pick(fc)}); };
+  $("share").onclick = () => { writeHash(); (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
+    .then(() => announce("Link copied."), () => announce("Link is in the address bar.")); };
+  $("cmp-csv").onclick = compareCSV;
+  $("cmp-reset").onclick = () => { CMP = D.finalists.map(id => CAT[id]); drawCompare(); writeHash(); announce("Comparison reset to the finalists."); };
+  // self-check against the Python pipeline (console only)
+  console.table(D.check.map(f => { const r = predict(f); return {id: f.id, solidus: [r.sol.mu.toFixed(1), f.solidus.toFixed(1)],
+    ys25: [r.ys25.toFixed(1), f.ys25.toFixed(1)], usf: [r.usf.mu.toFixed(3), f.usf.toFixed(3)], creep1300: [r.creep[1300].mid.toFixed(3), f.creep1300.toFixed(3)]}; }));
+}).catch(err => { document.getElementById("main").insertAdjacentHTML("afterbegin", `<p class="notice">Could not load data.json (${esc(err.message)}). Serve the site over HTTP, e.g. <code>python -m http.server -d site</code>.</p>`); });
 </script>
 </body>
 </html>

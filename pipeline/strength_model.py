@@ -144,7 +144,7 @@ def nbtavw_as_tested() -> float:
     return yield_strength({"Nb": 28.50, "Ta": 29.65, "V": 20.67, "W": 21.18}, 298.0, 5e-4)
 
 
-def finalist_compositions() -> dict:
+def finalist_compositions() -> dict[str, dict[str, float]]:
     d = pd.read_csv(P.CALPHAD / "study_results.csv").set_index("alloy")
     return {a: d.loc[a, ELEMENTS].to_dict() for a in FINALISTS}
 
@@ -286,7 +286,8 @@ def parity_figure(out=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from pipeline.figures import BLUE, ORANGE, INK, INK2, MUTED  # also sets rcParams
+
+    from pipeline.figures import BLUE, INK, INK2, MUTED, ORANGE  # also sets rcParams
 
     out = out or P.FIGURES / "strength_parity.png"
     v = validation_table()

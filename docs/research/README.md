@@ -38,3 +38,9 @@ load are listed, not counted as support.
   (`sean-sources.md`). SIGN-OFF: PASS (19 defects fixed by the auditor). Corrections applied
   in `pipeline/strength_model.py`, `pipeline/finalists.py` and `README.md`; the published
   temperature law remains unresolved but changes no conclusion.
+- `run-2026-12-19/`: what an industry customer needs and what data exist to validate the
+  models: measured creep (n, Q), oxidation and coatings, application requirements and
+  incumbents (turbines, hypersonics, C-103 nozzles, fusion W), Ti/Cr additions and TCHEA
+  coverage, measured diffusion. SIGN-OFF: PASS (6 defects fixed), but all four stages ran in
+  one agent (no agent-spawning tool), so the checks were not independent; see `audit.md`.
+  Corrections to `pipeline/creep.py` / `reports/creep.md` proposed, not applied.

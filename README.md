@@ -16,12 +16,21 @@ phases, and the finalists are predicted to segregate less on casting than earlie
 candidates. For strength, a physics-based model with nothing fitted to measured data predicts four
 measured alloys with a third of the error of Thermo-Calc's built-in model.
 
+On top of the Thermo-Calc loop, the project screens room-temperature ductility (elastic
+indicators and stacking-fault energies from the MACE-MPA-0 machine-learning potential on
+random-alloy cells), ranks creep resistance, and runs a constrained multi-objective Bayesian
+optimization over solidus, high-temperature strength, density and a ductility proxy. A
+batch of eight compositions from it is ready to calculate in Thermo-Calc. Models are checked
+against measurements or DFT wherever data exist, and the whole pipeline installs as a package with a `hea` command and a
+`predict(composition)` API.
+
 ![Solidus vs density for the 50 calculated alloys](reports/figures/melting_vs_density.png)
 
 **Try it:** the [interactive explorer](https://seanma668.github.io/hea-alloy-property-pipeline/)
-predicts solidus, phase stability, density and strength for any composition in the browser,
-using the same models as the pipeline, and greys out compositions far from the calculated
-alloys (`site/`, data from `python -m pipeline.dashboard`).
+predicts phase stability, solidus, density, strength, creep resistance and ductility
+indicators for any composition in the browser, using the same models as the pipeline. It
+also shows the optimization front, compares alloys side by side, and greys out compositions
+far from the calculated alloys (`site/`, data from `python -m pipeline.dashboard`).
 
 ## How it works
 
@@ -33,7 +42,9 @@ flowchart LR
     D --> E[Candidate<br/>compositions]
     E --> F[Thermo-Calc TCHEA6<br/>500–3000 °C sweeps]
     F --> G[Gaussian-process surrogate<br/>solidus + split temperature]
-    G --> H[Next batch: best trade-offs<br/>melting point · density · strength]
+    G --> H[Next batch: constrained multi-objective BO<br/>solidus · strength · density · ductility proxy]
+    I[MACE-MPA-0 ML potential<br/>on icet SQS cells] --> J[Stacking-fault energy<br/>Δ-learning surrogate]
+    J --> H
     H --> F
 ```
 
@@ -45,10 +56,16 @@ flowchart LR
    from 500 to 3000 °C for each proposed composition, exported to `data/calphad/`.
 3. **Learn and propose** (`pipeline/active_learning.py`, `pipeline/study_design.py`):
    Gaussian processes on composition predict the solidus and the temperature where the
-   alloy splits into two BCC phases. Their uncertainty is calibrated by leave-one-out.
-   The next batch spreads along the trade-off between melting point, density and
-   predicted strength, plus a few "explore" points where the model is least sure.
-4. **Report** (`pipeline/study_results.py`, `pipeline/figures.py`): writes
+   alloy splits into two BCC phases. The split-temperature uncertainty is calibrated by
+   leave-one-out; the raw solidus uncertainty is too narrow and is not used for decisions
+   ([`reports/validation.md`](reports/validation.md)).
+4. **Optimize** (`pipeline/mobo.py`): constrained multi-objective Bayesian optimization
+   (Monte Carlo expected hypervolume improvement) over solidus, yield strength at 1300 °C,
+   density and the unstable stacking-fault energy γ_usf (a ductility proxy), keeping only
+   compositions with P(single-phase to 500 °C) ≥ 0.9. γ_usf comes from a Δ-learning model:
+   rule of mixtures of MACE elemental values plus a Gaussian process trained on MACE
+   calculations of 14 random-alloy (SQS) cells.
+5. **Report** (`pipeline/study_results.py`, `pipeline/figures.py`): writes
    [`reports/study_results.md`](reports/study_results.md) and the figures here.
 
 ## What the loop achieved
@@ -83,6 +100,17 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 
 ## Findings worth knowing
 
+- **Validation and uncertainty in one place** ([`reports/validation.md`](reports/validation.md)).
+  Against every measured W-Mo-Ta-Nb-V yield strength, the strength model is within about 11 % at
+  room temperature, starts to underpredict from 800 °C, and is 1.3–1.9× too low at
+  1200–1600 °C (two alloys, one study). It orders those two alloys correctly at all seven
+  test temperatures, so its high-temperature values are rankings, not design numbers. Under Monte Carlo input uncertainty
+  the finalist strength order never changes, but a 1 at.% casting-composition scatter reshuffles
+  it in 34–57 % of draws; the creep order beyond "R5-1 first, R5-4 last" depends on
+  solidus errors of a few tens of degrees. Raw Gaussian-process uncertainties are too narrow;
+  calibrated intervals reach nominal coverage. One Thermo-Calc point (T3) looks like a mass-%
+  entry error and is flagged for rechecking, not changed; it also inflates the split-temperature
+  calibration factor (2.47 with it, 1.33 without).
 - **Thermo-Calc agrees with experiments on phases.** All four W-Mo-Ta-Nb-V alloys with
   reported phases (MoNbTaW, NbTaVW, MoNbTaV, WMoTaNbV) are single-phase BCC in experiments,
   and TCHEA6 predicts single-phase BCC for all of them at casting and annealing
@@ -128,6 +156,43 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 
   <img src="reports/figures/ductility_map.png" alt="Pugh ratio vs VEC for the study alloys, finalists, measured alloys and pure elements" width="520">
 
+- **An ML potential, checked first, resolves R5-4 as less brittle than R5-1.** MACE-MPA-0
+  reproduces published DFT stacking-fault and surface energies of the five elements well
+  enough to rank (Rice D within 5 % for W, Mo, Nb; V and Ta read low)
+  ([`reports/mlip_planar.md`](reports/mlip_planar.md)). On six random-alloy cells each, R5-4's
+  mean D is 2.32 against R5-1's 1.76 (Welch p = 0.003), and their stacking-fault energies do
+  not overlap (0.91–1.20 vs 1.39–1.74 J/m²). Both are below the ~3.5 usually taken as
+  ductile, as are the published values for MoNbTaW and MoNbTaVW (which MACE reproduces to
+  within 8–11 %) ([`reports/mlip_alloy_d.md`](reports/mlip_alloy_d.md)).
+- **The optimizer finds a batch worth calculating.** The proposed eight compositions raise
+  the normalised hypervolume of the 28-alloy front from 0.223 to 0.272 (+0.049), against
+  +0.013 ± 0.005 for a random feasible batch. The γ_usf surrogate's leave-one-out error is
+  0.068 J/m² (rule of mixtures alone: 0.205); on the eight proposals, which it had not seen,
+  MACE gave an error of 0.091 J/m², with all eight within 2σ. Solidus and γ_usf correlate
+  (ρ = 0.81): melting point and ductility pull against each other
+  ([`reports/mobo.md`](reports/mobo.md), batch in `data/rounds/mobo_proposal.csv`).
+
+  <img src="reports/figures/mobo_front.png" alt="Multi-objective front and proposed batch" width="560">
+
+- **Creep resistance follows the solidus.** A power-law creep model (activation energy
+  Q = 17·R·Tm after Cahoon & Sherby 1992, rule-of-mixtures shear modulus) ranks the finalists
+  R5-1 > R5-2 > R5-13 > T6 > R5-4 at 1300 °C, with R5-4 creeping about 100× faster than
+  R5-1. The ranking tracks the solidus (ρ = 0.98) and holds for stress exponents 1–5; with
+  the solidus uncertainty included, it reduces to three groups: R5-1, then R5-2 / R5-13 / T6,
+  then R5-4 ([`reports/creep.md`](reports/creep.md)).
+- **One ML-potential check failed, and the project stopped there.** MACE vacancy formation
+  energies missed DFT by up to 0.68 eV (V), above a pass bar fixed before computing, and the
+  errors run in opposite directions for W/Mo and Ta/Nb. So MACE is not used for defect
+  energies, and creep keeps the solidus-based Q ([`reports/mlip_vacancy.md`](reports/mlip_vacancy.md)).
+- **Oxidation is the biggest gap for real use.** An independently fact-checked and audited
+  literature run ([`docs/research/run-2026-12-19`](docs/research/run-2026-12-19/notes.md))
+  finds that V, Mo and W all form volatile oxides, that WMoTaNb with V or Ti oxidised to
+  completion at 1000 °C in dry air, and that the protective scales reported so far are
+  CrTaO4-based, needing Cr together with Ta (in alloys that also contain Ti and Al or Si). The finalists contain neither Cr nor Si, so they would
+  need a coating in air. The same run found the only W-Mo-Ta-Nb-V creep study (VNbMoTaW),
+  which measured a stress exponent near 1 at 130–390 MPa, so n = 1 is now in the creep
+  sensitivity check.
+
 - **The cross-family ML classifier ties the textbook rules.** Under cross-validation
   grouped by chemical system, the Random Forest and the empirical δ/Ω/VEC rules both reach
   balanced accuracy 0.812 (AUC 0.89 for the forest). Within W-Mo-Ta-Nb-V its ranking
@@ -168,9 +233,29 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Density** is a rule-of-mixtures estimate (median error 0.3 % on 31 measured alloys).
 - **Ductility** is screened only with rule-of-mixtures indicators whose absolute cut-offs
   fail on the pure elements; it gives a ranking and a direction, not a prediction.
-- **Not assessed:** oxidation, creep, processing.
+- **Creep** is ranked with a power-law model whose diffusion term depends only on the solidus;
+  it gives relative creep strength, not creep rates or rupture lives, and has no creep data
+  on these alloys to check against.
+- **ML-potential results** (stacking-fault energies, D) come from MACE-MPA-0 on small
+  random-alloy cells; single cells scatter by about ±0.1 J/m², and V and Ta are biased low.
+  MACE failed the vacancy-energy check and is not used for defects.
+- **Oxidation** is reviewed from the literature only; the alloys' own oxidation is not
+  modelled. **Processing** is not assessed.
 - **Selection bias:** 28 of 50 single-phase reflects targeted sampling, not how common
   single-phase alloys are in the system.
+
+## Install and use as a package
+
+```bash
+pip install -r requirements.txt && pip install --no-deps -e .   # adds the `hea` command
+hea predict W=35 Mo=21.4 Ta=28.8 Nb=8.4 V=6.4                   # every modelled property, as JSON
+hea list                                                        # one subcommand per script below
+make reports                                                    # rebuild all reports from committed data
+```
+
+From Python: `from pipeline.api import predict`. Quickstart, API reference and a model
+card per model (inputs, validation, limitations) are in [`docs/`](docs/index.md)
+(`mkdocs serve` to browse); changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Reproduce
 
@@ -192,7 +277,13 @@ python -m pipeline.ashby         # EduPack comparison chart -> reports/ashby.md
 python -m pipeline.strength_model # physics-based strength   -> reports/strength_model.md
 python -m pipeline.mlip_strength  # Vegard check with an ML potential -> reports/mlip_strength.md
 python -m pipeline.ductility     # ductility indicators         -> reports/ductility.md
+python -m pipeline.creep         # power-law creep ranking       -> reports/creep.md
+python -m pipeline.mobo          # multi-objective Bayesian optimization -> reports/mobo.md
 python -m pipeline.mlip_planar   # ML-potential check for D (--compute needs mace-torch, atomman) -> reports/mlip_planar.md
+python -m pipeline.mlip_alloy_d  # alloy D and γ_usf on SQS cells (--compute needs [mlip]) -> reports/mlip_alloy_d.md
+python -m pipeline.mlip_vacancy  # vacancy-energy check (--pure needs [mlip])   -> reports/mlip_vacancy.md
+python -m pipeline.validation    # validation and uncertainty  -> reports/validation.md
+python -m pipeline.benchmark_search # search-strategy benchmark -> reports/search_benchmark.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
 pytest                           # tests
 ```
@@ -200,7 +291,10 @@ pytest                           # tests
 To run another round: `python -m pipeline.study_design --batch 8` writes the next
 compositions to `data/rounds/`. Calculate them in Thermo-Calc (mole %, W as balance,
 500–3000 °C), save the tables as `data/calphad/hea_<ID>.csv`, then rerun the last three
-commands. Thermo-Calc and the TCHEA6 database need their own licence.
+commands. The optimizer's batch (`python -m pipeline.mobo`) is in
+`data/rounds/mobo_proposal.csv`, in Thermo-Calc's entry order (Mo, Ta, Nb, V, W as balance).
+Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps need the
+`[mlip]` extra (mace-torch, atomman, icet, ase) and take about 7 minutes per cell on 2 cores.
 
 ## Repository layout
 
@@ -208,8 +302,8 @@ commands. Thermo-Calc and the TCHEA6 database need their own licence.
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite (runs without Thermo-Calc or an API key)
-docs/       literature notes, fact-checked by a multi-agent review (docs/research/)
+tests/      pytest suite, 99 tests (runs without Thermo-Calc, MACE or an API key)
+docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```
 

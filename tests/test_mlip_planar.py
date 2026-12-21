@@ -24,3 +24,15 @@ def test_alloy_d_table_consistent():
     assert not d.duplicated(["alloy", "seed"]).any()
     assert (d["D"] - d["surf110"] / d["usf110"]).abs().max() < 1e-9
     assert (d.groupby("alloy")["seed"].nunique() >= 1).all()
+
+
+def test_composition_lookup_for_study_proposal_and_explicit_spec():
+    from pipeline import mlip_alloy_d as A
+    assert A.composition("R5-1")["W"] == pytest.approx(35.0)
+    c = A.composition("W=30,Mo=20,Ta=20,Nb=20,V=10")
+    assert c == {"W": 30.0, "Mo": 20.0, "Ta": 20.0, "Nb": 20.0, "V": 10.0}
+    prop = pd.read_csv(A.PROPOSAL)
+    bo = prop["id"].iloc[0]
+    assert A.composition(bo)["Nb"] == pytest.approx(prop["Nb"].iloc[0])
+    with pytest.raises(KeyError):
+        A.composition("no-such-alloy")
