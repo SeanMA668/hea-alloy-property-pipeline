@@ -69,3 +69,10 @@ def test_creep_q_check_matches_the_research_note():
     q, lo, hi = q_check()
     assert q == pytest.approx(385.9, abs=0.1)
     assert lo == pytest.approx(3.5, abs=0.2) and hi == pytest.approx(25.7, abs=0.2)
+
+
+def test_dashboard_page_quotes_the_current_hypervolume_gain():
+    import re
+    gain = re.search(r"After the proposed batch.*\((\+[0-9.]+)\)", (P.REPORTS / "mobo.md").read_text()).group(1)
+    rand = re.search(r"random feasible batch: (\+[0-9.]+)", (P.REPORTS / "mobo.md").read_text()).group(1)
+    assert f"Hypervolume {gain} vs {rand} random" in (P.ROOT / "site" / "index.html").read_text()

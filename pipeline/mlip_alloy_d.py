@@ -13,7 +13,7 @@ Pure-element check (reports/mlip_planar.md): MACE D within 5 % for W, Mo, Nb; lo
 and 18 % (V). One fault position per cell; chemical scatter is sampled only by running several
 SQS seeds (single cells scatter by about 0.1 J/m2 in gamma_usf and up to 0.8 in D).
 
-Usage: python -m pipeline.mlip_alloy_d --compute [--seed=N] ALLOY [ALLOY ...]
+Usage: python -m pipeline.mlip_alloy_d --compute [--large] [--seed=N] ALLOY [ALLOY ...]
        python -m pipeline.mlip_alloy_d --usf [--seed=N] ALLOY ...   (gamma_usf only -> alloy_usf.csv)
        python -m pipeline.mlip_alloy_d --usf --mobo-check [--seed=N] BO-1 ...
            (MOBO proposal ids; -> mobo_check_usf.csv with the model prediction stored beside it,
@@ -148,13 +148,14 @@ def lattice_scale(bulk, calc):
     return (at.get_volume() / bulk.get_volume()) ** (1 / 3)
 
 
-def compute_alloy(alloy, calc, seed=1):
+def compute_alloy(alloy, calc, seed=1, repeats=2):
     warnings.filterwarnings("ignore")
     comp = composition(alloy)
     a0 = _vegard_a(comp)
-    bulk, *_ = build(comp, a0, seed=seed)
+    sm = (repeats, repeats, 1)
+    bulk, *_ = build(comp, a0, sizemults=sm, seed=seed)
     a = a0 * lattice_scale(bulk, calc)
-    bulk, slab, fault, area, counts = build(comp, a, seed=seed)
+    bulk, slab, fault, area, counts = build(comp, a, sizemults=sm, seed=seed)
     e_bulk = _relax(bulk, calc)
     e_slab_full = _relax(slab, calc)
     e_slab_n = _relax(slab, calc, normal_only=True)
@@ -167,11 +168,13 @@ def compute_alloy(alloy, calc, seed=1):
 
 
 USF_OUT = P.DATA / "mlip" / "alloy_usf.csv"
+LARGE_OUT = P.DATA / "mlip" / "alloy_d_large.csv"      # 3x3 cells (216 atoms), --compute --large
 
 
 def _prediction(bo_id):
-    """The MOBO prediction being checked, copied from the proposal at run time."""
-    d = pd.read_csv(PROPOSAL).set_index("id")
+    """The MOBO prediction being checked, copied from the batch file (or proposal) at run time."""
+    files = [*sorted(P.ROUNDS.glob("mobo_batch*_points.csv")), PROPOSAL]
+    d = pd.concat([pd.read_csv(f) for f in files]).drop_duplicates("id").set_index("id")
     return {"pred_usf_Jm2": float(d.loc[bo_id, "pred_usf_Jm2"]),
             "usf_sd_Jm2": float(d.loc[bo_id, "usf_sd_Jm2"])}
 
@@ -273,12 +276,16 @@ if __name__ == "__main__":
     if "--compute" in sys.argv:
         alloys = [x for x in sys.argv[1:] if not x.startswith("--")]
         seed = int(next((x.split("=")[1] for x in sys.argv if x.startswith("--seed=")), 1))
+        large = "--large" in sys.argv
+        out = LARGE_OUT if large else OUT
         calc = _calc()
-        rows = pd.read_csv(OUT).to_dict("records") if OUT.exists() else []
+        rows = pd.read_csv(out).to_dict("records") if out.exists() else []
         for al in alloys:
-            r = compute_alloy(al, calc, seed=seed)
+            r = compute_alloy(al, calc, seed=seed, repeats=3 if large else 2)
             print(r, flush=True)
             rows = [x for x in rows if (x["alloy"], int(x["seed"])) != (al, seed)] + [r]
-            pd.DataFrame(rows).to_csv(OUT, index=False)
+            pd.DataFrame(rows).to_csv(out, index=False)
+        if large:
+            sys.exit(0)
     (P.REPORTS / "mlip_alloy_d.md").write_text(report())
     print(report())

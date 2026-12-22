@@ -107,18 +107,18 @@ def descriptors(comp: dict) -> dict:
             "delta_V_rms": np.sqrt(misfit)}
 
 
-def zero_temperature(comp: dict) -> tuple[float, float]:
+def zero_temperature(comp: dict, alpha: float = ALPHA) -> tuple[float, float]:
     """tau_y0 (MPa) and energy barrier dE_b (eV)."""
     d = descriptors(comp)
     pf = (1.0 + d["nu"]) / (1.0 - d["nu"])
     x = d["sum_c_dV2"] / d["b_A"] ** 6
-    tau0 = 0.040 * ALPHA ** (-1 / 3) * d["mu_GPa"] * pf ** (4 / 3) * x ** (2 / 3) * 1e3
-    de = 2.00 * ALPHA ** (1 / 3) * d["mu_GPa"] * d["b_A"] ** 3 * pf ** (2 / 3) * x ** (1 / 3) * GPA_A3_TO_EV
+    tau0 = 0.040 * alpha ** (-1 / 3) * d["mu_GPa"] * pf ** (4 / 3) * x ** (2 / 3) * 1e3
+    de = 2.00 * alpha ** (1 / 3) * d["mu_GPa"] * d["b_A"] ** 3 * pf ** (2 / 3) * x ** (1 / 3) * GPA_A3_TO_EV
     return float(tau0), float(de)
 
 
 def yield_strength(comp: dict, T_K: float = 296.0, strain_rate: float = 1e-3,
-                   law: str = "paper") -> float:
+                   law: str = "paper", alpha: float = ALPHA) -> float:
     """Yield strength sigma_y (MPa) at temperature T and strain rate.
 
     law="paper": arXiv v3 Eqs. 11-12, low-T form while tau/tau0 > 0.5, exponential below.
@@ -126,8 +126,10 @@ def yield_strength(comp: dict, T_K: float = 296.0, strain_rate: float = 1e-3,
     with temperature there (around 700 K for these alloys).
     law="single_out": tau0 exp(-(1/0.55) s^0.91); law="single_in": tau0 exp(-(s/0.55)^0.91),
     the single form later papers attribute to the published paper (s = kT/dE_b ln(e0/e)).
+    alpha: line-tension coefficient, 1/12 here and in arXiv v3; Baruffi et al. (2022) use 1/6
+    (compared in reports/validation.md).
     """
-    tau0, de = zero_temperature(comp)
+    tau0, de = zero_temperature(comp, alpha)
     s = K_B * T_K / de * np.log(EPS0 / strain_rate)
     if law == "single_out":
         ratio = np.exp(-(1 / 0.55) * s ** 0.91)

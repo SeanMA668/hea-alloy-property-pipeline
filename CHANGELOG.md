@@ -5,6 +5,29 @@ All notable changes to this project. Dates are when the change was made; version
 
 ## [Unreleased]
 
+### High-temperature strength, surrogate checks and research run, 2026-12-22
+No reported number changed.
+
+Added:
+- `isopleth_check.md`: the surrogates against a Thermo-Calc isopleth never used for training.
+  Passed all four pre-registered checks (solidus 0.9 °C, split 22 °C mean error), but a straight-line
+  fit does as well on the split (19 °C), so only the solidus result is strong.
+- `tolerance.md`: how far the finalists' compositions can drift.
+- `strength_retention.md`: a pre-registered attempt to fix high-temperature strength. **Failed**
+  (288 MPa error at 1200-1600 °C against 178 for the current model). Nothing was adopted.
+- `validation.md`: a third hot alloy from an independent source (NbMoTa, 2.3× underpredicted) and a
+  comparison of the two published line-tension constants (the current one stays).
+- Research run 2026-12-22: high-temperature strength models and data, elastic constants, oxidation.
+- `tests/test_readme_numbers.py`: 28 numbers in the README are checked against the data.
+- The docs site is published next to the dashboard, at `/docs/`.
+
+Fixed:
+- Dashboard page, stale copies (the reports were right): hypervolume gain +0.046 → +0.049, γ_usf
+  leave-one-out error 0.08 → 0.07 J/m², creep exponent range n = 3–5 → 1–5.
+- `validation.md`: "moduli fall with temperature" was too strong for V, Nb and Ta.
+- Research run 2026-11-09 said the Senkov et al. 2011 strength samples were annealed at 1400 °C. They
+  were as cast. Dated corrections added; no strength value changes.
+
 ### Installable without a clone, 2026-12-22
 No reported number changed.
 - The package now ships the small tables its models are fitted on, so `hea predict` and

@@ -166,10 +166,16 @@ Finding: Remains a lead.
 ## Q5
 
 ### C34 - SUPPORTED
+
+> **Correction, 2026-12-22:** the compression samples of Senkov et al. 2011 were **as cast**. The 1400 °C anneal applies only to the powder used for neutron diffraction ([preprint](https://apps.dtic.mil/sti/pdfs/ADA550865.pdf); checked in runs 2026-11-11 and 2026-12-22). The strength values are unaffected.
+
 Checked: ADA550865, Table 2. read-directly.
 Finding: Yield 1058, 561, 552, 548, 506, 421, 405 MPa at 23-1600 C, matching the claim.
 
 ### C35 - SUPPORTED
+
+> **Correction, 2026-12-22:** the compression samples of Senkov et al. 2011 were **as cast**. The 1400 °C anneal applies only to the powder used for neutron diffraction ([preprint](https://apps.dtic.mil/sti/pdfs/ADA550865.pdf); checked in runs 2026-11-11 and 2026-12-22). The strength values are unaffected.
+
 Checked: ADA550865, Table 3. read-directly.
 Finding: Yield 1246, 862, 846, 842, 735, 656, 477 MPa at 23-1600 C, matching the claim.
 

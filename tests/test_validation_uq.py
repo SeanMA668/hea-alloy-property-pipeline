@@ -108,3 +108,13 @@ def test_t3_entry_check_columns():
     t = V.entry_check("T3")
     assert len(t) == 6
     assert np.allclose(t[U.E].sum(1), 100.0)
+
+
+def test_line_tension_choice_and_third_alloy():
+    """1/12 is better at room temperature, 1/6 slightly better hot; ranking unaffected."""
+    t = V.line_tension_table().set_index("alpha")
+    rt, hot = "RT (23-25 C)", "1200-1600 C"
+    assert t.loc["1/12", rt] < 0.6 * t.loc["1/6", rt] and t.loc["1/6", hot] < t.loc["1/12", hot]
+    assert t["order_1300C"].nunique() == 1
+    c, T, meas = V.NBMOTA
+    assert meas / sm.yield_strength(c, T + 273.15) > 2

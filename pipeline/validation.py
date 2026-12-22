@@ -98,6 +98,26 @@ def strength_comparison(rate: float = 1e-3) -> pd.DataFrame:
     return d
 
 
+# Independent high-temperature strength from docs/research/run-2026-12-22 (C17): laser-clad NbMoTa,
+# measured composition, compression in vacuum, 1e-3 /s, about 12 % below full density.
+# Li et al. 2019, https://pmc.ncbi.nlm.nih.gov/articles/PMC6385082/
+NBMOTA = ({"Nb": 31.3, "Mo": 32.9, "Ta": 35.8}, 1000.0, 530.0)
+NBMOTA_RT = 874.0        # same paper, 25 C
+
+
+def line_tension_table() -> pd.DataFrame:
+    """Error by temperature band for the two line-tension coefficients in the literature."""
+    d = strength_comparison()
+    d = d[d["main"]].copy()
+    rows = []
+    for name, a in (("1/12", 1 / 12), ("1/6", 1 / 6)):
+        d["alt"] = [sm.yield_strength(c, t + 273.15, 1e-3, alpha=a) for c, t in zip(d["comp"], d["T_C"])]
+        m = band_metrics(d, "alt").set_index("band")["MAE"]
+        f = {k: sm.yield_strength(c, 1573.15, alpha=a) for k, c in sm.finalist_compositions().items()}
+        rows.append({"alpha": name, **m.to_dict(), "order_1300C": " > ".join(sorted(f, key=f.get, reverse=True))})
+    return pd.DataFrame(rows)
+
+
 def band_metrics(d: pd.DataFrame, pred: str = "mc") -> pd.DataFrame:
     rows = []
     for band, g in d.groupby("band", observed=True):
@@ -440,7 +460,7 @@ def build(seed: int = 0) -> str:
          f"| Maresca–Curtin strength, 1200–1600 °C | MPEA (Senkov et al. 2011) | MAE {b(hi):.0f} MPa, "
          f"measured/predicted median {b(hi, 'median_ratio'):.2f} (range "
          f"{main[main['band'] == hi]['ratio'].min():.2f}–{main[main['band'] == hi]['ratio'].max():.2f}) | "
-         f"{int(b(hi, 'n'))} tests, 2 alloys | Absolute values are lower bounds, not design values |",
+         f"{int(b(hi, 'n'))} tests, 2 alloys | Absolute values are low estimates, not design values |",
          f"| Maresca–Curtin order of two alloys vs T | same | correct order | {n_right}/{len(piv)} temperatures | "
          "Right order everywhere; gap overstated at every temperature |",
          f"| Optional empirical high-T factor (not default) | same, leave-one-alloy-out | MAE above RT "
@@ -488,12 +508,12 @@ def build(seed: int = 0) -> str:
     L += ["", "**Reading.** At room temperature the model is within about 10 % on average, slightly low "
           "(4 of 5 tests underpredicted). From 800 °C up it underpredicts every point, and the shortfall grows with "
           "temperature: the measured alloys keep a plateau between 600 and 1000 °C that the model "
-          "does not have, which the authors also report. Two powder-processed specimens "
+          "does not have. The authors report the same gap (900–1300 K in their text, 800–1100 K in an appendix). Two powder-processed specimens "
           "(WMoTaNbV 2612 MPa, MoNbTaW 1217 MPa) are excluded from the metrics: their fine grains "
           "and oxides add strengthening the model does not represent, and including them would "
           "make the room-temperature error look much worse "
           f"({d[~d['main']]['error'].abs().mean():.0f} MPa mean for those two).", "",
-          "**Ranking at high temperature.** Only two alloys have high-temperature data. "
+          "**Ranking at high temperature.** Only two alloys have a full high-temperature series. "
           f"WMoTaNbV is stronger than MoNbTaW at every test temperature, and so is the model "
           f"({n_right}/{len(piv)}). But the model overstates the gap at every temperature, most at 1600 °C:", "",
           "| T (°C) | Measured WMoTaNbV / MoNbTaW | Predicted |", "|---:|---:|---:|"]
@@ -505,6 +525,32 @@ def build(seed: int = 0) -> str:
           "**Independence caveat.** Maresca and Curtin compared their model with these same Senkov "
           "et al. data in their paper. Nothing in this pipeline is fitted to them, but the test is "
           "not one the model's authors had not seen.", ""]
+
+    comp3, t3c, meas3 = NBMOTA
+    pred3 = sm.yield_strength(comp3, t3c + 273.15)
+    lt = line_tension_table()
+    L += ["### A third alloy, from an independent source", "",
+          f"Laser-clad NbMoTa (no W, no V) had a yield strength of {meas3:.0f} MPa at {t3c:.0f} °C (Li et al. 2019; "
+          "research run 2026-12-22, C17). The model, at the measured composition, gives "
+          f"**{pred3:.0f} MPa, {meas3 / pred3:.1f}× too low**. That is the same direction as the two alloys above, "
+          "with a larger gap. At 25 °C the same material measured "
+          f"{NBMOTA_RT:.0f} MPa against {sm.yield_strength(comp3, T_REF_K):.0f} predicted. It is not a clean benchmark: the material was as-deposited and about 12 % below "
+          "full density. It is not included in the averages.", "",
+          "### Does another published constant fix it?", "",
+          "The model's line-tension coefficient is 1/12 in the paper used here and 1/6 in a later paper from the "
+          "same group (Baruffi et al. 2022), who report better overall predictions with it for their alloys. "
+          "Changing only that coefficient in this pipeline (they also use a slightly different Taylor factor "
+          "and temperature law) gives these mean absolute errors in MPa:", "",
+          "| Coefficient | " + " | ".join([rt, mid, hi]) + " | Finalist order at 1300 °C |",
+          "|---|---:|---:|---:|---|"]
+    for _, r in lt.iterrows():
+        L.append(f"| {r.alpha} | {r[rt]:.0f} | {r[mid]:.0f} | {r[hi]:.0f} | {r.order_1300C} |")
+    same = lt["order_1300C"].nunique() == 1
+    L += ["", "No: 1/6 helps a little at 1200–1600 °C, and is worse at 600–1000 °C and much worse at room "
+          "temperature. The pipeline keeps 1/12. The "
+          f"finalist order is {'the same either way' if same else 'different'}.", "",
+          "A separate attempt to predict high-temperature strength from other alloys' loss of strength failed its "
+          "pre-registered test (`strength_retention.md`).", ""]
 
     # ---- optional correction
     fac = {T: float(np.exp(info["beta_all"] * _x(T))) for T in (1000, 1300)}
@@ -708,14 +754,15 @@ def build(seed: int = 0) -> str:
 
     # ---- limitations
     L += ["## Limitations", "",
-          "- **High-temperature strength rests on two alloys from one study** (Senkov et al. 2011, "
-          "cast, 10⁻³ s⁻¹), which the model's authors had also compared against. No finalist-like "
-          "composition (30–35 % W, little V) has been tested at any temperature.",
+          "- **The high-temperature averages rest on two alloys from one study** (Senkov et al. 2011, "
+          "cast, 10⁻³ s⁻¹), which the model's authors had also compared against. The dataset "
+          "has no test of a finalist-like composition (30–35 % W, little V) at any temperature.",
           "- Room-temperature strength: 4 alloys, 5 tests, all near-equiatomic and as-cast, at "
           "nominal compositions. Errors of ±10 % are as large as the whole finalist spread.",
-          "- The model uses room-temperature elastic constants at all temperatures; real moduli "
-          "fall with temperature, which would make the high-temperature underprediction worse, "
-          "so the agreement at 600 °C may be partly fortuitous.",
+          "- The model uses room-temperature elastic constants at all temperatures. Its authors cite a "
+          "10–15 % decrease up to 1900 K, which would make the high-temperature underprediction "
+          "somewhat worse. Sources disagree on whether the shear modulus of V, Nb and Ta falls or rises "
+          "with temperature, so the effect in these alloys is not established (research run 2026-12-22, P2).",
           "- Input spreads in the Monte Carlo are partly assumed (±1–2 % Cij, 1 at.% composition, "
           "solidus 25/50 °C, Q/(R·Tm) 0.5). The rank probabilities are conditional on them.",
           "- The GP is validated against Thermo-Calc, not experiment. All solidus and split "

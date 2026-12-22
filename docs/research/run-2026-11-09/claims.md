@@ -338,6 +338,9 @@ Not claimed: refractory systems; within-BCC discrimination.
 ## Q5. Strength
 
 ### C34
+
+> **Correction, 2026-12-22:** the compression samples of Senkov et al. 2011 were **as cast**. The 1400 °C anneal applies only to the powder used for neutron diffraction ([preprint](https://apps.dtic.mil/sti/pdfs/ADA550865.pdf); checked in runs 2026-11-11 and 2026-12-22). The strength values are unaffected.
+
 Claim: Arc-melted Nb25Mo25Ta25W25 annealed at 1400 C had compressive yield strengths of 1058 MPa at 23 C, 561 (600 C), 552 (800 C), 548 (1000 C), 506 (1200 C), 421 (1400 C) and 405 MPa (1600 C).
 Answers: Q5
 Access: read-directly
@@ -347,6 +350,9 @@ Evidence: 1058 MPa at 23 °C; 405 MPa at 1600 °C
 Not claimed: the 996 and 1217 MPa room-temperature values in the project's training data (sources not found here).
 
 ### C35
+
+> **Correction, 2026-12-22:** the compression samples of Senkov et al. 2011 were **as cast**. The 1400 °C anneal applies only to the powder used for neutron diffraction ([preprint](https://apps.dtic.mil/sti/pdfs/ADA550865.pdf); checked in runs 2026-11-11 and 2026-12-22). The strength values are unaffected.
+
 Claim: Arc-melted V20Nb20Mo20Ta20W20 annealed at 1400 C had compressive yield strengths of 1246 MPa at 23 C, 862 (600 C), 846 (800 C), 842 (1000 C), 735 (1200 C), 656 (1400 C) and 477 MPa (1600 C).
 Answers: Q5
 Access: read-directly
