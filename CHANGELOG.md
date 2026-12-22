@@ -23,6 +23,8 @@ Added:
   two of three limits missed narrowly.
 - `mlip_alloy_d.md`: R5-4 against R5-1 in 216-atom cells, pre-registered, **passed**: every R5-4 value of D is
   above every R5-1 value, and the scatter fell from 0.25 to 0.11. The 96-atom numbers are unchanged.
+- `strength_refit.md`: the forest retrained on the in-system data, leave-one-paper-out, pre-registered. **Failed**
+  at 25 °C; **passed** at 1000 °C and up (114 MPa, against 231 for an average), so usable for hot strength only. The added data did not improve it.
 - `film_hardness.md`: strength-model trend against two sets of sputtered films; mixed (ρ 0.83 and 0.37),
   **failed** as planned.
 - `mobo.md`: γ_usf against measured strain. Without the strength objective, six of BO-1 to BO-8 add nothing.
