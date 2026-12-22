@@ -32,6 +32,7 @@ COMMANDS: dict[str, tuple[str, str, str]] = {
     "check-run": ("check_run", "Was a Thermo-Calc run entered correctly? (hea check-run BO-2)", ""),
     "run-plan": ("run_plan", "Order and expected results of the next Thermo-Calc session", ""),
     "study-results": ("study_results", "Study summary table and CSV", ""),
+    "isopleth-check": ("isopleth_check", "Surrogates vs a Thermo-Calc phase diagram they never saw", ""),
     "figures": ("figures", "README figures", ""),
     "finalists": ("finalists", "Finalist validation report", ""),
     "sensitivity": ("sensitivity", "Composition sensitivity of the surrogates", ""),
@@ -87,6 +88,7 @@ REPORT_ORDER = [
     "mlip-vacancy",
     "mobo",
     "validation",
+    "isopleth-check",
     "benchmark",
     "dashboard",
 ]
