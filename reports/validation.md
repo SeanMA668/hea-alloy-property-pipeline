@@ -52,7 +52,7 @@ All compression yield strengths in the MPEA dataset for alloys made only of W, M
 | 600-1000 C | 6 | 2 | 100 | -87 | 15 % | 1.16 | 96 |
 | 1200-1600 C | 6 | 2 | 178 | -178 | 34 % | 1.55 | 158 |
 
-**Reading.** At room temperature the model is within about 10 % on average, slightly low (4 of 5 tests underpredicted). From 800 °C up it underpredicts every point, and the shortfall grows with temperature: the measured alloys keep a plateau between 600 and 1000 °C that the model does not have, which the authors also report. Two powder-processed specimens (WMoTaNbV 2612 MPa, MoNbTaW 1217 MPa) are excluded from the metrics: their fine grains and oxides add strengthening the model does not represent, and including them would make the room-temperature error look much worse (746 MPa mean for those two).
+**Reading.** At room temperature the model is within about 10 % on average, slightly low (4 of 5 tests underpredicted). From 800 °C up it underpredicts every point, and the shortfall grows with temperature: the measured alloys keep a plateau between 600 and 1000 °C that the model does not have. The authors report the same gap, for 900–1300 K. Two powder-processed specimens (WMoTaNbV 2612 MPa, MoNbTaW 1217 MPa) are excluded from the metrics: their fine grains and oxides add strengthening the model does not represent, and including them would make the room-temperature error look much worse (746 MPa mean for those two).
 
 **Ranking at high temperature.** Only two alloys have high-temperature data. WMoTaNbV is stronger than MoNbTaW at every test temperature, and so is the model (7/7). But the model overstates the gap at every temperature, most at 1600 °C:
 
@@ -69,6 +69,23 @@ All compression yield strengths in the MPEA dataset for alloys made only of W, M
 So the finalist strength ranking at 1000–1300 °C (`strength_model.md`) is supported in direction by one pair of alloys, but the predicted differences between finalists are probably exaggerated at those temperatures.
 
 **Independence caveat.** Maresca and Curtin compared their model with these same Senkov et al. data in their paper. Nothing in this pipeline is fitted to them, but the test is not one the model's authors had not seen.
+
+### A third alloy, from an independent source
+
+Laser-clad NbMoTa (no W, no V) had a yield strength of 530 MPa at 1000 °C (Li et al. 2019; research run 2026-12-22, C17). The model, at the measured composition, gives **234 MPa, 2.3× too low**. That is the same direction as the two alloys above, with a larger gap. It is not a clean benchmark: the material was as-deposited and about 12 % below full density. It is not included in the averages.
+
+### Does another published constant fix it?
+
+The model's line-tension coefficient is 1/12 in the paper used here and 1/6 in a later paper from the same group (Baruffi et al. 2022). Mean absolute error in MPa:
+
+| Coefficient | RT (23-25 C) | 600-1000 C | 1200-1600 C | Finalist order at 1300 °C |
+|---|---:|---:|---:|---|
+| 1/12 | 138 | 100 | 178 | R5-1 > R5-2 > R5-13 > T6 > R5-4 |
+| 1/6 | 265 | 113 | 148 | R5-1 > R5-2 > R5-13 > T6 > R5-4 |
+
+No: 1/6 helps a little when hot and is much worse at room temperature. The pipeline keeps 1/12. The finalist order is the same either way.
+
+A separate attempt to predict high-temperature strength from other alloys' loss of strength failed its pre-registered test (`strength_retention.md`).
 
 ### Optional empirical high-temperature factor (not the default)
 
@@ -263,7 +280,7 @@ Status after the December 2026 audit (`audit.md`).
 
 - **High-temperature strength rests on two alloys from one study** (Senkov et al. 2011, cast, 10⁻³ s⁻¹), which the model's authors had also compared against. No finalist-like composition (30–35 % W, little V) has been tested at any temperature.
 - Room-temperature strength: 4 alloys, 5 tests, all near-equiatomic and as-cast, at nominal compositions. Errors of ±10 % are as large as the whole finalist spread.
-- The model uses room-temperature elastic constants at all temperatures; real moduli fall with temperature, which would make the high-temperature underprediction worse, so the agreement at 600 °C may be partly fortuitous.
+- The model uses room-temperature elastic constants at all temperatures. Its authors cite a 10–15 % decrease up to 1900 K, which would make the high-temperature underprediction somewhat worse. Sources disagree on whether the shear modulus of V, Nb and Ta falls or rises with temperature, so the effect in these alloys is not established (research run 2026-12-22, P2).
 - Input spreads in the Monte Carlo are partly assumed (±1–2 % Cij, 1 at.% composition, solidus 25/50 °C, Q/(R·Tm) 0.5). The rank probabilities are conditional on them.
 - The GP is validated against Thermo-Calc, not experiment. All solidus and split statements inherit TCHEA6's unknown error for this system; the phase check in `finalists.md` covers only four equiatomic, single-phase alloys.
 - Coverage on 36–50 alloys has a sampling error of about ±7 percentage points at 68 % and ±3–4 at 95 %; differences between schemes smaller than that are not meaningful.
