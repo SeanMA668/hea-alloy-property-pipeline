@@ -12,7 +12,7 @@ composition are averaged.
 
 ## What is tested
 `reports/ductility.md` says lower valence electron concentration (VEC) goes with more ductility, and
-expects R5-1, R5-2, R5-13 and T6 (VEC 5.56 to 5.67) to be brittle. VEC uses Ti, Zr, Hf 4; Nb, Ta 5;
+expects R5-1, R5-2, R5-13 and T6 (VEC 5.56 to 5.61; first pushed as 5.67, a typing error fixed before the test was run) to be brittle. VEC uses Ti, Zr, Hf 4; Nb, Ta 5;
 Mo, W 6; Re 7; Ru 8. Pugh ratio and Cauchy pressure are not tested: the project has no elastic
 constants for Hf, Zr, Ti, Re, Ru.
 
