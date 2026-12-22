@@ -245,6 +245,73 @@ def _f(x, n=2):
     return f"{x:.{n}f}"
 
 
+GE_VALENCE = {**VALENCE, "Ru": 8}
+
+
+def ge_table() -> pd.DataFrame:
+    """GE Research screening data (Detor et al. 2022), repeat rows of one composition averaged."""
+    d = pd.read_csv(P.DATA / "validation" / "ge_ductility.csv")
+    els = [e for e in d.columns if e in GE_VALENCE]
+    key = d[els].round(0).astype(int).astype(str).agg("-".join, axis=1)
+    g = d.groupby(key)[[*els, "rank"]].mean().reset_index(drop=True)
+    g["VEC"] = (g[els] * pd.Series(GE_VALENCE)[els]).sum(axis=1) / g[els].sum(axis=1)
+    return g
+
+
+def ge_test() -> dict:
+    """docs/preregistration/2026-12-22-vec-ductility.md"""
+    g = ge_table()
+    q = g[(g["Re"] == 0) & (g["Ru"] == 0)]
+    r = {"n": len(g), "n_sub": len(q), "rho": float(spearmanr(g["VEC"], g["rank"]).statistic),
+         "rho_sub": float(spearmanr(q["VEC"], q["rank"]).statistic)}
+    high = g[g["VEC"] >= 5.5]
+    r["high_n"], r["high_ductile"] = len(high), int((high["rank"] >= 4).sum())
+    low = g[g["VEC"] < 4.5]
+    r["low_n"], r["low_ductile"] = len(low), int((low["rank"] >= 4).sum())
+    r["pass"] = {"a": r["rho"] <= -0.5, "b": r["rho_sub"] <= -0.5, "c": r["high_ductile"] <= 0.1 * r["high_n"]}
+    return r
+
+
+def in_system_strain() -> pd.DataFrame:
+    """Room-temperature compressive strain of every measured in-system alloy found, with the indicators."""
+    from pipeline.strength_new_data import DATA, name
+    d = pd.read_csv(DATA)
+    d = d[(d["quantity"] == "fracture_strain") & (d["T_C"] == 25) & ~d["name"].str.startswith("estimated")].copy()
+    d["alloy"] = d.apply(name, axis=1)
+    comps = {a: c for a, c, *_ in MEASURED}
+    rows = [{"alloy": r["alloy"], "strain": r["value"], **{e: r[e] for e in ELEMENTS}} for _, r in d.iterrows()]
+    rows += [{"alloy": r["alloy"], "strain": r["fracture_strain_pct"], **{e: comps[r["alloy"]].get(e, 0) for e in ELEMENTS}}
+             for _, r in validation_alloys().iterrows()]
+    t = pd.DataFrame(rows).groupby("alloy").mean().reset_index()
+    m = pd.DataFrame([metrics({e: r[e] for e in ELEMENTS}) for _, r in t.iterrows()])
+    return pd.concat([t, m[["pugh_BG", "cauchy_GPa", "VEC"]].set_axis(["B/G", "Cauchy", "VEC"], axis=1)], axis=1)
+
+
+def new_data_section() -> list[str]:
+    r, t = ge_test(), in_system_strain()
+    ok = lambda k: "pass" if r["pass"][k] else "**fail**"
+    rho = {k: float(spearmanr(t[k], t["strain"]).statistic) for k in ("B/G", "Cauchy", "VEC")}
+    L = ["### Checks on data added on 2026-12-22\n",
+         "**GE Research screening (pre-registered: failed).** Detor et al. (*Data in Brief* 45 (2022) 108582) squeezed "
+         f"{r['n']} arc-melted Hf-Mo-Nb-Re-Ru-Ta-Ti-W-Zr alloys and ranked them 0 (brittle) to 5 (ductile). Plan: "
+         "`docs/preregistration/2026-12-22-vec-ductility.md`.\n",
+         "| Check | Needed | Got | |", "|---|---:|---:|---|",
+         f"| VEC vs rank, all {r['n']} alloys | ρ ≤ −0.50 | {r['rho']:.2f} | {ok('a')} |",
+         f"| Without Re and Ru, {r['n_sub']} alloys | ρ ≤ −0.50 | {r['rho_sub']:.2f} | {ok('b')} |",
+         f"| Alloys with VEC ≥ 5.5 ranked 4 or 5 | ≤ 10 % | {r['high_ductile']} of {r['high_n']} | {ok('c')} |", "",
+         f"So VEC does not order these alloys well. High-VEC alloys were rarely ductile, but most alloys in the set were not "
+         f"({r['low_ductile']} of {r['low_n']} below VEC 4.5 were). Most of the set contains Re or Ru, where second phases can "
+         "decide the outcome.\n",
+         f"**Inside our system (exploratory).** With measurements found the same day (`strength_new_data.md`), {len(t)} "
+         "W-Mo-Ta-Nb-V alloys now have a room-temperature compressive strain. Rank correlation with strain: "
+         f"B/G {rho['B/G']:+.2f}, Cauchy {rho['Cauchy']:+.2f}, VEC {rho['VEC']:+.2f}, against "
+         "+0.95, +0.95 and −0.89 on the first four alloys.\n",
+         "| Alloy | Strain (%) | B/G | Cauchy (GPa) | VEC |", "|---|---:|---:|---:|---:|"]
+    for _, x in t.sort_values("strain").iterrows():
+        L.append(f"| {x['alloy']} | {x['strain']:.0f} | {x['B/G']:.2f} | {x['Cauchy']:.0f} | {x['VEC']:.2f} |")
+    return [*L, ""]
+
+
 def report() -> str:
     elem, study, val, vv = element_table(), study_table(), validation_alloys(), vec_validation()
     fin = study[study["finalist"]].set_index("alloy").loc[FINALISTS].reset_index()
@@ -318,6 +385,7 @@ def report() -> str:
              f"{hi['strain'].min():.0f}–{hi['strain'].max():.0f} %; above VEC 5.3, {len(hi53)} entries, "
              f"none above {hi53['strain'].max():.1f} %.\n")
 
+    L += new_data_section()
     L.append("## 4. Published D parameter for the nearest alloys\n")
     L.append("Hu et al., *Acta Mater.* 210 (2021) 116800, Table C.1 (D predicted by their "
              "model trained on 106 SQS DFT calculations):\n")

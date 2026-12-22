@@ -52,6 +52,8 @@ All alloys together, earlier ones included, one value per alloy:
 
 The ranking is good at 600–1000 °C and poor at 1300 °C (ρ = 0.26), which is the temperature the optimizer uses. Two of the alloys that break it at 1300 °C, Mo45Ta5Nb35V15 and W5Mo25Nb50V20, are Mo- and Nb-rich with little W; the model has no softening mechanism other than thermally activated glide. This was looked at after the result was known, so treat it as a lead, not a finding.
 
+**V-rich alloys.** The project once tested a MACE volume correction that weakens V-containing alloys and did not adopt it (`mlip_strength.md`). On these nine alloys it lowers the mean error from 346 to 295 MPa. It fixes most of the three that were too strong, not the six that were too weak. So it may be right about V, but something else is missing in alloys with little V.
+
 ## The two proposed high-temperature fixes
 
 | Mean error (MPa), averaged per alloy | Model | Corrected by Senkov ratio | Strength-retention model |

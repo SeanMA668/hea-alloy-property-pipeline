@@ -82,6 +82,19 @@ def score() -> dict:
     return r
 
 
+def mace_misfit(t: pd.DataFrame) -> pd.Series:
+    """Exploratory: the volume correction from mlip_strength.py, which the project had decided not to use."""
+    from pipeline import mlip_strength as Q
+    d = Q.load()
+    coef, vp = Q.fit(d), Q.pure_volumes(d)
+    out = []
+    for _, r in t.iterrows():
+        c = {e: r[e] for e in ELS}
+        dv = Q.corrected_misfits(coef, vp, S._fractions(c))
+        out.append(Q.strength_with_misfits(c, dv, r["T_C"] + 273.15, r["strain_rate"]))
+    return pd.Series(out, index=t.index)
+
+
 def rank_by_temperature(t: pd.DataFrame) -> pd.DataFrame:
     """Exploratory: rank correlation at each temperature, earlier alloys included, one value per alloy."""
     from pipeline.validation import NBMOTA, NBMOTA_RT
@@ -143,6 +156,7 @@ def report() -> str:
     figure(t)
     ok = lambda k: "pass" if r["pass"][k] else "**fail**"
     rt = t[t["new"] & (t["T_C"] == 25)].sort_values("measured", ascending=False)
+    mace = mace_misfit(rt)
     k = rank_by_temperature(t).set_index("T_C")
     v = t[t["alloy"] == "W25Mo19Ta34Nb17V5"].set_index("T_C")
     ra = r["ratio"].sort_values()
@@ -195,6 +209,10 @@ def report() -> str:
           "optimizer uses. Two of the alloys that break it at 1300 °C, Mo45Ta5Nb35V15 and W5Mo25Nb50V20, are Mo- and Nb-rich "
           "with little W; the model has no softening mechanism other than thermally activated glide. This was looked at "
           "after the result was known, so treat it as a lead, not a finding.\n",
+          "**V-rich alloys.** The project once tested a MACE volume correction that weakens V-containing alloys and did not "
+          f"adopt it (`mlip_strength.md`). On these nine alloys it lowers the mean error from {r['mae']:.0f} to "
+          f"{(mace - rt['measured']).abs().mean():.0f} MPa. It fixes most of the three that were too strong, not the six that were too "
+          "weak. So it may be right about V, but something else is missing in alloys with little V.\n",
           "## The two proposed high-temperature fixes\n",
           "| Mean error (MPa), averaged per alloy | Model | Corrected by Senkov ratio | Strength-retention model |",
           "|---|---:|---:|---:|",

@@ -365,6 +365,20 @@ def check_section(path=None):
     return L
 
 
+def strain_section(model) -> list[str]:
+    """Exploratory: the gamma_usf surrogate against measured room-temperature compressive strain."""
+    from pipeline.ductility import in_system_strain
+    t = in_system_strain()
+    X = t[ELS].to_numpy(float)
+    t["usf"] = model.predict(X / X.sum(1, keepdims=True))
+    a, b = (spearmanr(t[k], t["strain"]) for k in ("usf", "VEC"))
+    return ["## Does γ_usf track measured ductility? (exploratory)\n",
+            f"For the {len(t)} W-Mo-Ta-Nb-V alloys with a measured room-temperature compressive strain (`ductility.md`), the "
+            f"rank correlation of predicted γ_usf with strain is {a.statistic:.2f} (p = {a.pvalue:.3f}). The sign is right: lower "
+            f"γ_usf, more strain. Plain VEC does as well ({b.statistic:.2f}), so on these data γ_usf is a supported proxy but not a "
+            "better one. The strains come from different laboratories and this was not pre-registered.\n"]
+
+
 def report(res) -> str:
     p, o, lu = res["prop"], res["obs"], res["loo_usf"]
     mae_rom = (lu["rom"] - lu["measured"]).abs().mean()
@@ -382,7 +396,7 @@ def report(res) -> str:
          f"| Solidus | max | Gaussian process on {len(pd.read_csv(P.COMPARISON))} Thermo-Calc results | "
          f"leave-one-out MAE {res['cv_sol']['mae']:.0f} °C |",
          f"| Yield strength at {T_YS_C} °C | max | Maresca–Curtin, elemental inputs (`strength_model.py`) | "
-         "mean error 154 MPa at room temperature (n = 4) |",
+         "mean error 154 MPa on four alloys but 346 MPa on nine unseen ones, at room temperature (`strength_new_data.md`) |",
          "| Density | min | rule of mixtures | 0.3 % median error on measured alloys |",
          f"| γ_usf (110)[111] | min | Δ-learning: rule of mixtures of MACE elemental values + GP "
          f"on SQS residuals ({len(t)} alloys, {int(t['count'].sum())} SQS cells) | leave-one-out below |",
@@ -437,6 +451,7 @@ def report(res) -> str:
         L.append(f"| {r['alloy']} | {r['solidus_C']:.0f} | {r['YS_1300C_MPa']:.0f} | "
                  f"{r['density_gcc']:.2f} | {r['usf_Jm2']:.2f} |")
     L += [""] + check_section()
+    L += [""] + strain_section(res["usf"])
     L += ["", "## Caveats\n",
           f"- The constraint is a split below {al.SPLIT_GOAL:.0f} °C, 50 °C looser than \"single-phase to "
           "500 °C\", so a pick can meet it and still split just above 500 °C.",

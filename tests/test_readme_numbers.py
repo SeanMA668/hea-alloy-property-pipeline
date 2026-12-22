@@ -89,6 +89,10 @@ CASES = {
         *find("tolerance", r"keeps a (\d+) % or better .*? lowest is \S+, at (\d+) %")),
     "tightest V": lambda: "{} has room for only about {} at.% more".format(*find(
         "tolerance", r"tightest V margin is (\S+), (\d+) at")),
+    "strength on new alloys": lambda: "nine further W-Mo-Ta-Nb-V alloys the mean error is {} MPa".format(*find(
+        "strength_new_data", r"Its mean error is (\d+) MPa")),
+    "VEC on 13 alloys": lambda: "Across {} measured alloys only valence electron concentration keeps a strong correlation (ρ = {})".format(
+        *(x.replace("-", "−") for x in find("ductility", r"(\d+) W-Mo-Ta-Nb-V alloys now have .*? VEC (-[0-9.]+), against"))),
     "density error": lambda: "(median error {1} % on {0} measured alloys)".format(*find(
         "properties_results", r"vs (\d+) measured densities: median error ([0-9.]+) %")),
 }

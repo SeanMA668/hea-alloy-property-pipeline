@@ -13,6 +13,7 @@ ductility). The API also returns B, G and Poisson's ratio.
   ductile; VEC calls Nb, Ta and V brittle.
 - **Four measured W-Mo-Ta-Nb-V alloys:** all three order them by compressive fracture
   strain (Spearman ρ +0.95 for B/G and Cauchy, −0.89 for VEC; n = 4, two tied).
+  On 13 measured alloys (2026-12-22): +0.52, +0.35 and −0.81.
 - **MPEA dataset, VEC only:** compression ρ(VEC, strain) = −0.72 (41 entries); tension −0.31
   (12 entries).
 

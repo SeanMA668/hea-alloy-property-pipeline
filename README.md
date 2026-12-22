@@ -140,7 +140,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **The finalists should segregate less.** Under Scheil (no diffusion in the solid) they
   freeze over 600–732 °C, against 785–844 °C for earlier candidates and equiatomic
   WMoTaNbV. Only liquid and BCC form.
-- **Thermo-Calc's strength model fails validation; a physics-based model replaces it.**
+- **Neither strength model is reliable. Thermo-Calc's fails on four alloys; the physics-based
+  replacement does better there but fails on nine new ones.**
   Against the four measured room-temperature yield strengths, Thermo-Calc's ranking is
   wrong (Spearman ρ = −0.20): NbTaVW is predicted at 787 MPa against 1530 MPa measured,
   and the others are 209–445 MPa too high. Rerunning with different settings reproduced
@@ -153,7 +154,10 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   155 MPa spread is about the size of the model's error. Four alloys is a small test; the
   NbTaVW value (1530 MPa, as-cast) is now checked against its primary paper, which also
   shows the tested ingot was not equiatomic (at its measured composition the model gives
-  about 1260 MPa). A four-agent literature check of the model passed
+  about 1260 MPa). **A larger test then failed:** on nine further W-Mo-Ta-Nb-V alloys the mean error
+  is 346 MPa, no better than guessing one value for all. The ranking held at 600–1000 °C but not at
+  25 or 1300 °C, so the finalist strength order is weakly supported
+  ([`reports/strength_new_data.md`](reports/strength_new_data.md)). A four-agent literature check of the model passed
   ([`docs/research/run-2026-11-13`](docs/research/run-2026-11-13/notes.md)).
 
   <img src="reports/figures/strength_parity.png" alt="Predicted vs measured yield strength, Thermo-Calc and Maresca-Curtin" width="480">
@@ -168,8 +172,9 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Expect brittleness at room temperature; R5-4 is the one to test.** Three cheap
   ductility indicators (Pugh ratio, Cauchy pressure, valence electron concentration) each
   get at least one pure element wrong, so only their direction is used. Inside this
-  system all three order the four measured alloys by compressive fracture strain (2, 2, 12,
-  21 %). Four finalists sit beyond the two brittle W+Mo alloys on every indicator; R5-4
+  system all three order the first four measured alloys by compressive fracture strain (2, 2, 12,
+  21 %). Across 13 measured alloys only valence electron concentration keeps a strong correlation
+  (ρ = −0.81), but it failed a pre-registered test on 82 GE Research alloys that mostly contain Re or Ru. Four finalists sit beyond the two brittle W+Mo alloys on every indicator; R5-4
   (35 % Nb, least W) sits next to the two deformable ones. Nb raises the indicators most and
   W lowers them most, the opposite of strength and solidus
   ([`reports/ductility.md`](reports/ductility.md)).
@@ -314,6 +319,7 @@ python -m pipeline.validation    # validation and uncertainty  -> reports/valida
 python -m pipeline.benchmark_search # search-strategy benchmark -> reports/search_benchmark.md
 python -m pipeline.isopleth_check # surrogate vs an unseen phase diagram -> reports/isopleth_check.md
 python -m pipeline.tolerance     # casting tolerance of the finalists -> reports/tolerance.md
+python -m pipeline.strength_new_data # strength model on nine unseen alloys (failed) -> reports/strength_new_data.md
 python -m pipeline.strength_retention # high-T strength test (failed) -> reports/strength_retention.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
 pytest                           # tests

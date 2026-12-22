@@ -6,7 +6,7 @@ from the reports, not recomputed here), and where it should not be trusted.
 | Model | Output | Validated against | Card |
 |---|---|---|---|
 | Gaussian-process surrogates | solidus, two-BCC split temperature, P(single phase) | Thermo-Calc, leave-one-out and prospective per round | [surrogates](surrogates.md) |
-| Maresca-Curtin edge model | yield strength vs temperature | 4 measured alloys (room temperature) | [strength](strength.md) |
+| Maresca-Curtin edge model | yield strength vs temperature | good on 4 measured alloys, failed on 9 unseen ones | [strength](strength.md) |
 | Pugh / Cauchy / VEC | ductility indicators | 5 pure metals, 4 measured alloys, MPEA dataset | [ductility](ductility.md) |
 | Rule of mixtures + GP (Δ-learning) | γ_usf (110)[111] | MACE SQS calculations, leave-one-out | [γ_usf](gamma_usf.md) |
 | Power-law creep | creep strength relative to R5-1 | not validated (no creep data); sensitivity only | [creep](creep.md) |
