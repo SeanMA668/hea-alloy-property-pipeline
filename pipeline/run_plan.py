@@ -60,6 +60,19 @@ def _rows(t: pd.DataFrame) -> list[str]:
             f"{_split(r.split_C)} |" for r in t.itertuples()]
 
 
+def _usf_check(ids) -> str:
+    """One sentence on the MACE check of the replacements' stacking-fault energy."""
+    d = pd.read_csv(P.DATA / "mlip" / "mobo_check_usf.csv")
+    g = d[d["alloy"].isin(ids)].groupby("alloy")
+    if set(g.groups) != set(ids):
+        return "Their γ_usf has not been checked with MACE, unlike BO-1 to BO-8.\n"
+    m, n = g["usf110"].mean(), g.size()
+    return ("MACE gives " + " and ".join(f"{m[i]:.2f} J/m² for {i}" for i in ids) + f" ({n.min()} cells each), both "
+            "above the prediction, so expect them to be less ductile than the table says (`mobo.md`).\n"
+            if (m > g["pred_usf_Jm2"].first()).all() else
+            "MACE gives " + " and ".join(f"{m[i]:.2f} J/m² for {i}" for i in ids) + f" ({n.min()} cells each; `mobo.md`).\n")
+
+
 def main() -> None:
     warnings.filterwarnings("ignore")
     d = pd.read_csv(P.COMPARISON)
@@ -102,7 +115,7 @@ def main() -> None:
     for r in alt.itertuples():
         L.append(f"| {r.id} | {r.p_single_phase:.2f} | {r.YS_1300C_MPa} | {r.density_gcc:.2f} | "
                  f"{r.pred_usf_Jm2:.2f} ± {r.usf_sd_Jm2:.2f} |")
-    L += ["", "Their γ_usf has not been checked with MACE, unlike BO-1 to BO-8.\n",
+    L += ["", _usf_check(alt["id"]),
           "## 3b. If T3 comes back unchanged: the original picks\n", *head, *_rows(expected(d, risky)), "",
           "Here the expected values come from the model that includes T3.\n",
           "## How reliable the entry check is\n",
