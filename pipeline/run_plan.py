@@ -27,6 +27,7 @@ from pipeline.validation import batch_check
 
 BATCH = P.ROUNDS / "mobo_batch1_points.csv"
 ALTERNATES = P.ROUNDS / "mobo_batch1_alternates_points.csv"
+ROBUST = P.ROUNDS / "mobo_batch2_points.csv"
 
 
 def corrected_table(suspect: str = "T3") -> pd.DataFrame:
@@ -60,6 +61,19 @@ def _rows(t: pd.DataFrame) -> list[str]:
             f"{_split(r.split_C)} |" for r in t.itertuples()]
 
 
+def _usf_check(ids) -> str:
+    """One sentence on the MACE check of the replacements' stacking-fault energy."""
+    d = pd.read_csv(P.DATA / "mlip" / "mobo_check_usf.csv")
+    g = d[d["alloy"].isin(ids)].groupby("alloy")
+    if set(g.groups) != set(ids):
+        return "Their γ_usf has not been checked with MACE, unlike BO-1 to BO-8.\n"
+    m, n = g["usf110"].mean(), g.size()
+    return ("MACE gives " + " and ".join(f"{m[i]:.2f} J/m² for {i}" for i in ids) + f" ({n.min()} cells each), both "
+            "above the prediction, so expect them to be less ductile than the table says (`mobo.md`).\n"
+            if (m > g["pred_usf_Jm2"].first()).all() else
+            "MACE gives " + " and ".join(f"{m[i]:.2f} J/m² for {i}" for i in ids) + f" ({n.min()} cells each; `mobo.md`).\n")
+
+
 def main() -> None:
     warnings.filterwarnings("ignore")
     d = pd.read_csv(P.COMPARISON)
@@ -88,11 +102,18 @@ def main() -> None:
          "Save this one as `new_T3.csv` outside `data/calphad/`, so the old result is not overwritten.\n",
          "| New T3 result | Meaning | Do next |", "|---|---|---|",
          f"| Solidus near {e3.solidus_C:.0f} °C, split none or near 500 °C | the old run was typed as mass % | "
-         "`hea check-run T3 new_T3.csv --accept`, then step 2 and step 3a |",
+         "`hea check-run T3 new_T3.csv --accept`, then step 2 (step 3a if you also run the earlier batch) |",
          f"| Solidus {t3.iloc[0].solidus_C:.0f} °C, split {t3.iloc[0].split_C:.0f} °C, same as before | the old "
-         "run was right and the model is wrong there | keep the old file, then step 2 and step 3b |",
+         "run was right and the model is wrong there | keep the old file, then step 2 (step 3b if you also run the earlier batch) |",
          "| Anything else | probably a new entry mistake | check fields and units, rerun |", "",
-         f"## 2. These {len(safe)}, whatever T3 shows\n", *head, *_rows(expected(no_t3, safe)), "",
+         "## 2. Recommended batch: BO-11 to BO-18, whatever T3 shows\n",
+         "Chosen on solidus, density and γ_usf (`mobo_robust.md`). They meet the split limit whether or not T3 was a mass-% error. "
+         "If time is short, run them in this order and stop anywhere.\n",
+         *head, *_rows(expected(no_t3, pd.read_csv(ROBUST))), "",
+         f"## 3. The earlier batch: {len(safe)} alloys, only if predicted strength matters to you\n",
+         "These were picked for a strength at 1300 °C predicted by a model that has since failed on new alloys "
+         "(`strength_new_data.md`). On solidus, density and γ_usf they are no better than alloys you already have.\n",
+         *head, *_rows(expected(no_t3, safe)), "",
          "## 3a. If T3 was a mass-% error: the replacements\n",
          f"{' and '.join(risky['id'])} would then have only a "
          f"{' and '.join(f'{100 * p:.0f} %' for p in bc.loc[risky['id'], 'p_as_mass_pct'])} chance of meeting the "
@@ -102,7 +123,7 @@ def main() -> None:
     for r in alt.itertuples():
         L.append(f"| {r.id} | {r.p_single_phase:.2f} | {r.YS_1300C_MPa} | {r.density_gcc:.2f} | "
                  f"{r.pred_usf_Jm2:.2f} ± {r.usf_sd_Jm2:.2f} |")
-    L += ["", "Their γ_usf has not been checked with MACE, unlike BO-1 to BO-8.\n",
+    L += ["", _usf_check(alt["id"]),
           "## 3b. If T3 comes back unchanged: the original picks\n", *head, *_rows(expected(d, risky)), "",
           "Here the expected values come from the model that includes T3.\n",
           "## How reliable the entry check is\n",

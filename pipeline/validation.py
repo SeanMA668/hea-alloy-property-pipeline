@@ -453,7 +453,7 @@ def build(seed: int = 0) -> str:
          "| Model | Data | Metric | n | Verdict |", "|---|---|---|---:|---|",
          f"| Maresca–Curtin strength, 23–25 °C | MPEA, cast W-Mo-Ta-Nb-V alloys | MAE {b(rt):.0f} MPa "
          f"({b(rt, 'MAPE_pct'):.0f} %), mean signed {b(rt, 'mean_signed'):+.0f} MPa | {int(b(rt, 'n'))} tests, "
-         f"{int(b(rt, 'alloys'))} alloys | Adequate for ranking dissimilar alloys; the error is as large as the finalist spread |",
+         f"{int(b(rt, 'alloys'))} alloys | Did not hold on nine unseen alloys (`strength_new_data.md`); the error is as large as the finalist spread |",
          f"| Maresca–Curtin strength, 600–1000 °C | MPEA (Senkov et al. 2011) | MAE {b(mid):.0f} MPa, "
          f"measured/predicted median {b(mid, 'median_ratio'):.2f} | {int(b(mid, 'n'))} tests, 2 alloys | "
          "Underpredicts from 800 °C on |",
@@ -756,9 +756,11 @@ def build(seed: int = 0) -> str:
     L += ["## Limitations", "",
           "- **The high-temperature averages rest on two alloys from one study** (Senkov et al. 2011, "
           "cast, 10⁻³ s⁻¹), which the model's authors had also compared against. The dataset "
-          "has no test of a finalist-like composition (30–35 % W, little V) at any temperature.",
+          "has no test of a finalist-like composition (30–35 % W, little V) at any temperature. Measurements found "
+          "later, including one alloy near R5-1, are scored in `strength_new_data.md`; the model failed there.",
           "- Room-temperature strength: 4 alloys, 5 tests, all near-equiatomic and as-cast, at "
-          "nominal compositions. Errors of ±10 % are as large as the whole finalist spread.",
+          "nominal compositions. Errors of ±10 % are as large as the whole finalist spread. On nine other alloys the "
+          "mean error is much larger (`strength_new_data.md`).",
           "- The model uses room-temperature elastic constants at all temperatures. Its authors cite a "
           "10–15 % decrease up to 1900 K, which would make the high-temperature underprediction "
           "somewhat worse. Sources disagree on whether the shear modulus of V, Nb and Ta falls or rises "

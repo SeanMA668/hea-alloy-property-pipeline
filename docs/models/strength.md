@@ -24,12 +24,18 @@ measured strengths.**
 Mean absolute error 154 MPa (Thermo-Calc's model 455 MPa); Spearman ρ 0.80 vs −0.20.
 At NbTaVW's measured (non-equiatomic) composition and test rate the model gives 1259 MPa.
 
+**Unseen alloys (2026-12-22, pre-registered, failed):** on nine further W-Mo-Ta-Nb-V alloys the mean
+error is 346 MPa and Spearman ρ 0.28, no better than guessing one value for all. Details:
+`reports/strength_new_data.md`.
+
 ## Limitations
+- **The four-alloy accuracy does not generalise** (see above). Do not quote 154 MPa on its own.
 - Four as-cast alloys at room temperature; ρ = 0.80 with n = 4 is not significant alone.
 - The finalists' room-temperature spread (155 MPa) is about the model's error, so it cannot
   separate them confidently at 25 °C.
 - High-temperature values are **too low**: 1.3-1.9× below the two alloys measured at
-  1200-1600 °C (`reports/validation.md`). Use them as a ranking.
+  1200-1600 °C (`reports/validation.md`). On further alloys the
+  ranking looked good at 600-1000 °C (only four new alloys, exploratory) and poor at 1300 °C.
 - Edge dislocations only; screw-controlled behaviour at low T is not modelled.
 - The published paper's temperature law is unresolved; the alternative form changes
   predictions by +7 to +37 MPa with the same ranking.

@@ -342,6 +342,7 @@ def check_section(path=None):
     g = d.groupby("alloy").agg(usf=("usf110", "mean"), n=("usf110", "size"),
                                pred=("pred_usf_Jm2", "first"), sd=("usf_sd_Jm2", "first"),
                                **{e: (e, "first") for e in ELS}).reset_index()
+    g = g.sort_values("alloy", key=lambda s: s.str.extract(r"(\d+)$")[0].astype(int), ignore_index=True)
     g["rom"] = usf_rom(g[ELS].to_numpy() / g[ELS].to_numpy().sum(1, keepdims=True))
     g["err"] = g["pred"] - g["usf"]
     g["z"] = g["err"] / np.sqrt(g["sd"] ** 2 + SQS_SD ** 2 / g["n"])
@@ -362,7 +363,59 @@ def check_section(path=None):
                  f"{g['err'].mean():+.3f}; {int((g['z'].abs() <= 2).sum())} of {len(g)} within 2σ "
                  f"(σ includes the {SQS_SD:.2f} J/m² single-cell scatter); Spearman ρ {rho:.2f}. "
                  "Compare with the leave-one-out MAE on the training alloys above.\n")
+        out = g.loc[g["z"].abs() > 2, "alloy"]
+        if len(out):
+            L.append(f"Outside 2σ: {', '.join(out)}. MACE gives a higher γ_usf than predicted for "
+                     f"{int((g['err'] < 0).sum())} of {len(g)}, so the surrogate is probably a little optimistic about ductility.\n")
     return L
+
+
+def finalist_check(model) -> list[str]:
+    """Pre-registered (2026-12-22-larger-cells.md): R5-13, a finalist with no earlier MACE value."""
+    d = pd.read_csv(P.DATA / "mlip" / "finalist_check_usf.csv")
+    x = d[ELS].iloc[[0]].to_numpy(float)
+    mu, sd = model.predict(x / x.sum(), return_std=True)
+    got, n = d["usf110"].mean(), len(d)
+    z = (mu[0] - got) / np.sqrt(sd[0] ** 2 + SQS_SD ** 2 / n)
+    return [f"**R5-13** (pre-registered, not used for training): predicted {mu[0]:.2f}, MACE {got:.2f} J/m² ({n} cells), "
+            f"z = {z:+.1f}: {'within' if abs(z) <= 2 else 'outside'} 2σ.\n"]
+
+
+def without_strength(res, seed: int = 0) -> dict:
+    """The batch's hypervolume gain when the strength objective is ignored, against random batches."""
+    p, o, k = res["prop"], res["obs"], [0, 2, 3]
+    Yo, pool = o[OBJ].to_numpy()[:, k], res["pool_Y"][:, k]
+    Yb = p[["pred_solidus_C", "density_gcc", "pred_usf_Jm2"]].to_numpy(float)
+    s = np.asarray(SENSE)[k]
+    allY = np.vstack([Yo, pool]) * s
+    lo, hi = allY.min(0), allY.max(0)
+    n = lambda Y: (Y * s - lo) / (hi - lo)
+    front = n(Yo)[pareto_mask(n(Yo))]
+
+    def gain(Y):
+        h = HV(front, seed=seed)
+        v = h.value()
+        for y in n(Y):
+            h.add(y)
+        return h.value() - v
+
+    rnd = [gain(pool[np.random.default_rng(100 + r).choice(len(pool), len(p), replace=False)]) for r in range(20)]
+    alone = {i: gain(y[None]) for i, y in zip(p["id"], Yb)}
+    return {"alone": alone, "batch": gain(Yb), "random": float(np.mean(rnd)), "sd": float(np.std(rnd)), "best_random": float(max(rnd))}
+
+
+def strain_section(model) -> list[str]:
+    """Exploratory: the gamma_usf surrogate against measured room-temperature compressive strain."""
+    from pipeline.ductility import in_system_strain
+    t = in_system_strain()
+    X = t[ELS].to_numpy(float)
+    t["usf"] = model.predict(X / X.sum(1, keepdims=True))
+    a, b = (spearmanr(t[k], t["strain"]) for k in ("usf", "VEC"))
+    return ["## Does γ_usf track measured ductility? (exploratory)\n",
+            f"For the {len(t)} W-Mo-Ta-Nb-V alloys with a measured room-temperature compressive strain (`ductility.md`), the "
+            f"rank correlation of predicted γ_usf with strain is {a.statistic:.2f} (p = {a.pvalue:.3f}). The sign is right: lower "
+            f"γ_usf, more strain. Plain VEC does as well ({b.statistic:.2f}), so on these data γ_usf is a supported proxy but not a "
+            "better one. The strains come from different laboratories and this was not pre-registered.\n"]
 
 
 def report(res) -> str:
@@ -382,7 +435,7 @@ def report(res) -> str:
          f"| Solidus | max | Gaussian process on {len(pd.read_csv(P.COMPARISON))} Thermo-Calc results | "
          f"leave-one-out MAE {res['cv_sol']['mae']:.0f} °C |",
          f"| Yield strength at {T_YS_C} °C | max | Maresca–Curtin, elemental inputs (`strength_model.py`) | "
-         "mean error 154 MPa at room temperature (n = 4) |",
+         "mean error 154 MPa on four alloys but 346 MPa on nine unseen ones, at room temperature (`strength_new_data.md`) |",
          "| Density | min | rule of mixtures | 0.3 % median error on measured alloys |",
          f"| γ_usf (110)[111] | min | Δ-learning: rule of mixtures of MACE elemental values + GP "
          f"on SQS residuals ({len(t)} alloys, {int(t['count'].sum())} SQS cells) | leave-one-out below |",
@@ -436,7 +489,17 @@ def report(res) -> str:
     for _, r in o[o["on_front"]].sort_values("solidus_C", ascending=False).iterrows():
         L.append(f"| {r['alloy']} | {r['solidus_C']:.0f} | {r['YS_1300C_MPa']:.0f} | "
                  f"{r['density_gcc']:.2f} | {r['usf_Jm2']:.2f} |")
-    L += [""] + check_section()
+    L += [""] + check_section() + finalist_check(res["usf"])
+    L += [""] + strain_section(res["usf"])
+    w = without_strength(res)
+    none = [i for i, v in w["alone"].items() if v == 0]
+    L += ["## If the strength objective is wrong\n",
+          "The strength model failed on unseen alloys (`strength_new_data.md`), and its ranking at 1300 °C is poor. Scored on "
+          f"solidus, density and γ_usf alone, the batch adds {w['batch']:+.3f} to the hypervolume, against "
+          f"{w['random']:+.3f} ± {w['sd']:.3f} for a random feasible batch. But all of that comes from "
+          f"{' and '.join(i for i in w['alone'] if i not in none)}. "
+          f"**{', '.join(none)} add nothing:** an alloy already calculated is at least as good on all three. "
+          "`mobo_robust.md` proposes a batch that does not depend on the strength model.\n"]
     L += ["", "## Caveats\n",
           f"- The constraint is a split below {al.SPLIT_GOAL:.0f} °C, 50 °C looser than \"single-phase to "
           "500 °C\", so a pick can meet it and still split just above 500 °C.",
@@ -446,7 +509,7 @@ def report(res) -> str:
           "- Only solidus and γ_usf carry uncertainty; strength and density are deterministic model "
           "outputs, so EHVI cannot account for their model error.",
           "- Maresca–Curtin underpredicts measured strength at high temperature (literature notes, "
-          "C40), so the 1300 °C values rank alloys rather than predict them.",
+          "C40), and its ranking of measured alloys at 1300 °C is poor (`strength_new_data.md`).",
           "- γ_usf is an MLIP quantity (V, Ta biased) and a ductility proxy, not a ductility "
           "prediction; the GP is trained on few alloys and its uncertainty grows away from them.",
           "- The batch is a proposal for Thermo-Calc (and MACE γ_usf) runs; nothing here is "

@@ -7,7 +7,7 @@ Code: `pipeline/mobo.py`. Picks the next compositions to calculate by how much t
 | Objective | Direction | Model | Check |
 |---|---|---|---|
 | Solidus | max | Gaussian process on 50 Thermo-Calc results | leave-one-out MAE 10 °C |
-| Yield strength at 1300 °C | max | Maresca–Curtin, elemental inputs (`strength_model.py`) | mean error 154 MPa at room temperature (n = 4) |
+| Yield strength at 1300 °C | max | Maresca–Curtin, elemental inputs (`strength_model.py`) | mean error 154 MPa on four alloys but 346 MPa on nine unseen ones, at room temperature (`strength_new_data.md`) |
 | Density | min | rule of mixtures | 0.3 % median error on measured alloys |
 | γ_usf (110)[111] | min | Δ-learning: rule of mixtures of MACE elemental values + GP on SQS residuals (14 alloys, 36 SQS cells) | leave-one-out below |
 | Constraint: split below 550 °C | P ≥ 0.9 | split-temperature GP, calibrated | leave-one-out MAE 26 °C |
@@ -121,16 +121,31 @@ Order for Thermo-Calc entry is Mo, Ta, Nb, V with W as balance, mole percent.
 
 | ID | W | Mo | Ta | Nb | V | Predicted (± sd) | MACE SQS | Cells | Error | z | Rule of mixtures |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BO-1 | 16.2 | 33.6 | 10.2 | 33.3 | 6.7 | 1.36 ± 0.05 | 1.29 | 1 | +0.07 | +0.6 | 1.14 |
-| BO-2 | 27.6 | 6.1 | 26.9 | 16.6 | 22.8 | 1.26 ± 0.04 | 1.38 | 1 | -0.12 | -1.1 | 1.09 |
-| BO-3 | 24.3 | 8.2 | 13.6 | 34.7 | 19.2 | 1.13 ± 0.03 | 1.04 | 1 | +0.09 | +0.9 | 1.05 |
-| BO-4 | 30.6 | 9.7 | 32.2 | 5.3 | 22.2 | 1.41 ± 0.05 | 1.30 | 1 | +0.11 | +0.9 | 1.15 |
-| BO-5 | 27.4 | 6.4 | 16.9 | 29.9 | 19.4 | 1.17 ± 0.04 | 1.03 | 1 | +0.14 | +1.3 | 1.07 |
-| BO-6 | 22.1 | 33.7 | 5.5 | 32.5 | 6.2 | 1.44 ± 0.05 | 1.50 | 1 | -0.06 | -0.5 | 1.20 |
-| BO-7 | 15.4 | 5.9 | 33.1 | 26.0 | 19.6 | 1.06 ± 0.04 | 1.18 | 1 | -0.12 | -1.1 | 0.96 |
-| BO-8 | 27.8 | 9.6 | 20.8 | 23.5 | 18.3 | 1.26 ± 0.03 | 1.28 | 1 | -0.02 | -0.2 | 1.10 |
+| BO-1 | 16.2 | 33.6 | 10.2 | 33.3 | 6.7 | 1.36 ± 0.05 | 1.38 | 2 | -0.02 | -0.2 | 1.14 |
+| BO-2 | 27.6 | 6.1 | 26.9 | 16.6 | 22.8 | 1.26 ± 0.04 | 1.32 | 2 | -0.06 | -0.7 | 1.09 |
+| BO-3 | 24.3 | 8.2 | 13.6 | 34.7 | 19.2 | 1.13 ± 0.03 | 1.16 | 2 | -0.03 | -0.4 | 1.05 |
+| BO-4 | 30.6 | 9.7 | 32.2 | 5.3 | 22.2 | 1.41 ± 0.05 | 1.25 | 2 | +0.16 | +1.7 | 1.15 |
+| BO-5 | 27.4 | 6.4 | 16.9 | 29.9 | 19.4 | 1.17 ± 0.04 | 1.24 | 2 | -0.07 | -0.9 | 1.07 |
+| BO-6 | 22.1 | 33.7 | 5.5 | 32.5 | 6.2 | 1.44 ± 0.05 | 1.58 | 2 | -0.14 | -1.6 | 1.20 |
+| BO-7 | 15.4 | 5.9 | 33.1 | 26.0 | 19.6 | 1.06 ± 0.04 | 1.08 | 2 | -0.02 | -0.3 | 0.96 |
+| BO-8 | 27.8 | 9.6 | 20.8 | 23.5 | 18.3 | 1.26 ± 0.03 | 1.35 | 2 | -0.09 | -1.1 | 1.10 |
+| BO-9 | 20.1 | 28.9 | 11.2 | 32.9 | 6.9 | 1.36 ± 0.04 | 1.53 | 2 | -0.17 | -2.1 | 1.15 |
+| BO-10 | 32.5 | 5.6 | 6.3 | 31.0 | 24.6 | 1.22 ± 0.04 | 1.35 | 2 | -0.13 | -1.6 | 1.12 |
 
-n = 8. Mean absolute error 0.091 J/m² (rule of mixtures 0.169); mean signed error +0.012; 8 of 8 within 2σ (σ includes the 0.10 J/m² single-cell scatter); Spearman ρ 0.80. Compare with the leave-one-out MAE on the training alloys above.
+n = 10. Mean absolute error 0.090 J/m² (rule of mixtures 0.224); mean signed error -0.059; 9 of 10 within 2σ (σ includes the 0.10 J/m² single-cell scatter); Spearman ρ 0.77. Compare with the leave-one-out MAE on the training alloys above.
+
+Outside 2σ: BO-9. MACE gives a higher γ_usf than predicted for 9 of 10, so the surrogate is probably a little optimistic about ductility.
+
+**R5-13** (pre-registered, not used for training): predicted 1.56, MACE 1.61 J/m² (2 cells), z = -0.7: within 2σ.
+
+
+## Does γ_usf track measured ductility? (exploratory)
+
+For the 13 W-Mo-Ta-Nb-V alloys with a measured room-temperature compressive strain (`ductility.md`), the rank correlation of predicted γ_usf with strain is -0.66 (p = 0.014). The sign is right: lower γ_usf, more strain. Plain VEC does as well (-0.81), so on these data γ_usf is a supported proxy but not a better one. The strains come from different laboratories and this was not pre-registered.
+
+## If the strength objective is wrong
+
+The strength model failed on unseen alloys (`strength_new_data.md`), and its ranking at 1300 °C is poor. Scored on solidus, density and γ_usf alone, the batch adds +0.039 to the hypervolume, against +0.010 ± 0.007 for a random feasible batch. But all of that comes from BO-1 and BO-6. **BO-2, BO-3, BO-4, BO-5, BO-7, BO-8 add nothing:** an alloy already calculated is at least as good on all three. `mobo_robust.md` proposes a batch that does not depend on the strength model.
 
 
 ## Caveats
@@ -138,6 +153,6 @@ n = 8. Mean absolute error 0.091 J/m² (rule of mixtures 0.169); mean signed err
 - The constraint is a split below 550 °C, 50 °C looser than "single-phase to 500 °C", so a pick can meet it and still split just above 500 °C.
 - The solidus sd is multiplied by a calibration factor of 6.3, almost all of it caused by one suspect alloy (T3). `validation.md` section 3 shows which picks depend on T3.
 - Only solidus and γ_usf carry uncertainty; strength and density are deterministic model outputs, so EHVI cannot account for their model error.
-- Maresca–Curtin underpredicts measured strength at high temperature (literature notes, C40), so the 1300 °C values rank alloys rather than predict them.
+- Maresca–Curtin underpredicts measured strength at high temperature (literature notes, C40), and its ranking of measured alloys at 1300 °C is poor (`strength_new_data.md`).
 - γ_usf is an MLIP quantity (V, Ta biased) and a ductility proxy, not a ductility prediction; the GP is trained on few alloys and its uncertainty grows away from them.
 - The batch is a proposal for Thermo-Calc (and MACE γ_usf) runs; nothing here is experimentally verified.

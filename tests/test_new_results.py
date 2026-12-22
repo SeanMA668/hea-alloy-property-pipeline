@@ -56,7 +56,7 @@ def test_bo_number_never_changes_meaning():
     same = b[al.ELS].to_dict(orient="records")
     assert M.batch_ids(same) == b["id"].tolist()
     other = [{**same[0], "W": same[0]["W"] + 1, "V": same[0]["V"] - 1}]
-    assert M.batch_ids(other) == ["BO-11"]            # 1-8 are the batch, 9-10 its alternates
+    assert M.batch_ids(other) == ["BO-19"]            # 1-8 first batch, 9-10 its alternates, 11-18 second batch
 
 
 def test_shift_variant_matches_what_happened_in_round_3():

@@ -15,6 +15,8 @@ Reduced analytic edge-dislocation model of F. Maresca and W.A. Curtin, "Mechanis
 
 Spearman rank correlation with measured (n = 4): Maresca–Curtin ρ = 0.80, Thermo-Calc ρ = -0.20. Mean absolute error: Maresca–Curtin 154 MPa, Thermo-Calc 455 MPa.
 
+**This accuracy did not hold on new alloys.** On nine further W-Mo-Ta-Nb-V alloys, in a pre-registered test, the model failed (`strength_new_data.md`). Read the four-alloy numbers with that result.
+
 With n = 4, ρ = 0.80 means one adjacent pair is swapped (WMoTaNbV and MoNbTaV); it is not statistically significant on its own. The clearer result is the error: every Maresca–Curtin prediction is within 213 MPa, and NbTaVW, which Thermo-Calc misses by 743 MPa, comes out close.
 
 **Which temperature law.** At room temperature these alloys sit at τ/τ₀ ≈ 0.70–0.73, on the low-temperature branch of arXiv v3's two-form law (the switch at 0.5 is reached only around 700 K). Later papers from the same group attribute a single exponential form with exponent 0.91 to the published paper; which law it prints is unresolved. Under that form the four predictions are WMoTaNbV 1427–1450, MoNbTaW 934–951, NbTaVW 1434–1459, MoNbTaV 1319–1344 MPa (the range covers both placements of the 1/0.55 factor in the literature); mean absolute error 141–151 MPa, same ranking. The conclusions do not depend on the choice. The tables use arXiv v3.
@@ -33,7 +35,7 @@ Thermo-Calc values were rerun on 2026-11-13 (Advanced mode, 1000 °C anneal, sol
 | T6 | 5.2 | 105 | 2.80 | 1116 | 492 | 375 | 1649 |
 | R5-4 | 12.1 | 77 | 2.47 | 1084 | 424 | 312 | 1528 |
 
-**Reading.** At 25 °C the finalists span 155 MPa, about the same as the model's 154 MPa mean error on the validation alloys, so room-temperature strength still cannot separate them with confidence. The order is the same at every temperature: R5-1 is strongest and R5-4 weakest, 450 vs 312 MPa at 1300 °C. R5-4 has the most V (in these near-equiatomic alloys V has the largest-magnitude misfit volume, being the smallest atom) but the least W, and its lower shear modulus and energy barrier outweigh the extra misfit. The high-temperature values are too low: against the two alloys measured hot, the model underpredicts by 1.3–1.9× at 1200–1600 °C (`validation.md`), as the paper also reports, so treat them as a ranking, not as design numbers.
+**Reading.** At 25 °C the finalists span 155 MPa, about the same as the model's 154 MPa mean error on the validation alloys, so room-temperature strength still cannot separate them with confidence. The order is the same at every temperature: R5-1 is strongest and R5-4 weakest, 450 vs 312 MPa at 1300 °C. R5-4 has the most V (in these near-equiatomic alloys V has the largest-magnitude misfit volume, being the smallest atom) but the least W, and its lower shear modulus and energy barrier outweigh the extra misfit. The high-temperature values are too low: against the two alloys measured hot, the model underpredicts by 1.3–1.9× at 1200–1600 °C (`validation.md`), as the paper also reports, so do not use them as design numbers. On further alloys the ranking looked good at 600–1000 °C (few alloys, exploratory) and poor at 1300 °C (`strength_new_data.md`).
 
 ## Caveats
 

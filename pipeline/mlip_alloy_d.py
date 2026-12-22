@@ -193,6 +193,46 @@ def compute_usf(alloy, calc, seed=1):
             "a_mace": a, "usf110": (e_f - e_s) / area * EV_A2_TO_J_M2, "model": MODEL}
 
 
+def large_cells(path=None, small_path=None) -> dict:
+    """Score the 216-atom runs against docs/preregistration/2026-12-22-larger-cells.md."""
+    path = path or LARGE_OUT
+    if not path.exists():
+        return {}
+    d, s = pd.read_csv(path), pd.read_csv(small_path or OUT)
+    s = s[s["alloy"].isin(["R5-4", "R5-1"])]
+    g, h = d.groupby("alloy")["D"], s.groupby("alloy")["D"]
+    pooled = lambda x: float(np.sqrt((x.var() * (x.size() - 1)).sum() / (x.size() - 1).sum()))
+    complete = set(g.groups) == {"R5-4", "R5-1"} and (g.size() == 3).all()
+    r = {"runs": d, "complete": bool(complete)}
+    if complete:
+        r["gap"] = float(g.min()["R5-4"] - g.max()["R5-1"])
+        r["sd"], r["sd_small"] = pooled(g), pooled(h)
+        r["shift"] = (g.mean() - h.mean()).to_dict()
+        r["pass"] = {"a": r["gap"] > 0, "b": r["sd"] <= 2 / 3 * r["sd_small"],
+                     "c": max(abs(v) for v in r["shift"].values()) <= 0.25}
+    return r
+
+
+def large_section(path=None, small_path=None) -> list[str]:
+    r = large_cells(path, small_path)
+    if not r:
+        return []
+    L = ["\n## Larger cells (216 atoms, pre-registered)\n",
+         "The plan and pass marks are in `docs/preregistration/2026-12-22-larger-cells.md`. Same method, 3x3 "
+         "in-plane instead of 2x2. These runs are not mixed into the tables above.\n",
+         "| Alloy | Seed | γ_surf(110) (J/m²) | γ_usf(110) (J/m²) | D |", "|---|---:|---:|---:|---:|"]
+    for x in r["runs"].sort_values(["alloy", "seed"], ascending=[False, True]).itertuples():
+        L.append(f"| {x.alloy} | {x.seed} | {x.surf110:.2f} | {x.usf110:.2f} | {x.D:.2f} |")
+    if not r["complete"]:
+        return [*L, f"\n**Incomplete: {len(r['runs'])} of 6 planned runs, so the test is not scored.**\n"]
+    ok = lambda k: "pass" if r["pass"][k] else "**fail**"
+    return [*L, "", "| Pre-registered check | Needed | Got | |", "|---|---:|---:|---|",
+            f"| Lowest D of R5-4 minus highest D of R5-1 | > 0 | {r['gap']:+.2f} | {ok('a')} |",
+            f"| Scatter of D (pooled sd) | ≤ {2 / 3 * r['sd_small']:.2f} | {r['sd']:.2f} (96 atoms: {r['sd_small']:.2f}) | {ok('b')} |",
+            f"| Shift of mean D from 96 atoms | within 0.25 | R5-4 {r['shift']['R5-4']:+.2f}, R5-1 {r['shift']['R5-1']:+.2f} | {ok('c')} |",
+            "", "Three cells per alloy, so the scatter check is rough.\n"]
+
+
 def report() -> str:
     d = pd.read_csv(OUT)
     order = [a for a in ("MoNbTaW", "MoNbTaVW", "R5-4", "R5-1") if a in set(d["alloy"])]
@@ -255,6 +295,7 @@ def report() -> str:
     L.append("- **Neither finalist reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 "
              "for the ductile pure metals by DFT). MACE reads V and Ta low, so R5-4's true D is "
              "probably slightly higher.\n")
+    L += large_section()
     return "\n".join(L)
 
 

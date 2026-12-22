@@ -89,6 +89,16 @@ CASES = {
         *find("tolerance", r"keeps a (\d+) % or better .*? lowest is \S+, at (\d+) %")),
     "tightest V": lambda: "{} has room for only about {} at.% more".format(*find(
         "tolerance", r"tightest V margin is (\S+), (\d+) at")),
+    "usf check": lambda: "MACE gave an error of {} J/m², with {} within 2σ".format(*find(
+        "mobo", r"Mean absolute error ([0-9.]+) J/m² \(rule.*?; (\d+ of \d+) within 2σ")),
+    "usf vs strain": lambda: "strain (ρ = {}, {} alloys)".format(*(x.replace("-", "−") for x in reversed(find(
+        "mobo", r"For the (\d+) W-Mo.*? with strain is (-[0-9.]+)")))),
+    "strength on new alloys": lambda: "nine further W-Mo-Ta-Nb-V alloys the mean error is {} MPa".format(*find(
+        "strength_new_data", r"Its mean error is (\d+) MPa")),
+    "forest when hot": lambda: "when hot ({} vs {} MPa error at 1000 °C and up)".format(*find(
+        "strength_new_data", r"lower average error \((\d+) vs (\d+) MPa\)")),
+    "VEC on 13 alloys": lambda: "Across {} measured alloys only valence electron concentration keeps a strong correlation (ρ = {})".format(
+        *(x.replace("-", "−") for x in find("ductility", r"(\d+) W-Mo-Ta-Nb-V alloys now have .*? VEC (-[0-9.]+), against"))),
     "density error": lambda: "(median error {1} % on {0} measured alloys)".format(*find(
         "properties_results", r"vs (\d+) measured densities: median error ([0-9.]+) %")),
 }

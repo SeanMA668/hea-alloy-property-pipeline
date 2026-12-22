@@ -208,6 +208,8 @@ def report() -> str:
     L += ["", f"Spearman rank correlation with measured (n = 4): Maresca–Curtin ρ = {rho_mc:.2f}, "
           f"Thermo-Calc ρ = {rho_tc:.2f}. Mean absolute error: Maresca–Curtin {mae_mc:.0f} MPa, "
           f"Thermo-Calc {mae_tc:.0f} MPa.", "",
+          "**This accuracy did not hold on new alloys.** On nine further W-Mo-Ta-Nb-V alloys, in a pre-registered "
+          "test, the model failed (`strength_new_data.md`). Read the four-alloy numbers with that result.", "",
           "With n = 4, ρ = 0.80 means one adjacent pair is swapped (WMoTaNbV and MoNbTaV); it is "
           "not statistically significant on its own. The clearer result is the error: every "
           f"Maresca–Curtin prediction is within {worst_err:.0f} MPa, and NbTaVW, which Thermo-Calc "
@@ -258,8 +260,9 @@ def report() -> str:
           "smallest atom) but the least W, and its lower shear modulus and "
           "energy barrier outweigh the extra misfit. The high-temperature values are too low: "
           "against the two alloys measured hot, the model underpredicts by 1.3–1.9× at "
-          "1200–1600 °C (`validation.md`), as the paper also reports, so treat them as a "
-          "ranking, not as design numbers."]
+          "1200–1600 °C (`validation.md`), as the paper also reports, so do not use "
+          "them as design numbers. On further alloys the ranking looked good at 600–1000 °C (few alloys, exploratory) and poor at 1300 °C "
+          "(`strength_new_data.md`)."]
     L += ["", "## Caveats", "",
           "- Four validation alloys, all as-cast. The compositions used are nominal "
           "(equiatomic); at least the tested NbTaVW was not equiatomic (see above).",

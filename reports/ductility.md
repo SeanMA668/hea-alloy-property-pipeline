@@ -45,6 +45,36 @@ Single-phase BCC entries made only of Ti, Zr, Hf, V, Nb, Ta, Cr, Mo, W and Re, t
 
 Low VEC reliably goes with ductility, but VEC ≥ 4.5 does not imply brittleness: many Mo- and V-containing alloys between 4.5 and 5.25 deform 20–30 % in compression. Tensile data stop at VEC 4.67, because brittle alloys are rarely tension-tested, so the tension check says nothing about our range. The relevant slice is compression at VEC ≥ 5.18 (our study spans 5.18–5.68): 6 entries, strain 2–21 %; above VEC 5.3, 4 entries, none above 10.4 %.
 
+### Checks on data added on 2026-12-22
+
+**GE Research screening (pre-registered: failed).** Detor et al. (*Data in Brief* 45 (2022) 108582) squeezed 82 arc-melted Hf-Mo-Nb-Re-Ru-Ta-Ti-W-Zr alloys and ranked them 0 (brittle) to 5 (ductile). Plan: `docs/preregistration/2026-12-22-vec-ductility.md`.
+
+| Check | Needed | Got | |
+|---|---:|---:|---|
+| VEC vs rank, all 82 alloys | ρ ≤ −0.50 | -0.18 | **fail** |
+| Without Re and Ru, 15 alloys | ρ ≤ −0.50 | -0.48 | **fail** |
+| Alloys with VEC ≥ 5.5 ranked 4 or 5 | ≤ 10 % | 3 of 65 | pass |
+
+So VEC does not order these alloys well. High-VEC alloys were rarely ductile, but most alloys in the set were not. Ranked 4 or 5, by VEC: below 4.5 2 of 4; 4.5 to 5 0 of 2; 5 to 5.5 1 of 11; 5.5 and above 3 of 65. Most of the set contains Re or Ru, where second phases can decide the outcome.
+
+**Inside our system (exploratory).** With measurements found the same day (`strength_new_data.md`), 13 W-Mo-Ta-Nb-V alloys now have a room-temperature compressive strain. Rank correlation with strain: B/G +0.52, Cauchy +0.35, VEC -0.81, against +0.95, +0.95 and −0.89 on the first four alloys. On the nine added alloys alone, VEC gives -0.64. MoNbTaV's strain is partly a minimum value (one sample did not break).
+
+| Alloy | Strain (%) | B/G | Cauchy (GPa) | VEC |
+|---|---:|---:|---:|---:|
+| Mo45Ta5Nb35V15 | 1 | 2.65 | 77 | 5.45 |
+| WMoTaNbV | 2 | 2.47 | 71 | 5.40 |
+| MoNbTaW | 3 | 2.38 | 70 | 5.50 |
+| W5Mo25Nb50V20 | 4 | 2.93 | 84 | 5.30 |
+| W5Mo30Ta5Nb35V25 | 5 | 2.74 | 78 | 5.35 |
+| Mo33Ta33Nb33 | 6 | 2.68 | 78 | 5.33 |
+| W20Mo20Ta20Nb40 | 10 | 2.56 | 77 | 5.40 |
+| W25Mo19Ta34Nb17V5 | 11 | 2.38 | 69 | 5.44 |
+| NbTaVW | 12 | 2.62 | 76 | 5.25 |
+| W15Mo15Ta15Nb55 | 22 | 2.80 | 84 | 5.30 |
+| MoNbTaV | 23 | 2.78 | 78 | 5.25 |
+| W10Mo10Ta10Nb70 | 33 | 3.15 | 91 | 5.20 |
+| W7Mo7Ta26Nb15V45 | 42 | 2.84 | 77 | 5.14 |
+
 ## 4. Published D parameter for the nearest alloys
 
 Hu et al., *Acta Mater.* 210 (2021) 116800, Table C.1 (D predicted by their model trained on 106 SQS DFT calculations):

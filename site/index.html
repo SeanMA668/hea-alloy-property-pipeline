@@ -179,11 +179,11 @@
           <div class="tiles">
             <div class="tile"><div class="k">Density</div><div class="v" id="t-rho">–</div><div class="s">rule of mixtures</div></div>
             <div class="tile"><div class="k">Yield strength, 25 °C</div><div class="v" id="t-ys">–</div><div class="s">Maresca–Curtin, 10⁻³ s⁻¹</div></div>
-            <div class="tile"><div class="k">Yield strength, 1300 °C</div><div class="v" id="t-ys13">–</div><div class="s">ranking aid only</div></div>
+            <div class="tile"><div class="k">Yield strength, 1300 °C</div><div class="v" id="t-ys13">–</div><div class="s">rough estimate only</div></div>
           </div>
           <details class="lim"><summary>Limitations</summary><ul>
-            <li>Reduced Maresca–Curtin edge-dislocation model with elemental inputs, nothing fitted. Mean error about 150 MPa on four measured alloys at room temperature.</li>
-            <li>It underpredicts measured strength at high temperature, so the 1300 °C value ranks alloys rather than predicts them.</li>
+            <li>Reduced Maresca–Curtin edge-dislocation model with elemental inputs, nothing fitted. At room temperature the mean error is about 150 MPa on four measured alloys but about 350 MPa on nine others, so treat the value as a rough estimate.</li>
+            <li>At high temperature it is usually too low, and at 1300 °C its ranking of measured alloys is poor.</li>
             <li>Density: rule of mixtures, about 0.3 % median error on measured alloys.</li>
           </ul></details>
         </div>
@@ -283,7 +283,7 @@
       <thead><tr><th scope="col">Quantity</th><th scope="col">Model</th><th scope="col">Check</th><th scope="col">Main limitation</th><th scope="col">Report</th></tr></thead>
       <tbody>
         <tr><td>Solidus, phase stability</td><td>Gaussian processes on 50 Thermo-Calc (TCHEA6) results</td><td>Leave-one-out MAE 10 °C / 26 °C</td><td>Only as good as TCHEA6; unreliable outside the sampled region</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/calphad_vs_ml.md">calphad_vs_ml.md</a></td></tr>
-        <tr><td>Yield strength</td><td>Maresca–Curtin, elemental inputs</td><td>~150 MPa mean error, 4 measured alloys</td><td>Underpredicts at high temperature</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/strength_model.md">strength_model.md</a></td></tr>
+        <tr><td>Yield strength</td><td>Maresca–Curtin, elemental inputs</td><td>~150 MPa mean error on 4 alloys, ~350 MPa on 9 unseen</td><td>Failed a pre-registered test on unseen alloys</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/strength_new_data.md">strength_new_data.md</a></td></tr>
         <tr><td>Density</td><td>Rule of mixtures</td><td>~0.3 % median error</td><td>Ignores excess volume</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/properties_results.md">properties_results.md</a></td></tr>
         <tr><td>Creep strength vs R5-1</td><td>Power-law creep, Q = 17·R·T<sub>m</sub>, n = 4</td><td>Ranking robust to n = 1–5, κ = 0.3–0.7</td><td>Relative only; mostly duplicates solidus</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/creep.md">creep.md</a></td></tr>
         <tr><td>VEC, Pugh B/G, Cauchy pressure</td><td>Rule-of-mixtures Cij, Hill averages</td><td>Correct order for 4 measured alloys</td><td>Absolute thresholds fail on the pure elements</td><td><a href="https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/ductility.md">ductility.md</a></td></tr>
