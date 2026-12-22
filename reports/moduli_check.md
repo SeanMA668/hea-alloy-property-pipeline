@@ -12,4 +12,4 @@ Code: `pipeline/moduli_check.py`. DFT: EMTO-CPA at 0 K, ternary Mo-Nb-V-W alloys
 
 As a whole the check **failed**: two limits were missed narrowly. The project's G is 1–20 % below DFT. Part of that is expected, because the project uses room-temperature measurements and the DFT is for 0 K; this check cannot say which side is closer to a real alloy. The Pugh ratio B/G also keeps its order (ρ = 0.92, not pre-registered).
 
-The strength model's errors on unseen alloys (`strength_new_data.md`) reach 50 %, and go both ways. A modulus that is about 11 % low everywhere does not explain them.
+The strength model's errors on unseen alloys (`strength_new_data.md`) reach about 60 %, and go both ways. A modulus that is about 11 % low everywhere does not explain them.

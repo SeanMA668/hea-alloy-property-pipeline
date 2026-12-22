@@ -45,7 +45,7 @@ BO-1 and BO-6 would then have only a 34 % and 68 % chance of meeting the limit (
 | BO-9 | 0.95 | 360 | 11.93 | 1.36 ± 0.04 |
 | BO-10 | 0.96 | 502 | 12.12 | 1.22 ± 0.04 |
 
-Their γ_usf has not been checked with MACE, unlike BO-1 to BO-8.
+MACE gives 1.53 J/m² for BO-9 and 1.35 J/m² for BO-10 (2 cells each), both above the prediction, so expect them to be less ductile than the table says (`mobo.md`).
 
 ## 3b. If T3 comes back unchanged: the original picks
 

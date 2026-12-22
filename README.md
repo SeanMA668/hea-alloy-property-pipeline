@@ -192,8 +192,10 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **The optimizer finds a batch worth calculating.** The proposed eight compositions raise
   the normalised hypervolume of the 28-alloy front from 0.223 to 0.272 (+0.049), against
   +0.013 ± 0.005 for a random feasible batch. The γ_usf surrogate's leave-one-out error is
-  0.068 J/m² (rule of mixtures alone: 0.205); on the eight proposals, which it had not seen,
-  MACE gave an error of 0.091 J/m², with all eight within 2σ. Solidus and γ_usf correlate
+  0.068 J/m² (rule of mixtures alone: 0.205); on ten proposals it had not seen, MACE gave an
+  error of 0.090 J/m², with 9 of 10 within 2σ. Predicted γ_usf also tracks measured room-temperature
+  strain (ρ = −0.66, 13 alloys). The batch still beats random picks (+0.039 vs +0.010) when the
+  strength model, which failed on new alloys, is left out. Solidus and γ_usf correlate
   (ρ = 0.79): melting point and ductility pull against each other
   ([`reports/mobo.md`](reports/mobo.md), batch in `data/rounds/mobo_proposal.csv`).
 

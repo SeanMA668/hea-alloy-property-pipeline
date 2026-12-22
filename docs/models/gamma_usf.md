@@ -15,13 +15,15 @@ pooled single-cell scatter (0.104 J/m²) squared, divided by the number of cells
 ## Validation (from the reports)
 - Leave-one-out MAE: rule of mixtures alone 0.205 J/m², Δ-learning 0.068 J/m²
   (Spearman ρ 0.91 vs 0.90). Least accurate for W-rich alloys (T6, R5-8).
-- Eight proposed alloys the model had not seen: MAE 0.091 J/m² (rule of mixtures 0.169),
-  all within 2σ.
+- Ten proposed alloys the model had not seen (two cells each): MAE 0.090 J/m² (rule of mixtures 0.224),
+  9 of 10 within 2σ; BO-9 is outside, and MACE is higher than predicted for 9 of 10.
+- Against experiment: predicted γ_usf vs measured room-temperature strain, ρ = −0.66 (13 alloys,
+  exploratory). VEC alone does as well (−0.81).
 - The potential vs DFT for the pure metals: γ_usf within 2-7 % for W, Mo, Ta, Nb; **V is
   26 % too high**.
 
 ## Limitations
 - Targets are MACE calculations, not DFT or experiment; the V error biases V-rich alloys.
-- Each SQS cell carries about ±0.1 J/m² configuration scatter. MoNbTaVW and the eight check
-  alloys have one cell each; the rest have two or more.
+- Each SQS cell carries about ±0.1 J/m² configuration scatter. MoNbTaVW has one cell; the rest
+  have two or more.
 - 14 training alloys: extrapolation away from them is uncertain even when sd looks small.

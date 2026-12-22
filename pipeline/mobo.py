@@ -342,6 +342,7 @@ def check_section(path=None):
     g = d.groupby("alloy").agg(usf=("usf110", "mean"), n=("usf110", "size"),
                                pred=("pred_usf_Jm2", "first"), sd=("usf_sd_Jm2", "first"),
                                **{e: (e, "first") for e in ELS}).reset_index()
+    g = g.sort_values("alloy", key=lambda s: s.str.extract(r"(\d+)$")[0].astype(int), ignore_index=True)
     g["rom"] = usf_rom(g[ELS].to_numpy() / g[ELS].to_numpy().sum(1, keepdims=True))
     g["err"] = g["pred"] - g["usf"]
     g["z"] = g["err"] / np.sqrt(g["sd"] ** 2 + SQS_SD ** 2 / g["n"])
@@ -362,6 +363,10 @@ def check_section(path=None):
                  f"{g['err'].mean():+.3f}; {int((g['z'].abs() <= 2).sum())} of {len(g)} within 2σ "
                  f"(σ includes the {SQS_SD:.2f} J/m² single-cell scatter); Spearman ρ {rho:.2f}. "
                  "Compare with the leave-one-out MAE on the training alloys above.\n")
+        out = g.loc[g["z"].abs() > 2, "alloy"]
+        if len(out):
+            L.append(f"Outside 2σ: {', '.join(out)}. MACE gives a higher γ_usf than predicted for "
+                     f"{int((g['err'] < 0).sum())} of {len(g)}, so the surrogate is probably a little optimistic about ductility.\n")
     return L
 
 
