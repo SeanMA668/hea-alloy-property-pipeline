@@ -157,8 +157,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   about 1260 MPa). **A larger test then failed:** on nine further W-Mo-Ta-Nb-V alloys the mean error
   is 346 MPa, no better than guessing one value for all, so the finalist strength order is weakly
   supported. The project's random forest failed its own test on them too, though its error is lower
-  when hot (108 vs 199 MPa error at 1000 °C and up). Retrained on the new data and tested on papers it had
-  not seen, it is usable when hot (114 MPa error) and no better than an average at room temperature
+  when hot (108 vs 199 MPa error at 1000 °C and up). Tested on papers
+  it had not seen, it is usable when hot (114 MPa error) and no better than an average at room temperature
   ([`reports/strength_new_data.md`](reports/strength_new_data.md),
   [`reports/strength_refit.md`](reports/strength_refit.md)). A four-agent literature check of the model passed
   ([`docs/research/run-2026-11-13`](docs/research/run-2026-11-13/notes.md)).

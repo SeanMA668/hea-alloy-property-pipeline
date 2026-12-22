@@ -59,13 +59,18 @@ def predict(seed: int = 42) -> pd.DataFrame:
     f["rho_mix"] = [H.density(e, x) for e, x in zip(els, fr)]
     d["mc"] = [S.yield_strength({e: r[e] for e in ELS}, r["T_C"] + 273.15, r["strain_rate"]) for _, r in d.iterrows()]
     X = np.column_stack([f[feats].to_numpy(), d["T_C"]])
-    for c in ("forest", "constant", "linear"):
+    for c in ("forest", "constant", "linear", "plain", "no_powder"):
         d[c] = np.nan
     for doi in d["doi"].unique():
         te, tr = (d["doi"] == doi).to_numpy(), (d["doi"] != doi).to_numpy()
         b = base[(base["doi"] != doi) & ~(base["inside"] & ~base["measured"].isin(POWDER))]
         m = H.rf(seed).fit(np.vstack([b[[*feats, "T_C"]].to_numpy(), X[tr]]), np.r_[b["measured"], d.loc[tr, "measured"]])
         d.loc[te, "forest"] = m.predict(X[te])
+        p = base[base["doi"] != doi]            # after the result: nothing added
+        d.loc[te, "plain"] = H.rf(seed).fit(p[[*feats, "T_C"]].to_numpy(), p["measured"]).predict(X[te])
+        q = b[~b["inside"]]                     # after the result: powder values and second report removed
+        d.loc[te, "no_powder"] = H.rf(seed).fit(np.vstack([q[[*feats, "T_C"]].to_numpy(), X[tr]]),
+                                                np.r_[q["measured"], d.loc[tr, "measured"]]).predict(X[te])
         for i in d.index[te]:
             T = d.loc[i, "T_C"]
             near = tr & (((d["T_C"] - T).abs() <= WINDOW_C) if T > 25 else (d["T_C"] == 25)).to_numpy()
@@ -79,7 +84,7 @@ def predict(seed: int = 42) -> pd.DataFrame:
 
 def score(d: pd.DataFrame) -> dict:
     rt, hot = d[d["T_C"] == 25], d[(d["T_C"] >= 1000) & d["constant"].notna()]
-    cols = ("forest", "constant", "linear", "mc")
+    cols = ("forest", "constant", "linear", "mc", "plain", "no_powder")
     r = {"rt": {c: N.by_alloy(rt, c) for c in cols}, "hot": {c: N.by_alloy(hot.dropna(subset=[c]), c) for c in cols},
          "n_rt": rt["alloy"].nunique(), "n_hot": hot["alloy"].nunique(), "papers": d["doi"].nunique()}
     g = rt.groupby("alloy")[["forest", "measured"]].mean()
@@ -113,9 +118,9 @@ def report() -> str:
     r, f = score(d), finalists()
     ok = lambda k: "pass" if r["pass"][k] else "**fail**"
     L = ["# Can today's measurements repair the strength model?\n",
-         f"**Not at room temperature. When hot, yes, roughly.** At 1000 °C and above the retrained random forest is off by "
-         f"{r['hot']['forest']:.0f} MPa, against {r['hot']['constant']:.0f} for guessing the average of the other papers. At 25 °C no "
-         "model tried beats that guess.\n",
+         f"**No, but the random forest was already usable when hot.** At 1000 °C and above the retrained forest is off by "
+         f"{r['hot']['forest']:.0f} MPa, against {r['hot']['constant']:.0f} for guessing the average of the other papers. Without the added "
+         f"measurements it does as well ({r['hot']['plain']:.0f} MPa). At 25 °C no planned model beats that guess.\n",
          "Code: `pipeline/strength_refit.py`. Plan: `docs/preregistration/2026-12-22-strength-refit.md`. The forest of "
          "`hea_properties.py` was retrained with the W-Mo-Ta-Nb-V measurements added, and each paper was predicted without using that "
          f"paper ({r['papers']} papers, {r['n_rt']} alloys at 25 °C, {r['n_hot']} when hot).\n",
@@ -126,9 +131,16 @@ def report() -> str:
          "By the plan, that makes the forest **usable for hot strength only**. No default was changed.\n",
          "| Mean error (MPa) | 25 °C | 1000 °C and up |", "|---|---:|---:|"]
     for k, lab in (("forest", "Retrained forest"), ("constant", "Average of the other papers"),
-                   ("linear", "Maresca–Curtin, rescaled on the other papers"), ("mc", "Maresca–Curtin as it is")):
+                   ("linear", "Maresca–Curtin, rescaled on the other papers"), ("mc", "Maresca–Curtin as it is"),
+                   ("plain", "Forest without the added data (looked at afterwards)"),
+                   ("no_powder", "Retrained forest without three odd values (looked at afterwards)")):
         L.append(f"| {lab} | {r['rt'][k]:.0f} | {r['hot'][k]:.0f} |")
-    L += ["", "## Finalists when hot\n", f"Forest trained on all the data, in MPa. Read each value as about ±{r['hot']['forest']:.0f}.\n",
+    L += ["", "The three odd values are two powder-processed samples (WMoTaNbV 2612 MPa, MoNbTaW 1217 MPa) and a second report of "
+          "MoNbTaW (996 MPa). They are in the forest's own data, so the plan kept them. Removing them helps at 25 °C "
+          f"({r['rt']['no_powder']:.0f} MPa, against {r['rt']['constant']:.0f} for the average), but not enough to pass, and that was found "
+          "after the result.\n",
+          "## Finalists when hot\n", f"Forest trained on all the data, in MPa. The typical miss is about {r['hot']['forest']:.0f} MPa, and single "
+          "alloys have been missed by over 200.\n",
           "| Alloy | 1000 °C | 1300 °C |", "|---|---:|---:|"]
     L += [f"| {a} | {f.loc[a, 1000]:.0f} | {f.loc[a, 1300]:.0f} |" for a in S.FINALISTS]
     span = f[1300].max() - f[1300].min()
@@ -138,7 +150,7 @@ def report() -> str:
           "- Most of the added values are transcribed and not yet checked against their papers "
           "(`docs/research/run-2026-12-22/factcheck-strength-data.md`).",
           "- Room-temperature strength depends on processing, grain size and impurities, which none of these models sees. Two "
-          "laboratories differ by up to 269 MPa on the same nominal alloy. A compression test of a finalist would settle more than another model.",
+          "laboratories differ by up to 269 MPa on the same nominal cast alloy. A compression test of a finalist would settle more than another model.",
           "- Few alloys and papers, so the error itself is uncertain.\n"]
     return "\n".join(L)
 
