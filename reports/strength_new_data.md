@@ -2,7 +2,9 @@
 
 **The model failed at room temperature.** Its mean error is 346 MPa, against 154 on the four alloys used before, and it does not beat guessing 1340 MPa for every alloy (319 MPa). The good four-alloy result did not generalise.
 
-Code: `pipeline/strength_new_data.py`. Data: `data/validation/ultera_in_system.csv`, transcribed by Adam Krajewski (Penn State) for the ULTERA database, with each paper's DOI ([source](https://github.com/amkrajewski/ULTERA-contribute-amkrajewski)). The plan and pass marks (`docs/preregistration/2026-12-22-new-strength-data.md`) were pushed to GitHub before any value was read. Nothing was fitted. A separate check of the values against the papers is in `docs/research/run-2026-12-22/factcheck-strength-data.md`.
+Code: `pipeline/strength_new_data.py`. Data: `data/validation/ultera_in_system.csv`, transcribed by Adam Krajewski (Penn State) for the ULTERA database, with each paper's DOI ([source](https://github.com/amkrajewski/ULTERA-contribute-amkrajewski)). The plan and pass marks (`docs/preregistration/2026-12-22-new-strength-data.md`) were pushed to GitHub before any value was read. Nothing was fitted.
+
+**How far the data are checked.** Eight of the 27 values were seen in excerpts of the papers themselves, and none was contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription (`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three room-temperature values confirmed by an abstract alone carry 1507 MPa of error, and check (a) allows 1386 MPa for all 9 alloys together.
 
 ## Pre-registered checks
 
@@ -72,6 +74,7 @@ Neither is adopted. The retention model had already failed its own test (`streng
 
 ## Limits
 
+- Mo45Ta5Nb35V15 broke at about 1 % strain at 25 °C, so its 752 MPa may be limited by fracture, not yielding.
 - Nominal compositions. Grain size, impurities and early fracture differ between papers and are not in the model.
 - The values for W25Mo19Ta34Nb17V5 were read off a figure by the transcriber.
 - Strain rates are as listed (10⁻⁴ to 10⁻² s⁻¹), 10⁻³ where none is given.

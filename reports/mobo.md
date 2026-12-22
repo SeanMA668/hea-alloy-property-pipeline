@@ -136,6 +136,8 @@ n = 10. Mean absolute error 0.090 J/m² (rule of mixtures 0.224); mean signed er
 
 Outside 2σ: BO-9. MACE gives a higher γ_usf than predicted for 9 of 10, so the surrogate is probably a little optimistic about ductility.
 
+**R5-13** (pre-registered, not used for training): predicted 1.56, MACE 1.61 J/m² (2 cells), z = -0.7: within 2σ.
+
 
 ## Does γ_usf track measured ductility? (exploratory)
 

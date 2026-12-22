@@ -157,6 +157,8 @@ def report() -> str:
     ok = lambda k: "pass" if r["pass"][k] else "**fail**"
     rt = t[t["new"] & (t["T_C"] == 25)].sort_values("measured", ascending=False)
     mace = mace_misfit(rt)
+    conf = (rt["mc"] - rt["measured"]).abs()[rt["doi"] == "10.1016/j.intermet.2024.108379"]
+    assert len(conf) == 3 and conf.sum() > LIMITS["mae"] * r["n"], "the verdict now depends on unverified values; reword"
     k = rank_by_temperature(t).set_index("T_C")
     v = t[t["alloy"] == "W25Mo19Ta34Nb17V5"].set_index("T_C")
     ra = r["ratio"].sort_values()
@@ -171,8 +173,12 @@ def report() -> str:
          "Adam Krajewski (Penn State) for the ULTERA database, with each paper's DOI "
          "([source](https://github.com/amkrajewski/ULTERA-contribute-amkrajewski)). The plan and pass marks "
          "(`docs/preregistration/2026-12-22-new-strength-data.md`) were pushed to GitHub before any value was read. "
-         "Nothing was fitted. A separate check of the values against the papers is in "
-         "`docs/research/run-2026-12-22/factcheck-strength-data.md`.\n",
+         "Nothing was fitted.\n",
+         "**How far the data are checked.** Eight of the 27 values were seen in excerpts of the papers themselves, and none was "
+         "contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription "
+         "(`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three "
+         f"room-temperature values confirmed by an abstract alone carry {conf.sum():.0f} MPa of error, and check (a) allows "
+         f"{LIMITS['mae'] * r['n']:.0f} MPa for all {r['n']} alloys together.\n",
          "## Pre-registered checks\n",
          "| Check | Needed | Got | |", "|---|---:|---:|---|",
          f"| (a) Mean error at 25 °C, {r['n']} alloys | ≤ {LIMITS['mae']:.0f} MPa | {r['mae']:.0f} MPa | {ok('a')} |",
@@ -226,6 +232,7 @@ def report() -> str:
           "- The model stays in the pipeline as an input-only estimate until Sean decides; no default was changed.",
           "- These measurements could now train a better model. That needs its own plan and held-out test.\n",
           "## Limits\n",
+          "- Mo45Ta5Nb35V15 broke at about 1 % strain at 25 °C, so its 752 MPa may be limited by fracture, not yielding.",
           "- Nominal compositions. Grain size, impurities and early fracture differ between papers and are not in the model.",
           "- The values for W25Mo19Ta34Nb17V5 were read off a figure by the transcriber.",
           "- Strain rates are as listed (10⁻⁴ to 10⁻² s⁻¹), 10⁻³ where none is given.\n"]

@@ -370,6 +370,17 @@ def check_section(path=None):
     return L
 
 
+def finalist_check(model) -> list[str]:
+    """Pre-registered (2026-12-22-larger-cells.md): R5-13, a finalist with no earlier MACE value."""
+    d = pd.read_csv(P.DATA / "mlip" / "finalist_check_usf.csv")
+    x = d[ELS].iloc[[0]].to_numpy(float)
+    mu, sd = model.predict(x / x.sum(), return_std=True)
+    got, n = d["usf110"].mean(), len(d)
+    z = (mu[0] - got) / np.sqrt(sd[0] ** 2 + SQS_SD ** 2 / n)
+    return [f"**R5-13** (pre-registered, not used for training): predicted {mu[0]:.2f}, MACE {got:.2f} J/m² ({n} cells), "
+            f"z = {z:+.1f}: {'within' if abs(z) <= 2 else 'outside'} 2σ.\n"]
+
+
 def without_strength(res, seed: int = 0) -> dict:
     """The batch's hypervolume gain when the strength objective is ignored, against random batches."""
     p, o, k = res["prop"], res["obs"], [0, 2, 3]
@@ -477,7 +488,7 @@ def report(res) -> str:
     for _, r in o[o["on_front"]].sort_values("solidus_C", ascending=False).iterrows():
         L.append(f"| {r['alloy']} | {r['solidus_C']:.0f} | {r['YS_1300C_MPa']:.0f} | "
                  f"{r['density_gcc']:.2f} | {r['usf_Jm2']:.2f} |")
-    L += [""] + check_section()
+    L += [""] + check_section() + finalist_check(res["usf"])
     L += [""] + strain_section(res["usf"])
     w = without_strength(res)
     L += ["## If the strength objective is wrong\n",
