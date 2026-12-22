@@ -27,7 +27,8 @@ Added:
   **failed** as planned.
 - `mobo.md`: γ_usf against measured strain. Without the strength objective, six of BO-1 to BO-8 add nothing.
 - `mobo_robust.md`: a second batch, BO-11 to BO-18, chosen without the strength model and valid for either
-  reading of T3. `run_plan.md` now recommends it.
+  reading of T3. `run_plan.md` now recommends it. MACE check of its γ_usf: mean error 0.038 J/m², 8 of 8
+  within 2σ.
 - Data files with sources: `ultera_in_system.csv`, `ge_ductility.csv`, `dft_moduli_jang2024.csv`.
 
 ### High-temperature strength, surrogate checks and research run, 2026-12-22

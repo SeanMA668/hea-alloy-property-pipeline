@@ -36,6 +36,23 @@ This comparison favours the new batch, because it was chosen on these three obje
 
 It is trained on 25 alloys instead of 14: the MACE cells for BO-1 to BO-10 and R5-13 are added. Leave-one-out error 0.073 J/m² (rule of mixtures 0.218). `mobo.md` keeps the 14-alloy model, because those cells are its test.
 
+## MACE check of the batch
+
+Calculated after the batch was frozen and not used for training.
+
+| ID | Predicted (J/m²) | MACE (J/m²) | Cells | Error | z |
+|---|---:|---:|---:|---:|---:|
+| BO-11 | 1.43 ± 0.03 | 1.39 | 2 | +0.04 | +0.5 |
+| BO-12 | 1.16 ± 0.04 | 1.29 | 2 | -0.13 | -1.6 |
+| BO-13 | 0.98 ± 0.04 | 1.00 | 2 | -0.02 | -0.2 |
+| BO-14 | 1.23 ± 0.03 | 1.24 | 2 | -0.01 | -0.1 |
+| BO-15 | 1.31 ± 0.04 | 1.30 | 2 | +0.01 | +0.2 |
+| BO-16 | 1.09 ± 0.04 | 1.09 | 2 | -0.00 | -0.0 |
+| BO-17 | 1.03 ± 0.04 | 1.06 | 2 | -0.03 | -0.3 |
+| BO-18 | 1.16 ± 0.03 | 1.22 | 2 | -0.06 | -0.8 |
+
+8 of 8 alloys: mean error 0.038 J/m², 8 of 8 within 2σ, mean signed error -0.025.
+
 ## Limits
 
 - BO-16, BO-17 and BO-18 add little; stop after BO-15 if time is short.

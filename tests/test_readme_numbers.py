@@ -91,6 +91,8 @@ CASES = {
         "tolerance", r"tightest V margin is (\S+), (\d+) at")),
     "larger cells": lambda: "(means {} and {}), which passed".format(*find(
         "mlip_alloy_d", r"Mean D: R5-4 ([0-9.]+), R5-1 ([0-9.]+)\.")),
+    "second batch check": lambda: "agreed with its predicted γ_usf to {} J/m² on average".format(*find(
+        "mobo_robust", r"8 of 8 alloys: mean error ([0-9.]+) J/m²")),
     "usf check": lambda: "MACE gave an error of {} J/m², with {} within 2σ".format(*find(
         "mobo", r"Mean absolute error ([0-9.]+) J/m² \(rule.*?; (\d+ of \d+) within 2σ")),
     "usf vs strain": lambda: "strain (ρ = {}, {} alloys)".format(*(x.replace("-", "−") for x in reversed(find(

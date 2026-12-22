@@ -197,7 +197,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   0.068 J/m² (rule of mixtures alone: 0.205); on ten proposals it had not seen, MACE gave an
   error of 0.090 J/m², with 9 of 10 within 2σ. Predicted γ_usf also tracks measured room-temperature
   strain (ρ = −0.66, 13 alloys). **Six of the eight add nothing without the strength model**, which
-  failed on new alloys, so a second batch was chosen without it
+  failed on new alloys, so a second batch, BO-11 to BO-18, was chosen without it. MACE then agreed
+  with its predicted γ_usf to 0.038 J/m² on average
   ([`reports/mobo_robust.md`](reports/mobo_robust.md)). Solidus and γ_usf correlate
   (ρ = 0.79): melting point and ductility pull against each other
   ([`reports/mobo.md`](reports/mobo.md), batch in `data/rounds/mobo_proposal.csv`).
