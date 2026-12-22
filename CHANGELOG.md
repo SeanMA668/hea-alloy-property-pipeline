@@ -21,6 +21,8 @@ Added:
   of our own system (exploratory).
 - `moduli_check.md`: rule-of-mixtures moduli rank 160 alloys as DFT does (ρ 0.99) but are 11.5 % low;
   two of three limits missed narrowly.
+- `film_hardness.md`: strength-model trend against two sets of sputtered films; mixed (ρ 0.83 and 0.37),
+  **failed** as planned.
 - `mobo.md`: γ_usf against measured strain. Without the strength objective, six of BO-1 to BO-8 add nothing.
 - `mobo_robust.md`: a second batch, BO-11 to BO-18, chosen without the strength model and valid for either
   reading of T3. `run_plan.md` now recommends it.
