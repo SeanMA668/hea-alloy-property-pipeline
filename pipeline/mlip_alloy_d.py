@@ -170,8 +170,9 @@ USF_OUT = P.DATA / "mlip" / "alloy_usf.csv"
 
 
 def _prediction(bo_id):
-    """The MOBO prediction being checked, copied from the proposal at run time."""
-    d = pd.read_csv(PROPOSAL).set_index("id")
+    """The MOBO prediction being checked, copied from the batch file (or proposal) at run time."""
+    files = [*sorted(P.ROUNDS.glob("mobo_batch*_points.csv")), PROPOSAL]
+    d = pd.concat([pd.read_csv(f) for f in files]).drop_duplicates("id").set_index("id")
     return {"pred_usf_Jm2": float(d.loc[bo_id, "pred_usf_Jm2"]),
             "usf_sd_Jm2": float(d.loc[bo_id, "usf_sd_Jm2"])}
 
