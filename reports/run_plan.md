@@ -16,11 +16,28 @@ Save this one as `new_T3.csv` outside `data/calphad/`, so the old result is not 
 
 | New T3 result | Meaning | Do next |
 |---|---|---|
-| Solidus near 2600 °C, split none or near 500 °C | the old run was typed as mass % | `hea check-run T3 new_T3.csv --accept`, then step 2 and step 3a |
-| Solidus 2460 °C, split 668 °C, same as before | the old run was right and the model is wrong there | keep the old file, then step 2 and step 3b |
+| Solidus near 2600 °C, split none or near 500 °C | the old run was typed as mass % | `hea check-run T3 new_T3.csv --accept`, then step 2 (step 3a if you also run the earlier batch) |
+| Solidus 2460 °C, split 668 °C, same as before | the old run was right and the model is wrong there | keep the old file, then step 2 (step 3b if you also run the earlier batch) |
 | Anything else | probably a new entry mistake | check fields and units, rerun |
 
-## 2. These 6, whatever T3 shows
+## 2. Recommended batch: BO-11 to BO-18, whatever T3 shows
+
+Chosen on solidus, density and γ_usf (`mobo_robust.md`). They meet the split limit whether or not T3 was a mass-% error. If time is short, run them in this order and stop anywhere.
+
+| ID | Mo | Ta | Nb | V | W (greyed) | Expected solidus (°C) | Expected split (°C) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| BO-11 | 28.2 | 12.1 | 33.2 | 5.6 | 20.9 | 2628 | none above 500 |
+| BO-12 | 10.7 | 31.9 | 30.5 | 5.7 | 21.2 | 2704 | about 516, or none |
+| BO-13 | 9.4 | 33.1 | 33.6 | 13.8 | 10.1 | 2498 | none above 500 |
+| BO-14 | 20.5 | 24.3 | 34.0 | 5.1 | 16.1 | 2646 | none above 500 |
+| BO-15 | 9.2 | 30.3 | 22.7 | 5.2 | 32.6 | 2796 | about 528, or none |
+| BO-16 | 6.8 | 28.6 | 34.0 | 10.9 | 19.7 | 2582 | none above 500 |
+| BO-17 | 8.1 | 25.5 | 33.7 | 19.3 | 13.4 | 2395 | none above 500 |
+| BO-18 | 12.8 | 24.6 | 33.9 | 10.2 | 18.5 | 2573 | none above 500 |
+
+## 3. The earlier batch: 6 alloys, only if predicted strength matters to you
+
+These were picked for a strength at 1300 °C predicted by a model that has since failed on new alloys (`strength_new_data.md`). On solidus, density and γ_usf they are no better than alloys you already have.
 
 | ID | Mo | Ta | Nb | V | W (greyed) | Expected solidus (°C) | Expected split (°C) |
 |---|---:|---:|---:|---:|---:|---:|---|

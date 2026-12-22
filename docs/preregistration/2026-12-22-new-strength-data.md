@@ -47,3 +47,8 @@ Maresca-Curtin exactly as in `pipeline/strength_model.py`. Nothing is refitted.
   the plain model until the owner decides. (e) fails: nothing changes.
 - The strength-retention model that failed on 2026-12-22 is also scored on the hot points with its
   fitted numbers unchanged, as its own plan promised.
+
+## Note added after the result, 2026-12-22 (text above unchanged)
+Two statements above were not strictly true. The model had already been compared with a laser-clad
+NbMoTa in `reports/validation.md` (the NbMoTa here is a different, cast material), and the 811 MPa of
+NbMoTaV at 1000 C was already in the notes of research run 2026-11-09. Neither affects a verdict.

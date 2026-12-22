@@ -118,11 +118,13 @@ def forest_section(t: pd.DataFrame, r: dict) -> list[str]:
          f"| Beats the physics model and one guess at 25 °C | < {min(r['mae'], r['guess']):.0f} MPa | {f['mae']:.0f} MPa | {ok('b')} |",
          f"| Rank correlation at 25 °C | ≥ 0.60 | {f['rho']:.2f} | {ok('c')} |",
          f"| Mean error at 1000 °C and up | < {r['hot']['mc']:.0f} MPa | {f['hot']:.0f} MPa | {ok('d')} |", "",
-         "The plan asked for all four, so the forest is not adopted as the general strength model. "
-         "**At room temperature neither model is reliable for a new composition. At 1000 °C and above the forest is clearly "
-         f"closer** ({f['hot']:.0f} vs {r['hot']['mc']:.0f} MPa), and at 600–1000 °C too ({f['mid']:.0f} vs {r['mid']['mc']:.0f}). "
-         f"Guessing the average of the two Senkov alloys at each temperature gives {base:.0f} MPa, so the forest has learned something "
-         "real. It averages over what it has seen, so it squeezes differences between alloys, and it has seen MoNbTaW and WMoTaNbV hot.\n",
+         "**As a whole the forest failed too:** the plan asked for all four, so it is not adopted. At room temperature neither model is "
+         "reliable for a new composition. At 1000 °C and above the forest has a "
+         f"lower average error ({f['hot']:.0f} vs {r['hot']['mc']:.0f} MPa), and at 600–1000 °C too ({f['mid']:.0f} vs {r['mid']['mc']:.0f}). "
+         f"Guessing the average of the two Senkov alloys at each temperature gives {base:.0f} MPa, so the forest does add "
+         "information. Its training data include MoNbTaW (25–1600 °C) and MoNbTaV (25 °C) from other laboratories; on the new alloys only, the "
+         f"errors at 1000 °C and up are {f['hot_new']:.0f} and {by_alloy(t[t['new'] & (t['T_C'] >= 1000)], 'mc'):.0f} MPa. At 1300 °C it misses two of the four "
+         "new alloys by over 200 MPa, worse than the physics model does. It averages over what it has seen, so it squeezes differences between alloys.\n",
          "Finalists, in MPa:\n", "| Alloy | Forest, 1000 °C | Forest, 1300 °C | Physics model, 1000 °C | Physics model, 1300 °C |",
          "|---|---:|---:|---:|---:|"]
     for a in fin:
@@ -140,7 +142,8 @@ def score_forest(t: pd.DataFrame) -> dict:
     rt, hot, mc = t[t["new"] & (t["T_C"] == 25)], t[t["T_C"] >= 1000], score()
     mid = t[t["T_C"].between(600, 1000)]
     r = {"mae": by_alloy(rt, "rf"), "rho": float(spearmanr(rt["rf"], rt["measured"]).statistic), "hot": by_alloy(hot, "rf"),
-         "mid": by_alloy(mid, "rf"), "rt": rt}
+         "mid": by_alloy(mid, "rf"), "rt": rt,
+         "hot_new": by_alloy(hot[hot["new"]], "rf")}
     r["pass"] = {"a": r["mae"] <= 196, "b": r["mae"] < min(mc["mae"], mc["guess"]), "c": r["rho"] >= 0.60,
                  "d": r["hot"] < mc["hot"]["mc"]}
     return r
@@ -242,7 +245,10 @@ def report() -> str:
          "contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription "
          "(`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three "
          f"room-temperature values confirmed by an abstract alone carry {conf.sum():.0f} MPa of error, and check (a) allows "
-         f"{LIMITS['mae'] * r['n']:.0f} MPa for all {r['n']} alloys together.\n",
+         f"{LIMITS['mae'] * r['n']:.0f} MPa for all {r['n']} alloys together. The comparison with a constant guess does depend on them.\n",
+         "**Two corrections to the plan's wording.** NbMoTa was new as a cast alloy, but the model had already been compared with a "
+         "laser-clad NbMoTa (`validation.md`). And the 811 MPa of MoNbTaV at 1000 °C was already noted in research run 2026-11-09, so "
+         "not every value was unknown. Neither changes a verdict.\n",
          "## Pre-registered checks\n",
          "| Check | Needed | Got | |", "|---|---:|---:|---|",
          f"| (a) Mean error at 25 °C, {r['n']} alloys | ≤ {LIMITS['mae']:.0f} MPa | {r['mae']:.0f} MPa | {ok('a')} |",
@@ -275,7 +281,7 @@ def report() -> str:
           "| Temperature (°C) | Alloys | Rank correlation | Typical measured/model |", "|---:|---:|---:|---:|"]
     for T, x in k.iterrows():
         L.append(f"| {T} | {x.n:.0f} | {x.rho:.2f} | {x.ratio:.2f} |")
-    L += ["", f"The ranking is good at 600–1000 °C and poor at 1300 °C (ρ = {k.loc[1300, 'rho']:.2f}), which is the temperature the "
+    L += ["", f"The ranking looks good at 600–1000 °C, on few alloys (three of the new ones differ only in Nb content), and is poor at 1300 °C (ρ = {k.loc[1300, 'rho']:.2f}), which is the temperature the "
           "optimizer uses. Two of the alloys that break it at 1300 °C, Mo45Ta5Nb35V15 and W5Mo25Nb50V20, are Mo- and Nb-rich "
           "with little W; the model has no softening mechanism other than thermally activated glide. This was looked at "
           "after the result was known, so treat it as a lead, not a finding.\n",
@@ -292,7 +298,7 @@ def report() -> str:
           "are unchanged here.\n",
           *forest_section(t, r),
           "## What changes\n",
-          "- For an absolute strength at 1000 °C or above, use the random forest (`hea_properties.py`), with its error.",
+          "- Six of the optimizer's eight picks rested on this strength model; `mobo_robust.md` has a batch that does not.",
           "- Do not quote 154 MPa as the model's accuracy without this result beside it.",
           "- The finalist strength order (R5-1 > R5-2 > R5-13 > T6 > R5-4) is a model output with weak support at 25 and 1300 °C.",
           "- The model stays in the pipeline as an input-only estimate until Sean decides; no default was changed.",

@@ -145,7 +145,7 @@ For the 13 W-Mo-Ta-Nb-V alloys with a measured room-temperature compressive stra
 
 ## If the strength objective is wrong
 
-The strength model failed on unseen alloys (`strength_new_data.md`), and its ranking at 1300 °C is poor. Scored on solidus, density and γ_usf alone, the same batch still adds +0.039 to the hypervolume, against +0.010 ± 0.007 for a random feasible batch (best of 20: +0.025). So the batch is still worth calculating without trusting the strength model.
+The strength model failed on unseen alloys (`strength_new_data.md`), and its ranking at 1300 °C is poor. Scored on solidus, density and γ_usf alone, the batch adds +0.039 to the hypervolume, against +0.010 ± 0.007 for a random feasible batch. But all of that comes from BO-1 and BO-6. **BO-2, BO-3, BO-4, BO-5, BO-7, BO-8 add nothing:** an alloy already calculated is at least as good on all three. `mobo_robust.md` proposes a batch that does not depend on the strength model.
 
 
 ## Caveats
@@ -153,6 +153,6 @@ The strength model failed on unseen alloys (`strength_new_data.md`), and its ran
 - The constraint is a split below 550 °C, 50 °C looser than "single-phase to 500 °C", so a pick can meet it and still split just above 500 °C.
 - The solidus sd is multiplied by a calibration factor of 6.3, almost all of it caused by one suspect alloy (T3). `validation.md` section 3 shows which picks depend on T3.
 - Only solidus and γ_usf carry uncertainty; strength and density are deterministic model outputs, so EHVI cannot account for their model error.
-- Maresca–Curtin underpredicts measured strength at high temperature (literature notes, C40), so the 1300 °C values rank alloys rather than predict them.
+- Maresca–Curtin underpredicts measured strength at high temperature (literature notes, C40), and its ranking of measured alloys at 1300 °C is poor (`strength_new_data.md`).
 - γ_usf is an MLIP quantity (V, Ta biased) and a ductility proxy, not a ductility prediction; the GP is trained on few alloys and its uncertainty grows away from them.
 - The batch is a proposal for Thermo-Calc (and MACE γ_usf) runs; nothing here is experimentally verified.

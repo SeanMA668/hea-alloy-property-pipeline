@@ -291,6 +291,13 @@ def new_data_section() -> list[str]:
     r, t = ge_test(), in_system_strain()
     ok = lambda k: "pass" if r["pass"][k] else "**fail**"
     rho = {k: float(spearmanr(t[k], t["strain"]).statistic) for k in ("B/G", "Cauchy", "VEC")}
+    old = {a for a, *_ in MEASURED}
+    t9 = t[~t["alloy"].isin(old)]
+    rho9 = float(spearmanr(t9["VEC"], t9["strain"]).statistic)
+    g = ge_table()
+    band = lambda lo, hi: g[(g["VEC"] >= lo) & (g["VEC"] < hi)]["rank"]
+    shares = "; ".join(f"{lab} {int((band(*b) >= 4).sum())} of {len(band(*b))}" for lab, b in (
+        ("below 4.5", (0, 4.5)), ("4.5 to 5", (4.5, 5)), ("5 to 5.5", (5, 5.5)), ("5.5 and above", (5.5, 9))))
     L = ["### Checks on data added on 2026-12-22\n",
          "**GE Research screening (pre-registered: failed).** Detor et al. (*Data in Brief* 45 (2022) 108582) squeezed "
          f"{r['n']} arc-melted Hf-Mo-Nb-Re-Ru-Ta-Ti-W-Zr alloys and ranked them 0 (brittle) to 5 (ductile). Plan: "
@@ -299,13 +306,14 @@ def new_data_section() -> list[str]:
          f"| VEC vs rank, all {r['n']} alloys | ρ ≤ −0.50 | {r['rho']:.2f} | {ok('a')} |",
          f"| Without Re and Ru, {r['n_sub']} alloys | ρ ≤ −0.50 | {r['rho_sub']:.2f} | {ok('b')} |",
          f"| Alloys with VEC ≥ 5.5 ranked 4 or 5 | ≤ 10 % | {r['high_ductile']} of {r['high_n']} | {ok('c')} |", "",
-         f"So VEC does not order these alloys well. High-VEC alloys were rarely ductile, but most alloys in the set were not "
-         f"({r['low_ductile']} of {r['low_n']} below VEC 4.5 were). Most of the set contains Re or Ru, where second phases can "
+         f"So VEC does not order these alloys well. High-VEC alloys were rarely ductile, but most alloys in the set were not. "
+         f"Ranked 4 or 5, by VEC: {shares}. Most of the set contains Re or Ru, where second phases can "
          "decide the outcome.\n",
          f"**Inside our system (exploratory).** With measurements found the same day (`strength_new_data.md`), {len(t)} "
          "W-Mo-Ta-Nb-V alloys now have a room-temperature compressive strain. Rank correlation with strain: "
          f"B/G {rho['B/G']:+.2f}, Cauchy {rho['Cauchy']:+.2f}, VEC {rho['VEC']:+.2f}, against "
-         "+0.95, +0.95 and −0.89 on the first four alloys.\n",
+         "+0.95, +0.95 and −0.89 on the first four alloys. On the nine added alloys alone, VEC gives "
+         f"{rho9:+.2f}. MoNbTaV's strain is partly a minimum value (one sample did not break).\n",
          "| Alloy | Strain (%) | B/G | Cauchy (GPa) | VEC |", "|---|---:|---:|---:|---:|"]
     for _, x in t.sort_values("strain").iterrows():
         L.append(f"| {x['alloy']} | {x['strain']:.0f} | {x['B/G']:.2f} | {x['Cauchy']:.0f} | {x['VEC']:.2f} |")

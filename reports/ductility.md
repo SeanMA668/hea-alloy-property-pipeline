@@ -55,9 +55,9 @@ Low VEC reliably goes with ductility, but VEC ≥ 4.5 does not imply brittleness
 | Without Re and Ru, 15 alloys | ρ ≤ −0.50 | -0.48 | **fail** |
 | Alloys with VEC ≥ 5.5 ranked 4 or 5 | ≤ 10 % | 3 of 65 | pass |
 
-So VEC does not order these alloys well. High-VEC alloys were rarely ductile, but most alloys in the set were not (2 of 4 below VEC 4.5 were). Most of the set contains Re or Ru, where second phases can decide the outcome.
+So VEC does not order these alloys well. High-VEC alloys were rarely ductile, but most alloys in the set were not. Ranked 4 or 5, by VEC: below 4.5 2 of 4; 4.5 to 5 0 of 2; 5 to 5.5 1 of 11; 5.5 and above 3 of 65. Most of the set contains Re or Ru, where second phases can decide the outcome.
 
-**Inside our system (exploratory).** With measurements found the same day (`strength_new_data.md`), 13 W-Mo-Ta-Nb-V alloys now have a room-temperature compressive strain. Rank correlation with strain: B/G +0.52, Cauchy +0.35, VEC -0.81, against +0.95, +0.95 and −0.89 on the first four alloys.
+**Inside our system (exploratory).** With measurements found the same day (`strength_new_data.md`), 13 W-Mo-Ta-Nb-V alloys now have a room-temperature compressive strain. Rank correlation with strain: B/G +0.52, Cauchy +0.35, VEC -0.81, against +0.95, +0.95 and −0.89 on the first four alloys. On the nine added alloys alone, VEC gives -0.64. MoNbTaV's strain is partly a minimum value (one sample did not break).
 
 | Alloy | Strain (%) | B/G | Cauchy (GPa) | VEC |
 |---|---:|---:|---:|---:|

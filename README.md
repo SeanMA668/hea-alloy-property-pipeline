@@ -13,14 +13,14 @@ rounds, the surrogate predicted each new round's solidus to within **8–28 °C*
 average, where guessing the average would miss by 148–241 °C. Thermo-Calc's phase
 predictions agree with all four alloys in this family that have experimentally reported
 phases, and the finalists are predicted to segregate less on casting than earlier
-candidates. For strength, a physics-based model with nothing fitted to measured data predicts four
-measured alloys with a third of the error of Thermo-Calc's built-in model.
+candidates. Strength is not solved: the physics-based model did well on four measured alloys and
+failed a pre-registered test on nine new ones.
 
 On top of the Thermo-Calc loop, the project screens room-temperature ductility (elastic
 indicators and stacking-fault energies from the MACE-MPA-0 machine-learning potential on
 random-alloy cells), ranks creep resistance, and runs a constrained multi-objective Bayesian
-optimization over solidus, high-temperature strength, density and a ductility proxy. A
-batch of eight compositions from it is ready to calculate in Thermo-Calc, with a
+optimization over solidus, high-temperature strength, density and a ductility proxy.
+Compositions from it are ready to calculate in Thermo-Calc, with a
 [run plan](reports/run_plan.md) that lists what each run should give. Models are checked
 against measurements or DFT wherever data exist, and the whole pipeline installs as a package with a `hea` command and a
 `predict(composition)` API.
@@ -155,9 +155,9 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   NbTaVW value (1530 MPa, as-cast) is now checked against its primary paper, which also
   shows the tested ingot was not equiatomic (at its measured composition the model gives
   about 1260 MPa). **A larger test then failed:** on nine further W-Mo-Ta-Nb-V alloys the mean error
-  is 346 MPa, no better than guessing one value for all. The ranking held at 600–1000 °C but not at
-  25 or 1300 °C, so the finalist strength order is weakly supported. The project's random forest
-  also fails at room temperature but is better when hot (108 vs 199 MPa error at 1000 °C and up)
+  is 346 MPa, no better than guessing one value for all, so the finalist strength order is weakly
+  supported. The project's random forest failed its own test on them too, though its error is lower
+  when hot (108 vs 199 MPa error at 1000 °C and up)
   ([`reports/strength_new_data.md`](reports/strength_new_data.md)). A four-agent literature check of the model passed
   ([`docs/research/run-2026-11-13`](docs/research/run-2026-11-13/notes.md)).
 
@@ -195,8 +195,9 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   +0.013 ± 0.005 for a random feasible batch. The γ_usf surrogate's leave-one-out error is
   0.068 J/m² (rule of mixtures alone: 0.205); on ten proposals it had not seen, MACE gave an
   error of 0.090 J/m², with 9 of 10 within 2σ. Predicted γ_usf also tracks measured room-temperature
-  strain (ρ = −0.66, 13 alloys). The batch still beats random picks (+0.039 vs +0.010) when the
-  strength model, which failed on new alloys, is left out. Solidus and γ_usf correlate
+  strain (ρ = −0.66, 13 alloys). **Six of the eight add nothing without the strength model**, which
+  failed on new alloys, so a second batch was chosen without it
+  ([`reports/mobo_robust.md`](reports/mobo_robust.md)). Solidus and γ_usf correlate
   (ρ = 0.79): melting point and ductility pull against each other
   ([`reports/mobo.md`](reports/mobo.md), batch in `data/rounds/mobo_proposal.csv`).
 
@@ -250,14 +251,14 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Calculated, not measured.** Every result is a TCHEA6 calculation. The phase
   predictions agree with the four experimental alloys above, but none of the finalists
   has been made.
-- **Strength is the weakest property.** The physics-based model is validated on only four
-  as-cast alloys at room temperature, using nominal equiatomic compositions; its
-  high-temperature values only rank alloys (1.3–1.9× too low at 1200–1600 °C), and its errors (up to ~215 MPa)
-  are as large as the room-temperature differences between finalists. It covers edge
+- **Strength is the weakest property.** The physics-based model was within about 215 MPa on four
+  as-cast alloys at room temperature, but missed nine new ones by 346 MPa on average (up to 561).
+  When hot it is usually too low (1.3–1.9× on two alloys at 1200–1600 °C), though three new alloys came out
+  too strong at 1300 °C, where its ranking is poor. It covers edge
   dislocations only, and a 2024 study finds screw dislocations rate-controlling at room
   temperature in VNbMoTaW, so the room-temperature agreement does not show the mechanism
-  is right. The ML strength model has a 196 MPa error on unseen alloy families;
-  Thermo-Calc's model failed validation.
+  is right. The ML strength model has a 196 MPa error on unseen alloy families, but 278 MPa
+  on the nine new alloys at room temperature; Thermo-Calc's model failed validation.
 - **Cost** uses 2025 raw-material prices (ore, oxide, ferroalloy), not high-purity metal,
   and tungsten's price moved several-fold during 2026.
 - **Density** is a rule-of-mixtures estimate (median error 0.3 % on 31 measured alloys).
@@ -322,6 +323,7 @@ python -m pipeline.validation    # validation and uncertainty  -> reports/valida
 python -m pipeline.benchmark_search # search-strategy benchmark -> reports/search_benchmark.md
 python -m pipeline.isopleth_check # surrogate vs an unseen phase diagram -> reports/isopleth_check.md
 python -m pipeline.tolerance     # casting tolerance of the finalists -> reports/tolerance.md
+python -m pipeline.mobo_robust   # batch without the strength objective -> reports/mobo_robust.md
 python -m pipeline.strength_new_data # strength model on nine unseen alloys (failed) -> reports/strength_new_data.md
 python -m pipeline.strength_retention # high-T strength test (failed) -> reports/strength_retention.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
@@ -342,7 +344,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 173 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 176 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```

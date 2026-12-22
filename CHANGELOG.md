@@ -21,7 +21,9 @@ Added:
   of our own system (exploratory).
 - `moduli_check.md`: rule-of-mixtures moduli rank 160 alloys as DFT does (ρ 0.99) but are 11.5 % low;
   two of three limits missed narrowly.
-- `mobo.md`: γ_usf against measured strain; the batch scored without the strength objective.
+- `mobo.md`: γ_usf against measured strain. Without the strength objective, six of BO-1 to BO-8 add nothing.
+- `mobo_robust.md`: a second batch, BO-11 to BO-18, chosen without the strength model and valid for either
+  reading of T3. `run_plan.md` now recommends it.
 - Data files with sources: `ultera_in_system.csv`, `ge_ductility.csv`, `dft_moduli_jang2024.csv`.
 
 ### High-temperature strength, surrogate checks and research run, 2026-12-22

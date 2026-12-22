@@ -27,6 +27,7 @@ from pipeline.validation import batch_check
 
 BATCH = P.ROUNDS / "mobo_batch1_points.csv"
 ALTERNATES = P.ROUNDS / "mobo_batch1_alternates_points.csv"
+ROBUST = P.ROUNDS / "mobo_batch2_points.csv"
 
 
 def corrected_table(suspect: str = "T3") -> pd.DataFrame:
@@ -101,11 +102,18 @@ def main() -> None:
          "Save this one as `new_T3.csv` outside `data/calphad/`, so the old result is not overwritten.\n",
          "| New T3 result | Meaning | Do next |", "|---|---|---|",
          f"| Solidus near {e3.solidus_C:.0f} °C, split none or near 500 °C | the old run was typed as mass % | "
-         "`hea check-run T3 new_T3.csv --accept`, then step 2 and step 3a |",
+         "`hea check-run T3 new_T3.csv --accept`, then step 2 (step 3a if you also run the earlier batch) |",
          f"| Solidus {t3.iloc[0].solidus_C:.0f} °C, split {t3.iloc[0].split_C:.0f} °C, same as before | the old "
-         "run was right and the model is wrong there | keep the old file, then step 2 and step 3b |",
+         "run was right and the model is wrong there | keep the old file, then step 2 (step 3b if you also run the earlier batch) |",
          "| Anything else | probably a new entry mistake | check fields and units, rerun |", "",
-         f"## 2. These {len(safe)}, whatever T3 shows\n", *head, *_rows(expected(no_t3, safe)), "",
+         "## 2. Recommended batch: BO-11 to BO-18, whatever T3 shows\n",
+         "Chosen on solidus, density and γ_usf (`mobo_robust.md`). They meet the split limit whether or not T3 was a mass-% error. "
+         "If time is short, run them in this order and stop anywhere.\n",
+         *head, *_rows(expected(no_t3, pd.read_csv(ROBUST))), "",
+         f"## 3. The earlier batch: {len(safe)} alloys, only if predicted strength matters to you\n",
+         "These were picked for a strength at 1300 °C predicted by a model that has since failed on new alloys "
+         "(`strength_new_data.md`). On solidus, density and γ_usf they are no better than alloys you already have.\n",
+         *head, *_rows(expected(no_t3, safe)), "",
          "## 3a. If T3 was a mass-% error: the replacements\n",
          f"{' and '.join(risky['id'])} would then have only a "
          f"{' and '.join(f'{100 * p:.0f} %' for p in bc.loc[risky['id'], 'p_as_mass_pct'])} chance of meeting the "

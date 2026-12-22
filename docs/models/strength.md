@@ -34,8 +34,8 @@ error is 346 MPa and Spearman ρ 0.28, no better than guessing one value for all
 - The finalists' room-temperature spread (155 MPa) is about the model's error, so it cannot
   separate them confidently at 25 °C.
 - High-temperature values are **too low**: 1.3-1.9× below the two alloys measured at
-  1200-1600 °C (`reports/validation.md`). On further alloys the ranking held at 600-1000 °C and not at
-  1300 °C.
+  1200-1600 °C (`reports/validation.md`). On further alloys the
+  ranking looked good at 600-1000 °C (only four new alloys, exploratory) and poor at 1300 °C.
 - Edge dislocations only; screw-controlled behaviour at low T is not modelled.
 - The published paper's temperature law is unresolved; the alternative form changes
   predictions by +7 to +37 MPa with the same ranking.

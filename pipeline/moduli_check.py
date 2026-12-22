@@ -47,8 +47,8 @@ def report() -> str:
         f"{-100 * r['g_max']:.0f}–{-100 * r['g_min']:.0f} % below DFT. Part of that is expected, because the project uses "
         "room-temperature measurements and the DFT is for 0 K; this check cannot say which side is closer to a real alloy. "
         f"The Pugh ratio B/G also keeps its order (ρ = {r['rho_bg']:.2f}, not pre-registered).\n",
-        "The strength model's errors on unseen alloys (`strength_new_data.md`) reach about 60 %, and go both ways. A modulus that is "
-        f"about {100 * r['g']:.0f} % low everywhere does not explain them.\n"])
+        "The strength model's errors on unseen alloys (`strength_new_data.md`) reach about 60 %, and go both ways. A modulus "
+        f"that is {-100 * r['g_max']:.0f}–{-100 * r['g_min']:.0f} % low does not explain them. This set has no Ta, which most of those alloys contain.\n"])
 
 
 def main() -> None:

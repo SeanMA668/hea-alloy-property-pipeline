@@ -261,7 +261,7 @@ def report() -> str:
           "energy barrier outweigh the extra misfit. The high-temperature values are too low: "
           "against the two alloys measured hot, the model underpredicts by 1.3–1.9× at "
           "1200–1600 °C (`validation.md`), as the paper also reports, so do not use "
-          "them as design numbers. On further alloys the ranking held at 600–1000 °C but not at 1300 °C "
+          "them as design numbers. On further alloys the ranking looked good at 600–1000 °C (few alloys, exploratory) and poor at 1300 °C "
           "(`strength_new_data.md`)."]
     L += ["", "## Caveats", "",
           "- Four validation alloys, all as-cast. The compositions used are nominal "

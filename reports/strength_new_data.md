@@ -4,7 +4,9 @@
 
 Code: `pipeline/strength_new_data.py`. Data: `data/validation/ultera_in_system.csv`, transcribed by Adam Krajewski (Penn State) for the ULTERA database, with each paper's DOI ([source](https://github.com/amkrajewski/ULTERA-contribute-amkrajewski)). The plan and pass marks (`docs/preregistration/2026-12-22-new-strength-data.md`) were pushed to GitHub before any value was read. Nothing was fitted.
 
-**How far the data are checked.** Eight of the 27 main values were seen in excerpts of the papers themselves, and none was contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription (`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three room-temperature values confirmed by an abstract alone carry 1507 MPa of error, and check (a) allows 1386 MPa for all 9 alloys together.
+**How far the data are checked.** Eight of the 27 main values were seen in excerpts of the papers themselves, and none was contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription (`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three room-temperature values confirmed by an abstract alone carry 1507 MPa of error, and check (a) allows 1386 MPa for all 9 alloys together. The comparison with a constant guess does depend on them.
+
+**Two corrections to the plan's wording.** NbMoTa was new as a cast alloy, but the model had already been compared with a laser-clad NbMoTa (`validation.md`). And the 811 MPa of MoNbTaV at 1000 °C was already noted in research run 2026-11-09, so not every value was unknown. Neither changes a verdict.
 
 ## Pre-registered checks
 
@@ -52,7 +54,7 @@ All alloys together, earlier ones included, one value per alloy:
 | 1000 | 8 | 0.98 | 1.96 |
 | 1300 | 6 | 0.26 | 1.08 |
 
-The ranking is good at 600–1000 °C and poor at 1300 °C (ρ = 0.26), which is the temperature the optimizer uses. Two of the alloys that break it at 1300 °C, Mo45Ta5Nb35V15 and W5Mo25Nb50V20, are Mo- and Nb-rich with little W; the model has no softening mechanism other than thermally activated glide. This was looked at after the result was known, so treat it as a lead, not a finding.
+The ranking looks good at 600–1000 °C, on few alloys (three of the new ones differ only in Nb content), and is poor at 1300 °C (ρ = 0.26), which is the temperature the optimizer uses. Two of the alloys that break it at 1300 °C, Mo45Ta5Nb35V15 and W5Mo25Nb50V20, are Mo- and Nb-rich with little W; the model has no softening mechanism other than thermally activated glide. This was looked at after the result was known, so treat it as a lead, not a finding.
 
 **V-rich alloys.** The project once tested a MACE volume correction that weakens V-containing alloys and did not adopt it (`mlip_strength.md`). On these nine alloys it lowers the mean error from 346 to 295 MPa. It fixes most of the three that were too strong, not the six that were too weak. So it may be right about V, but something else is missing in alloys with little V.
 
@@ -76,7 +78,7 @@ Neither is adopted. The retention model had already failed its own test (`streng
 | Rank correlation at 25 °C | ≥ 0.60 | -0.07 | **fail** |
 | Mean error at 1000 °C and up | < 199 MPa | 108 MPa | pass |
 
-The plan asked for all four, so the forest is not adopted as the general strength model. **At room temperature neither model is reliable for a new composition. At 1000 °C and above the forest is clearly closer** (108 vs 199 MPa), and at 600–1000 °C too (81 vs 234). Guessing the average of the two Senkov alloys at each temperature gives 208 MPa, so the forest has learned something real. It averages over what it has seen, so it squeezes differences between alloys, and it has seen MoNbTaW and WMoTaNbV hot.
+**As a whole the forest failed too:** the plan asked for all four, so it is not adopted. At room temperature neither model is reliable for a new composition. At 1000 °C and above the forest has a lower average error (108 vs 199 MPa), and at 600–1000 °C too (81 vs 234). Guessing the average of the two Senkov alloys at each temperature gives 208 MPa, so the forest does add information. Its training data include MoNbTaW (25–1600 °C) and MoNbTaV (25 °C) from other laboratories; on the new alloys only, the errors at 1000 °C and up are 115 and 190 MPa. At 1300 °C it misses two of the four new alloys by over 200 MPa, worse than the physics model does. It averages over what it has seen, so it squeezes differences between alloys.
 
 Finalists, in MPa:
 
@@ -92,7 +94,7 @@ At 1300 °C the forest puts the finalists within 96 MPa of each other, less than
 
 ## What changes
 
-- For an absolute strength at 1000 °C or above, use the random forest (`hea_properties.py`), with its error.
+- Six of the optimizer's eight picks rested on this strength model; `mobo_robust.md` has a batch that does not.
 - Do not quote 154 MPa as the model's accuracy without this result beside it.
 - The finalist strength order (R5-1 > R5-2 > R5-13 > T6 > R5-4) is a model output with weak support at 25 and 1300 °C.
 - The model stays in the pipeline as an input-only estimate until Sean decides; no default was changed.

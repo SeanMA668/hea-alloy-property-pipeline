@@ -400,7 +400,8 @@ def without_strength(res, seed: int = 0) -> dict:
         return h.value() - v
 
     rnd = [gain(pool[np.random.default_rng(100 + r).choice(len(pool), len(p), replace=False)]) for r in range(20)]
-    return {"batch": gain(Yb), "random": float(np.mean(rnd)), "sd": float(np.std(rnd)), "best_random": float(max(rnd))}
+    alone = {i: gain(y[None]) for i, y in zip(p["id"], Yb)}
+    return {"alone": alone, "batch": gain(Yb), "random": float(np.mean(rnd)), "sd": float(np.std(rnd)), "best_random": float(max(rnd))}
 
 
 def strain_section(model) -> list[str]:
@@ -491,12 +492,14 @@ def report(res) -> str:
     L += [""] + check_section() + finalist_check(res["usf"])
     L += [""] + strain_section(res["usf"])
     w = without_strength(res)
+    none = [i for i, v in w["alone"].items() if v == 0]
     L += ["## If the strength objective is wrong\n",
           "The strength model failed on unseen alloys (`strength_new_data.md`), and its ranking at 1300 °C is poor. Scored on "
-          f"solidus, density and γ_usf alone, the same batch still adds {w['batch']:+.3f} to the hypervolume, against "
-          f"{w['random']:+.3f} ± {w['sd']:.3f} for a random feasible batch (best of 20: {w['best_random']:+.3f}). "
-          + ("So the batch is still worth calculating without trusting the strength model.\n" if w["batch"] > w["best_random"]
-             else "So without strength the batch is not clearly better than random picks.\n")]
+          f"solidus, density and γ_usf alone, the batch adds {w['batch']:+.3f} to the hypervolume, against "
+          f"{w['random']:+.3f} ± {w['sd']:.3f} for a random feasible batch. But all of that comes from "
+          f"{' and '.join(i for i in w['alone'] if i not in none)}. "
+          f"**{', '.join(none)} add nothing:** an alloy already calculated is at least as good on all three. "
+          "`mobo_robust.md` proposes a batch that does not depend on the strength model.\n"]
     L += ["", "## Caveats\n",
           f"- The constraint is a split below {al.SPLIT_GOAL:.0f} °C, 50 °C looser than \"single-phase to "
           "500 °C\", so a pick can meet it and still split just above 500 °C.",
@@ -506,7 +509,7 @@ def report(res) -> str:
           "- Only solidus and γ_usf carry uncertainty; strength and density are deterministic model "
           "outputs, so EHVI cannot account for their model error.",
           "- Maresca–Curtin underpredicts measured strength at high temperature (literature notes, "
-          "C40), so the 1300 °C values rank alloys rather than predict them.",
+          "C40), and its ranking of measured alloys at 1300 °C is poor (`strength_new_data.md`).",
           "- γ_usf is an MLIP quantity (V, Ta biased) and a ductility proxy, not a ductility "
           "prediction; the GP is trained on few alloys and its uncertainty grows away from them.",
           "- The batch is a proposal for Thermo-Calc (and MACE γ_usf) runs; nothing here is "
