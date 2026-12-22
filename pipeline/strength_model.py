@@ -254,9 +254,10 @@ def report() -> str:
           f"{best.mc_1300C:.0f} vs {worst.mc_1300C:.0f} MPa at 1300 °C. R5-4 has the most V "
           "(in these near-equiatomic alloys V has the largest-magnitude misfit volume, being the "
           "smallest atom) but the least W, and its lower shear modulus and "
-          "energy barrier outweigh the extra misfit. The high-temperature values are not "
-          "validated here: the paper's own predictions fall below experiment at high "
-          "temperature, so treat them as a ranking, not as design numbers."]
+          "energy barrier outweigh the extra misfit. The high-temperature values are too low: "
+          "against the two alloys measured hot, the model underpredicts by 1.3–1.9× at "
+          "1200–1600 °C (`validation.md`), as the paper also reports, so treat them as a "
+          "ranking, not as design numbers."]
     L += ["", "## Caveats", "",
           "- Four validation alloys, all as-cast. The compositions used are nominal "
           "(equiatomic); at least the tested NbTaVW was not equiatomic (see above).",

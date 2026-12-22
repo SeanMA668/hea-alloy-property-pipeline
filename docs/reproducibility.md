@@ -15,24 +15,21 @@ make reports          # = hea reports
 make check-reports    # rebuild, then fail if any reports/*.md changed
 ```
 
-`hea reports` runs, in order: study-results, figures, finalists, sensitivity, cost, ashby,
-strength, ductility, creep, mlip-strength, mlip-planar, mlip-alloy-d, mobo, benchmark,
-dashboard. Everything they need is committed (`data/calphad/` for Thermo-Calc results,
+`hea reports` runs, in order: calphad-summary, calphad-vs-ml, properties, study-results,
+figures, finalists, sensitivity, cost, ashby, strength, ductility, creep, mlip-strength,
+mlip-planar, mlip-alloy-d, mlip-vacancy, mobo, validation, benchmark, dashboard. Everything they need is committed (`data/calphad/` for Thermo-Calc results,
 `data/mlip/` for MACE results), so neither Thermo-Calc, MACE nor a Materials Project key
 is needed.
 
 Not included, by design:
 - `active-learning`, `study-design`: each run proposes a new Thermo-Calc batch and writes a
-  new round file.
-- `screen`, `properties`, `calphad-summary`, `calphad-vs-ml`: the upstream ML screen and
-  Thermo-Calc import steps. `calphad-vs-ml` rewrites `data/calphad/calphad_vs_ml.csv`, the
-  surrogates' training table.
+  new round file. Their reports are records of the round they proposed, not current results.
+- `screen`: `reports/results.md` lists Materials Project entries, so it needs `MP_API_KEY`.
+  Without a key everything else in it comes back identical (checked 2026-12-22).
 - `--compute` modes of the MACE scripts and `mlip-volumes` (need the `mlip` extra and hours
   of CPU).
 
 ## What "reproducible" means here
-Checked on 2026-12-19 for the 13 fast steps (all except mobo and benchmark): every
-Markdown report and figure came back byte-identical. Four CSVs in `data/calphad/` changed
-only in the last digits (largest relative difference 4×10⁻⁷, from GP optimizer round-off),
-which is why `check-reports` compares the Markdown reports rather than the CSVs.
-`mobo` and `benchmark` were not rerun in that check (several CPU-minutes each).
+Checked on 2026-12-22 from a fresh clone, all steps: every Markdown report came back
+byte-identical. CSVs can differ in the last digits (GP optimizer round-off) and PNG figures in
+rendering, which is why `check-reports` compares only the Markdown reports.

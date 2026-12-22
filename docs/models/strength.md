@@ -28,8 +28,8 @@ At NbTaVW's measured (non-equiatomic) composition and test rate the model gives 
 - Four as-cast alloys at room temperature; ρ = 0.80 with n = 4 is not significant alone.
 - The finalists' room-temperature spread (155 MPa) is about the model's error, so it cannot
   separate them confidently at 25 °C.
-- High-temperature values are **not validated**; the original paper under-predicts
-  experiments at high T. Use them as a ranking.
+- High-temperature values are **too low**: 1.3-1.9× below the two alloys measured at
+  1200-1600 °C (`reports/validation.md`). Use them as a ranking.
 - Edge dislocations only; screw-controlled behaviour at low T is not modelled.
 - The published paper's temperature law is unresolved; the alternative form changes
   predictions by +7 to +37 MPa with the same ranking.

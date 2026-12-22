@@ -8,38 +8,36 @@ Compressive yield strength in MPa, as-reported processing (mostly as-cast). Each
 
 | Alloy | Density (g/cm³) | YS 25 °C | YS 600 °C | YS 1000 °C | YS 1200 °C | Specific YS at 1000 °C (MPa·cm³/g) |
 |---|---:|---:|---:|---:|---:|---:|
-| #1 top ML pick | 12.90 | 1481 [1155–1941] | 745 [563–933] | 804 [735–851] | 683 [606–735] | 62 |
-| #2 Nb-rich | 11.61 | 1432 [1160–1825] | 746 [569–933] | 797 [714–852] | 675 [595–735] | 69 |
-| #3 Ta-rich | 12.58 | 1498 [1161–2000] | 818 [634–934] | 809 [738–852] | 684 [609–735] | 64 |
-| #4 old rule pick | 11.95 | 1331 [1035–1660] | 627 [554–749] | 570 [464–733] | 571 [464–706] | 48 |
-| #5 WMoTaNbV (control) | 12.36 | 1700 [1246–2157] | 835 [718–934] | 812 [742–852] | 685 [609–735] | 66 |
+| #1 top ML pick | 12.90 | 1484 [1153–2064] | 764 [570–941] | 758 [650–849] | 646 [546–714] | 59 |
+| #2 Nb-rich | 11.61 | 1425 [1151–1753] | 762 [571–941] | 758 [650–849] | 645 [549–712] | 65 |
+| #3 Ta-rich | 12.58 | 1499 [1160–2071] | 830 [680–936] | 758 [646–849] | 647 [546–713] | 60 |
+| #4 old rule pick | 11.95 | 1361 [1065–1882] | 642 [556–823] | 585 [475–785] | 558 [426–691] | 49 |
+| #5 WMoTaNbV (control) | 12.36 | 1733 [1258–2222] | 839 [717–936] | 766 [664–849] | 653 [559–713] | 62 |
 
 ## How far to trust it
 
-- **Yield strength:** 337 compression tests on single-phase BCC alloys from 53 chemical systems. Cross-validation grouped by system: R² 0.71, mean absolute error **202 MPa** (predicting the average every time: 414 MPa). Differences between candidates smaller than about 202 MPa are not meaningful.
+- **Yield strength:** 295 compression tests on single-phase BCC alloys from 53 chemical systems (values quoted again by a later paper are counted once). Cross-validation grouped by system: R² 0.69, mean absolute error **196 MPa** (predicting the average every time: 410 MPa). Differences between candidates smaller than about 196 MPa are not meaningful.
 - **Held-out check on this system.** Each value below was predicted by a model that never saw any alloy from that system:
 
 | System | Test T (°C) | Measured YS (MPa) | Predicted YS (MPa) |
 |---|---:|---|---:|
-| Mo-Nb-Ta-V-W | 23 | 1246 | 1380 |
-| Mo-Nb-Ta-V-W | 25 | 1246, 2612 | 1379 |
-| Mo-Nb-Ta-V-W | 600 | 862 | 737 |
-| Mo-Nb-Ta-V-W | 800 | 846 | 701 |
-| Mo-Nb-Ta-V-W | 1000 | 842 | 682 |
-| Mo-Nb-Ta-V-W | 1200 | 735 | 581 |
-| Mo-Nb-Ta-V-W | 1400 | 656 | 525 |
-| Mo-Nb-Ta-V-W | 1600 | 477 | 525 |
-| Mo-Nb-Ta-W | 23 | 996 | 1237 |
-| Mo-Nb-Ta-W | 25 | 996, 1058, 1217 | 1246 |
-| Mo-Nb-Ta-W | 600 | 561 | 732 |
-| Mo-Nb-Ta-W | 800 | 552 | 656 |
-| Mo-Nb-Ta-W | 1000 | 548 | 623 |
-| Mo-Nb-Ta-W | 1200 | 506 | 675 |
-| Mo-Nb-Ta-W | 1400 | 421 | 555 |
-| Mo-Nb-Ta-W | 1600 | 405 | 555 |
+| Mo-Nb-Ta-V-W | 25 | 1246, 2612 | 1368 |
+| Mo-Nb-Ta-V-W | 600 | 862 | 750 |
+| Mo-Nb-Ta-V-W | 800 | 846 | 694 |
+| Mo-Nb-Ta-V-W | 1000 | 842 | 690 |
+| Mo-Nb-Ta-V-W | 1200 | 735 | 583 |
+| Mo-Nb-Ta-V-W | 1400 | 656 | 449 |
+| Mo-Nb-Ta-V-W | 1600 | 477 | 449 |
+| Mo-Nb-Ta-W | 25 | 996, 1058, 1217 | 1209 |
+| Mo-Nb-Ta-W | 600 | 561 | 722 |
+| Mo-Nb-Ta-W | 800 | 552 | 666 |
+| Mo-Nb-Ta-W | 1000 | 548 | 601 |
+| Mo-Nb-Ta-W | 1200 | 506 | 590 |
+| Mo-Nb-Ta-W | 1400 | 421 | 509 |
+| Mo-Nb-Ta-W | 1600 | 405 | 509 |
 
-  Measured, WMoTaNbV is stronger than WMoTaNb at every temperature. The model ranks them correctly at 23, 25, 600, 800, 1000 °C and in the wrong order at 1200, 1400, 1600 °C, and it narrows the measured gap. The same WMoTaNbV alloy is reported at 1246 and 2612 MPa at room temperature by different studies: measured strength depends strongly on processing and testing.
-- **Reading the candidate table:** #1, #2, #3 and the control are predicted within a few tens of MPa of each other above 600 °C, well inside the model error, so the model cannot separate them on strength. #4 is predicted about 240 MPa weaker at 1000 °C, which is just above the error. Small non-monotonic steps with temperature (e.g. 600 vs 1000 °C) are noise from the forest, not physics.
+  Measured, WMoTaNbV is stronger than WMoTaNb at every temperature. The model ranks them correctly at 25, 600, 800, 1000 °C and in the wrong order at 1200, 1400, 1600 °C, and it narrows the measured gap. The same WMoTaNbV alloy is reported at 1246 and 2612 MPa at room temperature by different studies: measured strength depends strongly on processing and testing.
+- **Reading the candidate table:** #1, #2, #3 and the control are predicted within 8 MPa of each other at 1000 and 1200 °C, well inside the model error, so the model cannot separate them on strength. #4 is predicted about 175 MPa weaker at 1000 °C, which is also inside the error. Small non-monotonic steps with temperature are noise from the forest, not physics.
 - **Density:** rule of mixtures vs 31 measured densities: median error 0.3 %; for this system Mo1Nb1Ta1V1W1 12.36 vs 12.29 g/cm³, Mo1Nb1Ta1W1 13.64 vs 13.60 g/cm³. The largest errors (over 40 %) are Zn- and Ag-containing alloys, not relevant here.
 - **Hardness was not usable:** 72 room-temperature BCC alloys, grouped cross-validation R² 0.30, error 76 HV vs 86 HV for the average. It is not reported for the candidates.
-- **Not modelled:** ductility, oxidation resistance, creep. Refractory alloys of this family are known to be brittle at room temperature; strength alone does not make a usable alloy.
+- **Not modelled here:** ductility (`ductility.md`), creep (`creep.md`), oxidation. Refractory alloys of this family are known to be brittle at room temperature; strength alone does not make a usable alloy.

@@ -10,7 +10,8 @@ Inputs, none fitted to creep data:
   Q   - lattice-diffusion activation energy, Q = R Tm (16 + V) with Engel-Brewer valence
         V = 1 for bcc (Cahoon & Sherby, Metall. Trans. A 23 (1992) 2491,
         doi:10.1007/BF02658053), i.e. Q = 17 R Tm.
-  G   - Hill shear modulus from rule-of-mixtures Cij (strength_model.py), softened with
+  G   - shear modulus sqrt(C44 (C11-C12)/2) from rule-of-mixtures Cij (strength_model.py;
+        within 2 % of the Hill average for the finalists), softened with
         temperature as G(T) = G0 [1 - kappa (T - 300)/Tm], kappa = 0.5 (assumption, varied).
   b   - Burgers vector from Vegard lattice parameter.
   n   - stress exponent 4 (Nb45Ta25Ti15Hf15 measured 4.1, Sahragard-Monfared et al.).
@@ -120,8 +121,17 @@ def figure(t, out=None):
     return out
 
 
+def q_check() -> tuple[float, float, float]:
+    """17 R Tm (kJ/mol) for equiatomic WMoTaNbV and its excess (%) over the top and bottom of
+    the measured high-temperature range, 307-373 kJ/mol (Shen et al. 2023, abstract)."""
+    d = pd.read_csv(P.CALPHAD / "study_results.csv").set_index("alloy")
+    q = float(activation_energy(d.loc["#5", "solidus_C"] + 273.15)) / 1e3
+    return q, 100 * (q / 373 - 1), 100 * (q / 307 - 1)
+
+
 def report() -> str:
     t = table()
+    q5, q_lo, q_hi = q_check()
     s = sensitivity()
     t.to_csv(P.CALPHAD / "creep_ranking.csv", index=False)
     figure(t)
@@ -139,7 +149,8 @@ def report() -> str:
          "- **Tm**: Thermo-Calc solidus.",
          "- **Q = R·Tm·(16 + V)**, Engel–Brewer valence V = 1 for bcc, so Q = 17·R·Tm "
          "(Cahoon & Sherby, *Metall. Trans. A* 23 (1992) 2491, doi:10.1007/BF02658053).",
-         "- **G, b**: rule-of-mixtures Hill shear modulus and Vegard Burgers vector "
+         "- **G, b**: shear modulus √(C44·(C11 − C12)/2) from rule-of-mixtures elastic constants "
+         "(within 2 % of the Hill average for the finalists) and Vegard Burgers vector "
          "(`strength_model.py`); G(T) = G0[1 − κ(T − 300)/Tm], κ = 0.5 (assumption).",
          "- **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep "
          "(Sahragard-Monfared et al.). The only W-Mo-Ta-Nb-V creep study (equiatomic VNbMoTaW, "
@@ -189,6 +200,11 @@ def report() -> str:
           "modelled.\n",
           "## Caveats\n",
           "- Ranking only; no absolute creep rates or rupture lives (A and D0 unknown).",
+          f"- The one like-for-like check of Q: 17·R·Tm gives {q5:.0f} kJ/mol for equiatomic WMoTaNbV, "
+          f"{q_lo:.0f}–{q_hi:.0f} % above the 307–373 kJ/mol measured for VNbMoTaW at high temperature "
+          "(Shen et al. 2023, abstract only; `docs/research/run-2026-12-19`).",
+          "- The study behind n = 4.1 attributes it to screw dislocations and cross-kinks, not climb, so "
+          "it supports the exponent used here but not the climb picture.",
           "- Power-law creep applies above roughly half the melting point; at lower temperatures "
           "glide-controlled creep (for example the Rao–Suzuki screw-dislocation model, Scripta "
           "Mater. 265 (2025)) would be the right physics and is not included.",

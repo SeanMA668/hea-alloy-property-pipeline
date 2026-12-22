@@ -5,6 +5,30 @@ All notable changes to this project. Dates are when the change was made; version
 
 ## [Unreleased]
 
+### Audit, 2026-12-22 (`reports/audit.md`)
+Reported numbers that changed (old → new). No finalist result changed.
+- ML strength model, repeated MPEA measurements now counted once: tests 337 → 295, error
+  202 → 196 MPa, R² 0.71 → 0.69, guess-the-mean error 414 → 410 MPa. ML strength column of
+  `study_results.md` and `properties_results.md` shifts with it (R5-4 at 1000 °C 795 → 766 MPa;
+  R5-1 574 → 575).
+- README, solidus vs γ_usf correlation: 0.81 → 0.79 (stale copy; the report was right).
+- γ_usf model card: leave-one-out 0.207/0.076 → 0.205/0.068 J/m², 26 → 36 cells, single-cell
+  scatter 0.13 → 0.104 J/m² (stale copy; the report was right).
+
+Added:
+- `validation.md`: check of the proposed batch against the suspect T3 point. BO-1 and BO-6 pass
+  the single-phase constraint only with T3 as recorded.
+- `creep.md`: the measured activation energy of VNbMoTaW as a check on Q, and the note that the
+  n = 4.1 study rejects climb (both from the 2026-12-19 research run, not applied before).
+- `calphad-summary`, `calphad-vs-ml` and `properties` are now in `hea reports`.
+
+Fixed:
+- `calphad_results.md` was missing the Scheil row for alloy #5.
+- Wrong statement that the solidus calibration factor is not used by the optimizer, API and
+  dashboard; optimizer limit labelled 500 °C instead of 550 °C; Q = 17·R·Tm credited to the wrong
+  paper in three places; shear modulus called "Hill" in the creep docs.
+- `benchmark_search.py`: median runs now counts failed searches (table unchanged).
+
 ### Added
 - Second SQS seed of γ_usf for 10 alloys; GP noise now set from the pooled single-cell
   scatter (0.104 J/m²); out-of-sample γ_usf check on the 8 MOBO proposals (#22).

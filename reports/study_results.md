@@ -15,32 +15,32 @@ Single-phase alloys that no other single-phase alloy beats on both solidus (high
 
 | Alloy | Composition (at.%) | Solidus (°C) | Density (g/cm³) | YS 1000 °C, est. (MPa) |
 |---|---|---:|---:|---:|
-| R5-1 | W35.0 Mo21.4 Ta28.8 Nb8.4 V6.4 | 2822 | 14.93 | 574 |
-| R5-10 | W34.4 Mo17.4 Ta24.7 Nb16.7 V6.8 | 2774 | 14.40 | 633 |
+| R5-1 | W35.0 Mo21.4 Ta28.8 Nb8.4 V6.4 | 2822 | 14.93 | 575 |
+| R5-10 | W34.4 Mo17.4 Ta24.7 Nb16.7 V6.8 | 2774 | 14.40 | 632 |
 | R5-2 | W35.0 Mo23.8 Ta16.6 Nb18.9 V5.7 | 2760 | 13.92 | 574 |
-| R5-11 | W34.8 Mo18.3 Ta15.4 Nb26.2 V5.3 | 2742 | 13.66 | 573 |
-| R5-9 | W28.0 Mo12.6 Ta23.0 Nb31.3 V5.1 | 2719 | 13.46 | 574 |
+| R5-11 | W34.8 Mo18.3 Ta15.4 Nb26.2 V5.3 | 2742 | 13.66 | 572 |
+| R5-9 | W28.0 Mo12.6 Ta23.0 Nb31.3 V5.1 | 2719 | 13.46 | 572 |
 | R5-13 | W31.9 Mo29.3 Ta10.0 Nb22.9 V5.9 | 2707 | 13.12 | 574 |
 | T6 | W32.2 Mo26.9 Ta5.5 Nb30.2 V5.2 | 2688 | 12.70 | 572 |
-| R2-2 | W20.9 Mo17.8 Ta21.9 Nb30.9 V8.5 | 2614 | 12.70 | 763 |
-| R2-3 | W6.7 Mo15.7 Ta34.9 Nb31.0 V11.7 | 2529 | 12.24 | 721 |
-| R5-4 | W11.3 Mo17.2 Ta24.4 Nb35.0 V12.1 | 2499 | 11.85 | 795 |
-| R2-5m | W21.5 Mo7.9 Ta10.4 Nb40.8 V19.4 | 2371 | 11.42 | 720 |
+| R2-2 | W20.9 Mo17.8 Ta21.9 Nb30.9 V8.5 | 2614 | 12.70 | 745 |
+| R2-3 | W6.7 Mo15.7 Ta34.9 Nb31.0 V11.7 | 2529 | 12.24 | 705 |
+| R5-4 | W11.3 Mo17.2 Ta24.4 Nb35.0 V12.1 | 2499 | 11.85 | 766 |
+| R2-5m | W21.5 Mo7.9 Ta10.4 Nb40.8 V19.4 | 2371 | 11.42 | 710 |
 
 ## Ten highest-melting single-phase alloys
 
 | Alloy | Composition (at.%) | Solidus (°C) | Density (g/cm³) | YS 1000 °C, est. (MPa) |
 |---|---|---:|---:|---:|
-| R5-1 | W35.0 Mo21.4 Ta28.8 Nb8.4 V6.4 | 2822 | 14.93 | 574 |
-| R5-10 | W34.4 Mo17.4 Ta24.7 Nb16.7 V6.8 | 2774 | 14.40 | 633 |
-| R5-6 | W32.0 Mo11.5 Ta32.5 Nb15.4 V8.6 | 2765 | 14.67 | 704 |
+| R5-1 | W35.0 Mo21.4 Ta28.8 Nb8.4 V6.4 | 2822 | 14.93 | 575 |
+| R5-10 | W34.4 Mo17.4 Ta24.7 Nb16.7 V6.8 | 2774 | 14.40 | 632 |
+| R5-6 | W32.0 Mo11.5 Ta32.5 Nb15.4 V8.6 | 2765 | 14.67 | 687 |
 | R5-2 | W35.0 Mo23.8 Ta16.6 Nb18.9 V5.7 | 2760 | 13.92 | 574 |
-| R5-11 | W34.8 Mo18.3 Ta15.4 Nb26.2 V5.3 | 2742 | 13.66 | 573 |
-| R5-5 | W25.6 Mo21.8 Ta34.8 Nb8.7 V9.1 | 2742 | 14.42 | 704 |
-| R5-8 | W25.6 Mo23.5 Ta26.9 Nb18.4 V5.6 | 2739 | 13.79 | 633 |
-| R5-9 | W28.0 Mo12.6 Ta23.0 Nb31.3 V5.1 | 2719 | 13.46 | 574 |
+| R5-11 | W34.8 Mo18.3 Ta15.4 Nb26.2 V5.3 | 2742 | 13.66 | 572 |
+| R5-5 | W25.6 Mo21.8 Ta34.8 Nb8.7 V9.1 | 2742 | 14.42 | 687 |
+| R5-8 | W25.6 Mo23.5 Ta26.9 Nb18.4 V5.6 | 2739 | 13.79 | 632 |
+| R5-9 | W28.0 Mo12.6 Ta23.0 Nb31.3 V5.1 | 2719 | 13.46 | 572 |
 | R5-13 | W31.9 Mo29.3 Ta10.0 Nb22.9 V5.9 | 2707 | 13.12 | 574 |
-| R5-12 | W25.4 Mo10.5 Ta33.6 Nb21.6 V8.9 | 2705 | 14.02 | 706 |
+| R5-12 | W25.4 Mo10.5 Ta33.6 Nb21.6 V8.9 | 2705 | 14.02 | 690 |
 
 ## What the study shows
 
@@ -49,10 +49,10 @@ Single-phase alloys that no other single-phase alloy beats on both solidus (high
 
 ## Limits
 
-- **Equilibrium calculations only.** TCHEA6 predictions for these compositions have not been checked against experiments here; real alloys may contain phases or segregation that equilibrium does not show (see the Scheil results in `calphad_results.md`).
+- **Equilibrium calculations only.** Of these alloys only the equiatomic control (#5) has a reported experiment. TCHEA6 agrees with experiment on the phases of the four equiatomic alloys of this family with data (`finalists.md`); real alloys may contain phases or segregation that equilibrium does not show (see the Scheil results in `calphad_results.md`).
 - **Strength is a rough estimate.** The yield-strength column comes from a model whose error on unseen alloy families is about 200 MPa (`properties_results.md`); differences smaller than that are not meaningful.
 - **Density** is a rule-of-mixtures estimate (median error 0.3 % on measured alloys).
-- **Not assessed:** ductility, oxidation resistance, creep, processability.
+- **Not covered here:** ductility (`ductility.md`), creep (`creep.md`) and the physics-based strength model (`strength_model.md`) have their own reports. Oxidation is reviewed from the literature only, and processability is not assessed.
 - Ten alloys (R2-*m, R3-*) were calculated at compositions other than planned because of input errors; they are included at the compositions actually calculated (`calphad_extra_points.csv`, `calphad_round3_points.csv`).
 
 Full table: `data/calphad/study_results.csv`.

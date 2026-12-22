@@ -97,15 +97,18 @@ def main():
           "(see `calphad_vs_ml.md`).",
           "",
           "## Limits\n",
-          "- **Equilibrium calculations only.** TCHEA6 predictions for these compositions have "
-          "not been checked against experiments here; real alloys may contain phases or "
+          "- **Equilibrium calculations only.** Of these alloys only the equiatomic control (#5) has "
+          "a reported experiment. TCHEA6 agrees with experiment on the phases of the four "
+          "equiatomic alloys of this family with data (`finalists.md`); real alloys may contain phases or "
           "segregation that equilibrium does not show (see the Scheil results in "
           "`calphad_results.md`).",
           "- **Strength is a rough estimate.** The yield-strength column comes from a model whose "
           "error on unseen alloy families is about 200 MPa (`properties_results.md`); "
           "differences smaller than that are not meaningful.",
           "- **Density** is a rule-of-mixtures estimate (median error 0.3 % on measured alloys).",
-          "- **Not assessed:** ductility, oxidation resistance, creep, processability.",
+          "- **Not covered here:** ductility (`ductility.md`), creep (`creep.md`) and the physics-based "
+          "strength model (`strength_model.md`) have their own reports. Oxidation is reviewed from "
+          "the literature only, and processability is not assessed.",
           "- Ten alloys (R2-*m, R3-*) were calculated at compositions other than planned because of "
           "input errors; they are included at the compositions actually calculated "
           "(`calphad_extra_points.csv`, `calphad_round3_points.csv`).\n",

@@ -21,6 +21,11 @@ seed 0.
 The GP's own sd is multiplied by a calibration factor so that leave-one-out errors are one
 sd on average (`loo`'s `calib`; never below 1). The API returns the factor it used.
 
+**One suspect alloy dominates that factor.** T3 looks like a mass-% entry error
+(`reports/validation.md`). With it the factor is 6.3 for the solidus and 2.47 for the split;
+without it, 1.0 and 1.33. Until T3 is rerun, solidus ± values from the API, the dashboard and
+the optimizer are about six times too wide.
+
 ## Validation (from the reports)
 | Check | Solidus | Split temperature |
 |---|---:|---:|

@@ -58,9 +58,12 @@ COMMANDS: dict[str, tuple[str, str, str]] = {
 }
 
 # Reports that rebuild from committed data only (no Thermo-Calc, MACE or API key), in
-# dependency order. Proposal scripts (active-learning, study-design) are excluded because
-# each run writes a new round file.
+# dependency order. Not included: active-learning and study-design (each run writes a new
+# round file) and screen (results.md records Materials Project entries, so it needs a key).
 REPORT_ORDER = [
+    "calphad-summary",
+    "calphad-vs-ml",
+    "properties",
     "study-results",
     "figures",
     "finalists",

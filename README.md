@@ -57,14 +57,15 @@ flowchart LR
 3. **Learn and propose** (`pipeline/active_learning.py`, `pipeline/study_design.py`):
    Gaussian processes on composition predict the solidus and the temperature where the
    alloy splits into two BCC phases. The split-temperature uncertainty is calibrated by
-   leave-one-out; the raw solidus uncertainty is too narrow and is not used for decisions
+   leave-one-out. The solidus uncertainty is scaled the same way, but one suspect alloy (T3)
+   makes that factor 6.3, so its ± values are about six times too wide
    ([`reports/validation.md`](reports/validation.md)).
 4. **Optimize** (`pipeline/mobo.py`): constrained multi-objective Bayesian optimization
    (Monte Carlo expected hypervolume improvement) over solidus, yield strength at 1300 °C,
    density and the unstable stacking-fault energy γ_usf (a ductility proxy), keeping only
-   compositions with P(single-phase to 500 °C) ≥ 0.9. γ_usf comes from a Δ-learning model:
+   compositions with P(split below 550 °C) ≥ 0.9. γ_usf comes from a Δ-learning model:
    rule of mixtures of MACE elemental values plus a Gaussian process trained on MACE
-   calculations of 14 random-alloy (SQS) cells.
+   calculations of 14 alloys (36 random-alloy SQS cells).
 5. **Report** (`pipeline/study_results.py`, `pipeline/figures.py`): writes
    [`reports/study_results.md`](reports/study_results.md) and the figures here.
 
@@ -110,7 +111,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   solidus errors of a few tens of degrees. Raw Gaussian-process uncertainties are too narrow;
   calibrated intervals reach nominal coverage. One Thermo-Calc point (T3) looks like a mass-%
   entry error and is flagged for rechecking, not changed; it also inflates the split-temperature
-  calibration factor (2.47 with it, 1.33 without).
+  calibration factor (2.47 with it, 1.33 without). Two of the optimizer's eight proposed alloys
+  (BO-1, BO-6) pass the single-phase constraint only with T3 as recorded, so T3 gets rerun first.
 - **Thermo-Calc agrees with experiments on phases.** All four W-Mo-Ta-Nb-V alloys with
   reported phases (MoNbTaW, NbTaVW, MoNbTaV, WMoTaNbV) are single-phase BCC in experiments,
   and TCHEA6 predicts single-phase BCC for all of them at casting and annealing
@@ -169,7 +171,7 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   +0.013 ± 0.005 for a random feasible batch. The γ_usf surrogate's leave-one-out error is
   0.068 J/m² (rule of mixtures alone: 0.205); on the eight proposals, which it had not seen,
   MACE gave an error of 0.091 J/m², with all eight within 2σ. Solidus and γ_usf correlate
-  (ρ = 0.81): melting point and ductility pull against each other
+  (ρ = 0.79): melting point and ductility pull against each other
   ([`reports/mobo.md`](reports/mobo.md), batch in `data/rounds/mobo_proposal.csv`).
 
   <img src="reports/figures/mobo_front.png" alt="Multi-objective front and proposed batch" width="560">
@@ -222,11 +224,11 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   has been made.
 - **Strength is the weakest property.** The physics-based model is validated on only four
   as-cast alloys at room temperature, using nominal equiatomic compositions; its
-  high-temperature values rank alloys but are not validated, and its errors (up to ~215 MPa)
+  high-temperature values only rank alloys (1.3–1.9× too low at 1200–1600 °C), and its errors (up to ~215 MPa)
   are as large as the room-temperature differences between finalists. It covers edge
   dislocations only, and a 2024 study finds screw dislocations rate-controlling at room
   temperature in VNbMoTaW, so the room-temperature agreement does not show the mechanism
-  is right. The ML strength model has a 202 MPa error on unseen alloy families;
+  is right. The ML strength model has a 196 MPa error on unseen alloy families;
   Thermo-Calc's model failed validation.
 - **Cost** uses 2025 raw-material prices (ore, oxide, ferroalloy), not high-purity metal,
   and tungsten's price moved several-fold during 2026.
@@ -234,8 +236,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **Ductility** is screened only with rule-of-mixtures indicators whose absolute cut-offs
   fail on the pure elements; it gives a ranking and a direction, not a prediction.
 - **Creep** is ranked with a power-law model whose diffusion term depends only on the solidus;
-  it gives relative creep strength, not creep rates or rupture lives, and has no creep data
-  on these alloys to check against.
+  it gives relative creep strength, not creep rates or rupture lives, and its
+  activation energy is 3–26 % above that measured in the only creep study in this family (VNbMoTaW).
 - **ML-potential results** (stacking-fault energies, D) come from MACE-MPA-0 on small
   random-alloy cells; single cells scatter by about ±0.1 J/m², and V and Ta are biased low.
   MACE failed the vacancy-energy check and is not used for defects.
@@ -267,6 +269,7 @@ pip install -r requirements.txt
 export MP_API_KEY=...            # optional; adds Materials Project structures to the report
 python -m pipeline.hea_model     # screen + classifier        -> reports/results.md
 python -m pipeline.hea_properties # density + strength         -> reports/properties_results.md
+python -m pipeline.calphad_summary # first five alloys + Scheil -> reports/calphad_results.md
 python -m pipeline.calphad_vs_ml # collect Thermo-Calc runs    -> data/calphad/calphad_vs_ml.csv
 python -m pipeline.study_results # study summary              -> reports/study_results.md
 python -m pipeline.figures       # README figures             -> reports/figures/
@@ -302,7 +305,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 99 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 106 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```

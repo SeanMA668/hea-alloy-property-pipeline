@@ -26,6 +26,7 @@ Classic Scheil: no diffusion in the solid while the alloy freezes. A wide range 
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 1 | W23.1 Mo7.1 Ta25.5 Nb25.2 V19.1 | 2712 | 2584 | 2183 | 1868 (at 99 % solid) | 844 | 2474 |
 | 3 | W15.1 Mo15.6 Ta29.0 Nb25.7 V14.6 | 2693 | 2602 | 2322 | 1890 (at 99 % solid) | 803 | 2521 |
+| 5 | W20 Mo20 Ta20 Nb20 V20 | 2665 | 2547 | 2195 | 1880 (at 99 % solid) | 785 | 2457 |
 
 - Only LIQUID and BCC_A2 appear in the Scheil plots: no second phase forms even in the last liquid (read from the exported plots; the tables hold only temperature and fraction solid).
 - The Scheil liquidus differs by a few °C from the equilibrium sweep for the same composition. That is within the precision of the two calculation types and does not change any conclusion.
