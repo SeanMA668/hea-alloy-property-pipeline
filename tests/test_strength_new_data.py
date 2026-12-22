@@ -41,6 +41,12 @@ def test_recorded_verdict():
     assert r["guess"] == pytest.approx(319, abs=2)
 
 
+def test_forest_verdict(data):
+    f = N.score_forest(data)
+    assert f["pass"] == {"a": False, "b": True, "c": False, "d": True}
+    assert f["hot"] == pytest.approx(108, abs=6)
+
+
 def test_ge_ductility_verdict():
     r = D.ge_test()
     assert (r["n"], r["n_sub"]) == (82, 15)

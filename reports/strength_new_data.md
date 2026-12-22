@@ -4,7 +4,7 @@
 
 Code: `pipeline/strength_new_data.py`. Data: `data/validation/ultera_in_system.csv`, transcribed by Adam Krajewski (Penn State) for the ULTERA database, with each paper's DOI ([source](https://github.com/amkrajewski/ULTERA-contribute-amkrajewski)). The plan and pass marks (`docs/preregistration/2026-12-22-new-strength-data.md`) were pushed to GitHub before any value was read. Nothing was fitted.
 
-**How far the data are checked.** Eight of the 27 values were seen in excerpts of the papers themselves, and none was contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription (`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three room-temperature values confirmed by an abstract alone carry 1507 MPa of error, and check (a) allows 1386 MPa for all 9 alloys together.
+**How far the data are checked.** Eight of the 27 main values were seen in excerpts of the papers themselves, and none was contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription (`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three room-temperature values confirmed by an abstract alone carry 1507 MPa of error, and check (a) allows 1386 MPa for all 9 alloys together.
 
 ## Pre-registered checks
 
@@ -65,8 +65,34 @@ The ranking is good at 600–1000 °C and poor at 1300 °C (ρ = 0.26), which is
 
 Neither is adopted. The retention model had already failed its own test (`strength_retention.md`); its fitted numbers are unchanged here.
 
+## The random forest does better when hot
+
+`hea_properties.py` has a second strength model, a random forest trained on 295 tests of many BCC alloy families. It was put through its own pre-registered test on the same alloys (`docs/preregistration/2026-12-22-ml-strength-new-data.md`).
+
+| Check | Needed | Got | |
+|---|---:|---:|---|
+| Mean error at 25 °C | ≤ 196 MPa | 278 MPa | **fail** |
+| Beats the physics model and one guess at 25 °C | < 319 MPa | 278 MPa | pass |
+| Rank correlation at 25 °C | ≥ 0.60 | -0.07 | **fail** |
+| Mean error at 1000 °C and up | < 199 MPa | 108 MPa | pass |
+
+The plan asked for all four, so the forest is not adopted as the general strength model. **At room temperature neither model is reliable for a new composition. At 1000 °C and above the forest is clearly closer** (108 vs 199 MPa), and at 600–1000 °C too (81 vs 234). Guessing the average of the two Senkov alloys at each temperature gives 208 MPa, so the forest has learned something real. It averages over what it has seen, so it squeezes differences between alloys, and it has seen MoNbTaW and WMoTaNbV hot.
+
+Finalists, in MPa:
+
+| Alloy | Forest, 1000 °C | Forest, 1300 °C | Physics model, 1000 °C | Physics model, 1300 °C |
+|---|---:|---:|---:|---:|
+| R5-1 | 576 | 550 | 579 | 450 |
+| R5-2 | 576 | 550 | 537 | 414 |
+| R5-13 | 576 | 550 | 519 | 399 |
+| R5-4 | 754 | 644 | 424 | 312 |
+| T6 | 575 | 548 | 492 | 375 |
+
+At 1300 °C the forest puts the finalists within 96 MPa of each other, less than its own error, so it does not support picking a finalist by strength. Its highest is R5-4, which the physics model ranks lowest, so the finalist strength order is open.
+
 ## What changes
 
+- For an absolute strength at 1000 °C or above, use the random forest (`hea_properties.py`), with its error.
 - Do not quote 154 MPa as the model's accuracy without this result beside it.
 - The finalist strength order (R5-1 > R5-2 > R5-13 > T6 > R5-4) is a model output with weak support at 25 and 1300 °C.
 - The model stays in the pipeline as an input-only estimate until Sean decides; no default was changed.

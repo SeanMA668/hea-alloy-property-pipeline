@@ -156,7 +156,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   shows the tested ingot was not equiatomic (at its measured composition the model gives
   about 1260 MPa). **A larger test then failed:** on nine further W-Mo-Ta-Nb-V alloys the mean error
   is 346 MPa, no better than guessing one value for all. The ranking held at 600–1000 °C but not at
-  25 or 1300 °C, so the finalist strength order is weakly supported
+  25 or 1300 °C, so the finalist strength order is weakly supported. The project's random forest
+  also fails at room temperature but is better when hot (108 vs 199 MPa error at 1000 °C and up)
   ([`reports/strength_new_data.md`](reports/strength_new_data.md)). A four-agent literature check of the model passed
   ([`docs/research/run-2026-11-13`](docs/research/run-2026-11-13/notes.md)).
 
@@ -341,7 +342,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 157 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 173 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```

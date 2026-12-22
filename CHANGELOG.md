@@ -5,6 +5,25 @@ All notable changes to this project. Dates are when the change was made; version
 
 ## [Unreleased]
 
+### Tests against new measurements, 2026-12-22
+Reported numbers that changed (old → new):
+- MACE check of the optimizer's γ_usf predictions: 8 alloys with one cell → 10 alloys with two cells;
+  mean error 0.091 → 0.090 J/m²; within 2σ 8 of 8 → 9 of 10 (BO-9 is outside).
+- Strength model: the 154 MPa error on four alloys is unchanged, but now stands beside **346 MPa on nine
+  unseen alloys**.
+- Ductility indicators vs measured strain, 4 → 13 alloys: B/G +0.95 → +0.52, Cauchy +0.95 → +0.35,
+  VEC −0.89 → −0.81.
+
+Added:
+- `strength_new_data.md`: nine W-Mo-Ta-Nb-V alloys the models had never seen, pre-registered. The
+  Maresca-Curtin model **failed**; the random forest failed at 25 °C and did better at 1000 °C and up.
+- `ductility.md`: VEC **failed** a pre-registered test on 82 GE Research alloys, and holds on 13 alloys
+  of our own system (exploratory).
+- `moduli_check.md`: rule-of-mixtures moduli rank 160 alloys as DFT does (ρ 0.99) but are 11.5 % low;
+  two of three limits missed narrowly.
+- `mobo.md`: γ_usf against measured strain; the batch scored without the strength objective.
+- Data files with sources: `ultera_in_system.csv`, `ge_ductility.csv`, `dft_moduli_jang2024.csv`.
+
 ### High-temperature strength, surrogate checks and research run, 2026-12-22
 No reported number changed.
 

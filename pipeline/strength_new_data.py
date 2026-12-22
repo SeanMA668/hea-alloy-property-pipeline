@@ -82,6 +82,70 @@ def score() -> dict:
     return r
 
 
+def forest(t: pd.DataFrame, seed: int = 42) -> pd.Series:
+    """The random forest of hea_properties.py, trained on all its data, applied to these alloys."""
+    from pipeline import hea_model as hm
+    from pipeline import hea_properties as H
+    s = H.strength_rows(H.load(H.DATA))
+    T, YS = H.col(s, "Test temperature"), H.col(s, "YS (MPa)")
+    known = {tuple(round(100 * float(c[e])) for e in ELS) for c, els in zip(s["comp"], s["els"]) if set(els) <= set(ELS)}
+    assert not any(tuple(round(r[e]) for e in ELS) in known for _, r in t[t["new"]].iterrows())
+    model = H.rf(seed).fit(s[hm.FEATURES + ["rho_mix", T]].to_numpy(), s[YS].to_numpy())
+    els = [[e for e in ELS if r[e] > 0] for _, r in t.iterrows()]
+    fr = [[r[e] / 100 for e in es] for es, (_, r) in zip(els, t.iterrows())]
+    x = hm.compute_features_general(els, fr)[hm.FEATURES].to_numpy()
+    rho = [H.density(e, f) for e, f in zip(els, fr)]
+    return pd.Series(model.predict(np.column_stack([x, rho, t["T_C"]])), index=t.index)
+
+
+def forest_section(t: pd.DataFrame, r: dict) -> list[str]:
+    f = score_forest(t)
+    ok = lambda k: "pass" if f["pass"][k] else "**fail**"
+    s = R.transfer_test().groupby("T_C")["measured"].mean()
+    flat = t.assign(flat=np.interp(t["T_C"], s.index, s))
+    base = by_alloy(flat[flat["T_C"] >= 1000], "flat")
+    fin = S.finalist_compositions()
+    g = pd.DataFrame([{**{e: c[e] for e in ELS}, "alloy": a, "T_C": T, "new": False} for a, c in fin.items() for T in (1000, 1300)])
+    g["rf"] = forest(g)
+    g["mc"] = [S.yield_strength({e: x[e] for e in ELS}, x["T_C"] + 273.15) for _, x in g.iterrows()]
+    w = g.pivot(index="alloy", columns="T_C", values=["rf", "mc"])
+    L = ["## The random forest does better when hot\n",
+         "`hea_properties.py` has a second strength model, a random forest trained on 295 tests of many BCC alloy families. "
+         "It was put through its own pre-registered test on the same alloys "
+         "(`docs/preregistration/2026-12-22-ml-strength-new-data.md`).\n",
+         "| Check | Needed | Got | |", "|---|---:|---:|---|",
+         f"| Mean error at 25 °C | ≤ 196 MPa | {f['mae']:.0f} MPa | {ok('a')} |",
+         f"| Beats the physics model and one guess at 25 °C | < {min(r['mae'], r['guess']):.0f} MPa | {f['mae']:.0f} MPa | {ok('b')} |",
+         f"| Rank correlation at 25 °C | ≥ 0.60 | {f['rho']:.2f} | {ok('c')} |",
+         f"| Mean error at 1000 °C and up | < {r['hot']['mc']:.0f} MPa | {f['hot']:.0f} MPa | {ok('d')} |", "",
+         "The plan asked for all four, so the forest is not adopted as the general strength model. "
+         "**At room temperature neither model is reliable for a new composition. At 1000 °C and above the forest is clearly "
+         f"closer** ({f['hot']:.0f} vs {r['hot']['mc']:.0f} MPa), and at 600–1000 °C too ({f['mid']:.0f} vs {r['mid']['mc']:.0f}). "
+         f"Guessing the average of the two Senkov alloys at each temperature gives {base:.0f} MPa, so the forest has learned something "
+         "real. It averages over what it has seen, so it squeezes differences between alloys, and it has seen MoNbTaW and WMoTaNbV hot.\n",
+         "Finalists, in MPa:\n", "| Alloy | Forest, 1000 °C | Forest, 1300 °C | Physics model, 1000 °C | Physics model, 1300 °C |",
+         "|---|---:|---:|---:|---:|"]
+    for a in fin:
+        x = w.loc[a]
+        L.append(f"| {a} | {x[('rf', 1000)]:.0f} | {x[('rf', 1300)]:.0f} | {x[('mc', 1000)]:.0f} | {x[('mc', 1300)]:.0f} |")
+    d = w[("rf", 1300)]
+    return [*L, "", f"At 1300 °C the forest puts the finalists within {d.max() - d.min():.0f} MPa of each other, "
+            f"{'less' if d.max() - d.min() < f['hot'] else 'not less'} than its own error, so it does not support picking a finalist by strength. "
+            f"Its highest is {d.idxmax()}, which the physics model ranks lowest, so the finalist strength order is open.\n"]
+
+
+def score_forest(t: pd.DataFrame) -> dict:
+    """docs/preregistration/2026-12-22-ml-strength-new-data.md"""
+    t = t.assign(rf=forest(t))
+    rt, hot, mc = t[t["new"] & (t["T_C"] == 25)], t[t["T_C"] >= 1000], score()
+    mid = t[t["T_C"].between(600, 1000)]
+    r = {"mae": by_alloy(rt, "rf"), "rho": float(spearmanr(rt["rf"], rt["measured"]).statistic), "hot": by_alloy(hot, "rf"),
+         "mid": by_alloy(mid, "rf"), "rt": rt}
+    r["pass"] = {"a": r["mae"] <= 196, "b": r["mae"] < min(mc["mae"], mc["guess"]), "c": r["rho"] >= 0.60,
+                 "d": r["hot"] < mc["hot"]["mc"]}
+    return r
+
+
 def mace_misfit(t: pd.DataFrame) -> pd.Series:
     """Exploratory: the volume correction from mlip_strength.py, which the project had decided not to use."""
     from pipeline import mlip_strength as Q
@@ -226,7 +290,9 @@ def report() -> str:
           f"| 1000 °C and up | {r['hot']['mc']:.0f} | {r['hot']['corrected']:.0f} | {r['hot']['retention']:.0f} |",
           "", "Neither is adopted. The retention model had already failed its own test (`strength_retention.md`); its fitted numbers "
           "are unchanged here.\n",
+          *forest_section(t, r),
           "## What changes\n",
+          "- For an absolute strength at 1000 °C or above, use the random forest (`hea_properties.py`), with its error.",
           "- Do not quote 154 MPa as the model's accuracy without this result beside it.",
           "- The finalist strength order (R5-1 > R5-2 > R5-13 > T6 > R5-4) is a model output with weak support at 25 and 1300 °C.",
           "- The model stays in the pipeline as an input-only estimate until Sean decides; no default was changed.",
