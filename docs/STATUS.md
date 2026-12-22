@@ -6,8 +6,9 @@ and `reports/`; what changed is in `CHANGELOG.md`; the latest full check is `rep
 ## Next in Thermo-Calc (access resumes after 2026-12-30)
 
 **Follow [`reports/run_plan.md`](https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/run_plan.md)**:
-entry values, order and expected results. In short: T3 first, then BO-2, BO-3, BO-4, BO-5, BO-7 and
-BO-8, then BO-9 and BO-10 if T3 was a mass-% error, or BO-1 and BO-6 if it was not. Check each run
+entry values, order and expected results. In short: T3 first, then BO-11 to BO-18 in order
+(stop after BO-15 if time is short). The earlier batch, BO-1 to BO-10, is optional: most of it was chosen
+with a strength model that has since failed. Check each run
 with `hea check-run <ID>` before starting the next.
 
 Later: a Ti/Cr screen (TiNbMoTaW, TiVNbMoTaW, CrMoNbTaW) needs TCHEA8 or later; the project has TCHEA6.

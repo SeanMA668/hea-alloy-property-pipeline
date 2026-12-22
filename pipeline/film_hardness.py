@@ -44,7 +44,8 @@ def score() -> dict:
     for k, g in d.groupby("set"):
         single = {e: rho(g[e], g["H_GPa"]) for e in ELS if g[e].max() > 0}
         best = max(single, key=lambda e: abs(single[e]))
-        out[k] = {"n": len(g), "mc": rho(g["mc"], g["H_GPa"]), "er": rho(g["er"], g["Er_GPa"]), "best": best,
+        out[k] = {"n": len(g), "mc": rho(g["mc"], g["H_GPa"]), "er": rho(g["er"], g["Er_GPa"]), "mc_er": rho(g["mc"], g["er"]),
+                  "soft": partial_rank(g["mc"], g["H_GPa"], g["Er_GPa"] / g["er"]), "best": best,
                   "best_rho": single[best], "h_er": rho(g["H_GPa"], g["Er_GPa"]),
                   "partial": partial_rank(g["mc"], g["H_GPa"], g["Er_GPa"]),
                   "er_meas": float(g["Er_GPa"].mean()), "er_pred": float(g["er"].mean())}
@@ -70,13 +71,15 @@ def report() -> str:
         f"| (c) Rule-of-mixtures modulus vs measured, set A | ρ ≥ {PASS:.2f} | {a['er']:.2f} | {ok('c')} |", "",
         "The model needed both (a) and (b).\n",
         "## Why set A is not strong support\n",
+        f"- **It cannot tell the strength model from simple stiffness.** In set A the strength model orders the films almost exactly "
+        f"as the rule-of-mixtures modulus does (ρ = {a['mc_er']:.3f}), so either would score the same.",
         f"- The films in set A are far too soft elastically: reduced modulus {a['er_meas']:.0f} GPa on average, where the "
         f"compositions should give about {a['er_pred']:.0f}. Set B matches ({b['er_meas']:.0f} vs {b['er_pred']:.0f}). Porosity or "
-        "oxygen could explain that, and would also change hardness.",
-        f"- Hardness and modulus rise together in set A (ρ = {a['h_er']:.2f}). With the modulus trend removed, the model's "
-        f"correlation with hardness is {a['partial']:.2f}.",
+        f"oxygen could explain that. It does not explain the trend, though: allowing for each film's softness, ρ is still {a['soft']:.2f}.",
+        f"- Hardness and measured modulus rise together in set A (ρ = {a['h_er']:.2f}). With the modulus trend removed, the model's "
+        f"correlation with hardness is {a['partial']:.2f}: little is left that stiffness does not already carry.",
         f"- One element alone does nearly as well in set A: {a['best']} content gives ρ = {a['best_rho']:.2f}.\n",
-        "These three points were looked at after the result.\n",
+        "These points were looked at after the result.\n",
         "## Reading\n",
         "This does not rescue the strength model, which failed on bulk alloys (`strength_new_data.md`).\n"])
 

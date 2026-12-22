@@ -105,9 +105,10 @@ def main() -> None:
          "`hea check-run T3 new_T3.csv --accept`, then step 2 (step 3a if you also run the earlier batch) |",
          f"| Solidus {t3.iloc[0].solidus_C:.0f} °C, split {t3.iloc[0].split_C:.0f} °C, same as before | the old "
          "run was right and the model is wrong there | keep the old file, then step 2 (step 3b if you also run the earlier batch) |",
-         "| Anything else | probably a new entry mistake | check fields and units, rerun |", "",
-         "## 2. Recommended batch: BO-11 to BO-18, whatever T3 shows\n",
-         "Chosen on solidus, density and γ_usf (`mobo_robust.md`). They meet the split limit whether or not T3 was a mass-% error. "
+         "| Anything else | probably a new entry mistake | check fields and units, rerun. If it repeats, refit the models "
+         "(`hea reports`) before step 2, because a much higher split would put most of the batch in doubt |", "",
+         "## 2. Recommended batch: BO-11 to BO-18, for either expected T3 result\n",
+         "Chosen on solidus, density and γ_usf (`mobo_robust.md`). They meet the split limit (P about 0.9 or better) whether or not T3 was a mass-% error. "
          "If time is short, run them in this order and stop anywhere.\n",
          *head, *_rows(expected(no_t3, pd.read_csv(ROBUST))), "",
          f"## 3. The earlier batch: {len(safe)} alloys, only if predicted strength matters to you\n",
