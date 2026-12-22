@@ -365,6 +365,28 @@ def check_section(path=None):
     return L
 
 
+def without_strength(res, seed: int = 0) -> dict:
+    """The batch's hypervolume gain when the strength objective is ignored, against random batches."""
+    p, o, k = res["prop"], res["obs"], [0, 2, 3]
+    Yo, pool = o[OBJ].to_numpy()[:, k], res["pool_Y"][:, k]
+    Yb = p[["pred_solidus_C", "density_gcc", "pred_usf_Jm2"]].to_numpy(float)
+    s = np.asarray(SENSE)[k]
+    allY = np.vstack([Yo, pool]) * s
+    lo, hi = allY.min(0), allY.max(0)
+    n = lambda Y: (Y * s - lo) / (hi - lo)
+    front = n(Yo)[pareto_mask(n(Yo))]
+
+    def gain(Y):
+        h = HV(front, seed=seed)
+        v = h.value()
+        for y in n(Y):
+            h.add(y)
+        return h.value() - v
+
+    rnd = [gain(pool[np.random.default_rng(100 + r).choice(len(pool), len(p), replace=False)]) for r in range(20)]
+    return {"batch": gain(Yb), "random": float(np.mean(rnd)), "sd": float(np.std(rnd)), "best_random": float(max(rnd))}
+
+
 def strain_section(model) -> list[str]:
     """Exploratory: the gamma_usf surrogate against measured room-temperature compressive strain."""
     from pipeline.ductility import in_system_strain
@@ -452,6 +474,13 @@ def report(res) -> str:
                  f"{r['density_gcc']:.2f} | {r['usf_Jm2']:.2f} |")
     L += [""] + check_section()
     L += [""] + strain_section(res["usf"])
+    w = without_strength(res)
+    L += ["## If the strength objective is wrong\n",
+          "The strength model failed on unseen alloys (`strength_new_data.md`), and its ranking at 1300 °C is poor. Scored on "
+          f"solidus, density and γ_usf alone, the same batch still adds {w['batch']:+.3f} to the hypervolume, against "
+          f"{w['random']:+.3f} ± {w['sd']:.3f} for a random feasible batch (best of 20: {w['best_random']:+.3f}). "
+          + ("So the batch is still worth calculating without trusting the strength model.\n" if w["batch"] > w["best_random"]
+             else "So without strength the batch is not clearly better than random picks.\n")]
     L += ["", "## Caveats\n",
           f"- The constraint is a split below {al.SPLIT_GOAL:.0f} °C, 50 °C looser than \"single-phase to "
           "500 °C\", so a pick can meet it and still split just above 500 °C.",

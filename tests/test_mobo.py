@@ -43,3 +43,14 @@ def test_check_section_scores_predictions(tmp_path):
     assert "| BO-2 |" in txt and "+0.05" in txt
     assert "3 of 3 within 2σ" in txt
     assert M.check_section(tmp_path / "missing.csv") == []
+
+
+def test_batch_value_without_strength():
+    import pandas as pd
+    obs = pd.DataFrame({"solidus_C": [2500.0, 2600], "YS_1300C_MPa": [1.0, 1], "density_gcc": [12.0, 13], "usf_Jm2": [1.2, 1.3]})
+    pool = np.column_stack([np.linspace(2400, 2800, 40), np.ones(40), np.linspace(14, 11, 40), np.linspace(1.6, 1.0, 40)])
+    best = pd.DataFrame({"pred_solidus_C": [2800], "density_gcc": [11.0], "pred_usf_Jm2": [1.0]})
+    worst = pd.DataFrame({"pred_solidus_C": [2400], "density_gcc": [14.0], "pred_usf_Jm2": [1.6]})
+    good = M.without_strength({"prop": best, "obs": obs, "pool_Y": pool})
+    assert good["batch"] > 0 and good["batch"] >= good["best_random"]
+    assert M.without_strength({"prop": worst, "obs": obs, "pool_Y": pool})["batch"] == pytest.approx(0.0)
