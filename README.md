@@ -264,7 +264,8 @@ make reports                                                    # rebuild all re
 
 From Python: `from pipeline.api import predict`. Quickstart, API reference and a model
 card per model (inputs, validation, limitations) are in [`docs/`](docs/index.md)
-(`mkdocs serve` to browse); changes are in [`CHANGELOG.md`](CHANGELOG.md).
+(`mkdocs serve` to browse, or online at
+https://seanma668.github.io/hea-alloy-property-pipeline/docs/ after the next deploy); changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Reproduce
 

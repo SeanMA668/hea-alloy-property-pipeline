@@ -219,3 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 __pycache__/
+
+# docs built into the dashboard folder for GitHub Pages
+/site/docs/

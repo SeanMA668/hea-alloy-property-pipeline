@@ -1,5 +1,6 @@
 site_name: hea-design
 site_description: Design pipeline for W-Mo-Ta-Nb-V refractory high-entropy alloys
+site_url: https://seanma668.github.io/hea-alloy-property-pipeline/docs/
 repo_url: https://github.com/SeanMA668/hea-alloy-property-pipeline
 # site/ is the GitHub Pages dashboard, so the docs build elsewhere.
 site_dir: build/docs
