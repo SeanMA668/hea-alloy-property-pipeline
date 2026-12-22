@@ -192,12 +192,18 @@ def report() -> str:
          "| Alloy | T (°C) | Measured (MPa) | MC (MPa) | This model (MPa) |", "|---|---:|---:|---:|---:|"]
     for r in t.itertuples():
         L.append(f"| {r.alloy} | {r.T_C:.0f} | {r.measured:.0f} | {r.mc:.0f} | {r.new:.0f} |")
+    c3, t3, m3 = V.NBMOTA
     L += ["", f"Fit: θ₀ = {p[0]:.3f}, m = {p[1]:.2f}.\n",
+          "**Extra alloy.** The plan was to also score any further W-Mo-Ta-Nb-V alloy found by research run "
+          f"2026-12-22. One was found: laser-clad NbMoTa, {m3:.0f} MPa at {t3:.0f} °C, about 12 % below full density. "
+          f"This model gives {yield_strength(c3, t3):.0f} MPa and MC gives {S.yield_strength(c3, t3 + 273.15):.0f}. "
+          "Both are far too low; this model is closer. One point does not change the verdict.\n",
           "## What it shows\n",
           "- Melting point explains part of the loss of strength, but not enough.",
-          "- MoNbTaW and WMoTaNbV keep more of their strength when hot than the law allows. The error is in the "
-          f"temperature law, not the MC starting value: starting from the measured room-temperature strength still "
-          f"leaves {alt:.0f} MPa error at 1200–1600 °C.",
+          "- From 1000 °C up, MoNbTaW and WMoTaNbV keep more of their strength than the law allows. At 600 °C they keep "
+          "less. So the measured curves are flatter than the law.",
+          "- At 1200–1600 °C the error comes from the temperature law, not the MC starting value: starting from the "
+          f"measured room-temperature strength still leaves {alt:.0f} MPa error.",
           "- Most training alloys contain Zr or Hf, and many of those soften quickly. That is a possible reason, seen "
           "after the fact and not tested here.\n",
           "## Decision\n",

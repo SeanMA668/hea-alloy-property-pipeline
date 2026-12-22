@@ -114,6 +114,21 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   entry error and is flagged for rechecking, not changed; it also inflates the split-temperature
   calibration factor (2.47 with it, 1.33 without). Two of the optimizer's eight proposed alloys
   (BO-1, BO-6) pass the single-phase constraint only with T3 as recorded, so T3 gets rerun first.
+- **The surrogate matches a phase diagram it never saw.** Along a Thermo-Calc isopleth through
+  R5-1 (V from 7 to 30 %), it is off by 0.9 °C on the solidus and 22 °C on the split temperature on
+  average. All four checks were fixed before the plot was read
+  ([`reports/isopleth_check.md`](reports/isopleth_check.md)).
+
+  <img src="reports/figures/isopleth_check.png" alt="Surrogate against the R5-1 isopleth" width="560">
+
+- **The finalists tolerate normal casting scatter.** With 1 at.% random error in every element, each
+  keeps at least a 98 % chance of splitting only below 550 °C. V is the element to control: R5-13
+  has room for only about 3 at.% more ([`reports/tolerance.md`](reports/tolerance.md)).
+- **High-temperature strength is still unsolved, and two fixes failed.** A third alloy from an
+  independent source (NbMoTa, 1000 °C) is 2.3× stronger than the model says. Another published
+  constant does not close the gap, and a model built on how 22 other refractory alloys lose
+  strength failed its pre-registered test
+  ([`reports/strength_retention.md`](reports/strength_retention.md)).
 - **Thermo-Calc agrees with experiments on phases.** All four W-Mo-Ta-Nb-V alloys with
   reported phases (MoNbTaW, NbTaVW, MoNbTaV, WMoTaNbV) are single-phase BCC in experiments,
   and TCHEA6 predicts single-phase BCC for all of them at casting and annealing
@@ -295,6 +310,9 @@ python -m pipeline.mlip_alloy_d  # alloy D and γ_usf on SQS cells (--compute ne
 python -m pipeline.mlip_vacancy  # vacancy-energy check (--pure needs [mlip])   -> reports/mlip_vacancy.md
 python -m pipeline.validation    # validation and uncertainty  -> reports/validation.md
 python -m pipeline.benchmark_search # search-strategy benchmark -> reports/search_benchmark.md
+python -m pipeline.isopleth_check # surrogate vs an unseen phase diagram -> reports/isopleth_check.md
+python -m pipeline.tolerance     # casting tolerance of the finalists -> reports/tolerance.md
+python -m pipeline.strength_retention # high-T strength test (failed) -> reports/strength_retention.md
 python -m pipeline.dashboard     # browser explorer data       -> site/data.json
 pytest                           # tests
 ```
@@ -313,7 +331,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 116 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 152 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```

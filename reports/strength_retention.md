@@ -35,10 +35,13 @@ The Maresca–Curtin (MC) model is about right at room temperature and 1.3–1.9
 
 Fit: θ₀ = 0.396, m = 2.01.
 
+**Extra alloy.** The plan was to also score any further W-Mo-Ta-Nb-V alloy found by research run 2026-12-22. One was found: laser-clad NbMoTa, 530 MPa at 1000 °C, about 12 % below full density. This model gives 307 MPa and MC gives 234. Both are far too low; this model is closer. One point does not change the verdict.
+
 ## What it shows
 
 - Melting point explains part of the loss of strength, but not enough.
-- MoNbTaW and WMoTaNbV keep more of their strength when hot than the law allows. The error is in the temperature law, not the MC starting value: starting from the measured room-temperature strength still leaves 289 MPa error at 1200–1600 °C.
+- From 1000 °C up, MoNbTaW and WMoTaNbV keep more of their strength than the law allows. At 600 °C they keep less. So the measured curves are flatter than the law.
+- At 1200–1600 °C the error comes from the temperature law, not the MC starting value: starting from the measured room-temperature strength still leaves 289 MPa error.
 - Most training alloys contain Zr or Hf, and many of those soften quickly. That is a possible reason, seen after the fact and not tested here.
 
 ## Decision
