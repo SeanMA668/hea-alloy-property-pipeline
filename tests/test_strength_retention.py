@@ -34,3 +34,6 @@ def test_room_temperature_value_is_maresca_curtin():
 def test_recorded_verdict():
     v = R.verdicts()
     assert v["pass"] == {"a": False, "b": False, "c": True, "d": False, "e": True}
+    assert v["a"] == pytest.approx(288, abs=3)
+    assert v["b"] == pytest.approx(124, abs=3)
+    assert v["d"] == pytest.approx(0.52, abs=0.01)

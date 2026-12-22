@@ -37,6 +37,8 @@ Fit: θ₀ = 0.396, m = 2.01.
 
 **Extra alloy.** The plan was to also score any further W-Mo-Ta-Nb-V alloy found by research run 2026-12-22. One was found: laser-clad NbMoTa, 530 MPa at 1000 °C, about 12 % below full density. This model gives 307 MPa and MC gives 234. Both are far too low; this model is closer. One point does not change the verdict.
 
+**Detail not in the plan.** Hot and room-temperature values were also matched by processing method. Without that step the results are 289, 124 and 0.52, so the verdict is the same.
+
 ## What it shows
 
 - Melting point explains part of the loss of strength, but not enough.

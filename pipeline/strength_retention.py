@@ -198,6 +198,8 @@ def report() -> str:
           f"2026-12-22. One was found: laser-clad NbMoTa, {m3:.0f} MPa at {t3:.0f} °C, about 12 % below full density. "
           f"This model gives {yield_strength(c3, t3):.0f} MPa and MC gives {S.yield_strength(c3, t3 + 273.15):.0f}. "
           "Both are far too low; this model is closer. One point does not change the verdict.\n",
+          "**Detail not in the plan.** Hot and room-temperature values were also matched by processing method. "
+          "Without that step the results are 289, 124 and 0.52, so the verdict is the same.\n",
           "## What it shows\n",
           "- Melting point explains part of the loss of strength, but not enough.",
           "- From 1000 °C up, MoNbTaW and WMoTaNbV keep more of their strength than the law allows. At 600 °C they keep "

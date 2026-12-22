@@ -81,11 +81,11 @@ def report(t: pd.DataFrame) -> str:
     worst = t.loc[t["p_sd2"].idxmin()]
     low_v = t.loc[t["room_V"].idxmin()]
     L = ["# How accurately must a finalist be cast?\n".replace("\\\n", ""),
-         f"With 1 at.% random scatter in every element, every finalist keeps at least a {100 * t['p_sd1'].min():.0f} % "
+         f"With 1 at.% random scatter in every element, every finalist keeps a {np.floor(100 * t['p_sd1'].min()):.0f} % or better "
          f"chance of splitting only below {al.SPLIT_GOAL:.0f} °C. At 2 at.% the lowest is {worst.alloy}, at "
-         f"{100 * worst.p_sd2:.0f} %.\n",
+         f"{100 * worst.p_sd2:.0f} %. These scatter levels are assumptions, not measured casting data.\n",
          "Code: `pipeline/tolerance.py`. Uses the split-temperature surrogate with its calibrated uncertainty; the "
-         "surrogate was checked on an unseen phase diagram in `isopleth_check.md`. Everything is computed twice, "
+         "surrogate was off by about 20 °C on the one phase diagram it was checked against (`isopleth_check.md`). Everything is computed twice, "
          "with the suspect point T3 and without it, and **the less favourable value is shown**.\n",
          "## Chance of meeting the limit\n",
          "| Alloy | As designed | ±0.5 at.% | ±1 at.% | ±2 at.% |", "|---|---:|---:|---:|---:|"]

@@ -81,6 +81,14 @@ CASES = {
         "validation", r"and ([0-9.]+) for the split; without T3 it is [0-9.]+ and ([0-9]\.[0-9]+)")),
     "Ta and cost": lambda: "Ta content explains {} % of the".format(*find(
         "cost_supply", r"alone explains (\d+) % of the variation")),
+    "isopleth solidus": lambda: "it is off by {} °C on average".format(*find(
+        "isopleth_check", r"off by ([0-9.]+) °C on the solidus")),
+    "isopleth split": lambda: "weaker: {} °C off".format(*find(
+        "isopleth_check", r"solidus and ([0-9]+) °C on the split")),
+    "tolerance": lambda: "at least a {} % chance of splitting only below 550 °C; at 2 at.% the lowest is {} %".format(
+        *find("tolerance", r"keeps a (\d+) % or better .*? lowest is \S+, at (\d+) %")),
+    "tightest V": lambda: "{} has room for only about {} at.% more".format(*find(
+        "tolerance", r"tightest V margin is (\S+), (\d+) at")),
     "density error": lambda: "(median error {1} % on {0} measured alloys)".format(*find(
         "properties_results", r"vs (\d+) measured densities: median error ([0-9.]+) %")),
 }

@@ -103,6 +103,26 @@ def score() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return d, s, v
 
 
+def linear_baseline(d: pd.DataFrame) -> dict:
+    """The same scores for ordinary least squares on composition (added after the result was known)."""
+    t = pd.read_csv(P.COMPARISON)
+    A = np.column_stack([np.ones(len(t)), t[al.ELS[:-1]].to_numpy(float)])
+    B = np.column_stack([np.ones(len(d)), d[al.ELS[:-1]].to_numpy(float)])
+    fit = {k: B @ np.linalg.lstsq(A, t[k].to_numpy(float), rcond=None)[0] for k in ("solidus_C", "split_C")}
+    fit["split_C"] = np.maximum(fit["split_C"], SWEEP_MIN)
+    m = (d["V"] >= 7).to_numpy()
+    return {"solidus_mae": float(np.abs(fit["solidus_C"] - d["solidus_C"])[m].mean()),
+            "split_mae": float(np.abs(fit["split_C"] - d["split_C"])[m].mean()),
+            "V_at_550": crossing(d["V"], fit["split_C"])}
+
+
+def leave_each_out(d: pd.DataFrame) -> pd.Series:
+    """Split error on the isopleth after leaving out each training alloy in turn."""
+    t, m = pd.read_csv(P.COMPARISON), (d["V"] >= 7).to_numpy()
+    out = {a: (predict(t[t["alloy"] != a], d)["split"] - d["split_C"]).abs()[m].mean() for a in t["alloy"]}
+    return pd.Series(out).sort_values()
+
+
 def figure(d: pd.DataFrame, out=None):
     import matplotlib
     matplotlib.use("Agg")
@@ -131,16 +151,21 @@ def report() -> str:
     d.to_csv(P.DATA / "validation" / "isopleth_R5-1.csv", index=False)
     figure(d)
     m, n = s.iloc[0], s.iloc[1]
+    lin, drop = linear_baseline(d), leave_each_out(d)
+    better = drop[drop < drop["T3"]]
+    short = (d["split_C"] - d["split T3 as recorded"])[d["V"] >= 13]
     ok = lambda k: "pass" if v["pass"][k] else "**fail**"
     n_in = int((d["V"] >= 7).sum())
     allp = all(v["pass"].values())
-    L = ["# Surrogate against a Thermo-Calc phase diagram it never saw\n",
+    L = ["# Surrogate against a Thermo-Calc phase diagram not used in training\n",
          f"**{'Passed all four pre-registered checks.' if allp else 'Did not pass every pre-registered check.'}** "
          f"Along the line through R5-1 with V from 7 to 30 %, the surrogate is off by {m.solidus_mae:.1f} °C on the "
-         f"solidus and {m.split_mae:.0f} °C on the split temperature, on average.\n",
+         f"solidus and {m.split_mae:.0f} °C on the split temperature, on average. The solidus result is strong; the "
+         "split result is not, because a straight-line fit does as well.\n",
          "Code: `pipeline/isopleth_check.py`. Pass marks: `docs/preregistration/2026-12-22-isopleth.md`. The "
          "diagram (`data/calphad/hea_R5-1_isopleth.png`, TCHEA6; Mo 21.4, Ta 28.8, Nb 8.4, W as balance) was never "
-         f"used to train a model. Values were read off the image every 1 % V ({n_in} scored points); one pixel is 2.6 °C.\n",
+         "used to train a model, but it had been seen by eye before the pass marks were set (the split reaches "
+         f"500 °C near 11 % V), so the last check was partly informed. Values were read off the image every 1 % V ({n_in} scored points); one pixel is 2.6 °C.\n",
          "| Check | Needed | Got | |", "|---|---:|---:|---|",
          f"| Reading the plot: solidus at R5-1 | within {LIMITS['a']:.0f} °C | {v['read_error']:+.1f} °C | {ok('a')} |",
          f"| Solidus, mean error | ≤ {LIMITS['b']:.0f} °C | {m.solidus_mae:.1f} °C | {ok('b')} |",
@@ -149,10 +174,23 @@ def report() -> str:
          "", "![Isopleth check](figures/isopleth_check.png)\n",
          "The grey band (V below 7 %) is outside the 5–35 % range the surrogate is meant for, or next to R5-1 itself, "
          "and is not scored.\n",
-         "## What this says about T3\n",
+         "## How hard was this test?\n",
+         "Not very, for the split temperature. A straight-line fit to the same training alloys, added after the "
+         "result was known, would also pass checks 2 to 4:\n",
+         "| | Surrogate | Straight line |", "|---|---:|---:|",
+         f"| Solidus, mean error | {m.solidus_mae:.1f} °C | {lin['solidus_mae']:.1f} °C |",
+         f"| Split temperature, mean error | {m.split_mae:.0f} °C | {lin['split_mae']:.0f} °C |",
+         f"| V where the split passes 550 °C (diagram: {v['V_at_550']:.1f} %) | {m.V_at_550:.1f} % | {lin['V_at_550']:.1f} % |",
+         "", "So this diagram supports the solidus surrogate, and shows no advantage of the split surrogate over a "
+         "straight line. "
+         f"The surrogate's split is also {'too low at every point' if (short > 0).all() else 'mostly too low'} from "
+         f"V = 13 % up, by up to {short.max():.0f} °C. That is the optimistic direction.\n",
+         "## What this says about T3: nothing reliable\n",
          f"Leaving out T3 lowers the split error from {m.split_mae:.0f} to {n.split_mae:.0f} °C on this diagram. "
-         f"The solidus error hardly changes ({m.solidus_mae:.1f} and {n.solidus_mae:.1f} °C). This supports T3 being wrong as "
-         "recorded, from data that has nothing to do with T3, but it is not proof.\n",
+         f"The solidus error hardly changes ({m.solidus_mae:.1f} and {n.solidus_mae:.1f} °C). But leaving out any of "
+         f"{len(better)} other alloys lowers the split error more (for example {better.index[0]}, to {better.iloc[0]:.0f} °C), and nobody "
+         "suspects those. The pre-registration expected this comparison to be evidence about T3; it is not. The case "
+         "against T3 rests on `validation.md`.\n",
          "## Limits\n",
          "- One line through composition space, with Mo, Ta and Nb fixed. It starts at a training alloy (R5-1).",
          "- It tests agreement with Thermo-Calc, not with experiment.",

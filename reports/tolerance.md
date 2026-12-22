@@ -1,8 +1,8 @@
 # How accurately must a finalist be cast?
 
-With 1 at.% random scatter in every element, every finalist keeps at least a 98 % chance of splitting only below 550 °C. At 2 at.% the lowest is R5-4, at 91 %.
+With 1 at.% random scatter in every element, every finalist keeps a 97 % or better chance of splitting only below 550 °C. At 2 at.% the lowest is R5-4, at 91 %. These scatter levels are assumptions, not measured casting data.
 
-Code: `pipeline/tolerance.py`. Uses the split-temperature surrogate with its calibrated uncertainty; the surrogate was checked on an unseen phase diagram in `isopleth_check.md`. Everything is computed twice, with the suspect point T3 and without it, and **the less favourable value is shown**.
+Code: `pipeline/tolerance.py`. Uses the split-temperature surrogate with its calibrated uncertainty; the surrogate was off by about 20 °C on the one phase diagram it was checked against (`isopleth_check.md`). Everything is computed twice, with the suspect point T3 and without it, and **the less favourable value is shown**.
 
 ## Chance of meeting the limit
 

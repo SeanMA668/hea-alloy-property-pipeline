@@ -22,6 +22,13 @@ def test_pre_registered_checks_pass(scored):
     assert all(scored[2]["pass"].values())
 
 
+def test_headline_errors(scored):
+    d, s, _ = scored
+    assert s.iloc[0]["solidus_mae"] == pytest.approx(0.9, abs=0.2)
+    assert s.iloc[0]["split_mae"] == pytest.approx(21.7, abs=1.0)
+    assert I.linear_baseline(d)["split_mae"] == pytest.approx(18.9, abs=0.3)
+
+
 def test_crossing():
     assert I.crossing([0, 1, 2], [500, 540, 560]) == pytest.approx(1.5)
     assert np.isnan(I.crossing([0, 1], [500, 510]))
