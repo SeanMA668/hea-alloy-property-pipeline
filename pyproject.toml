@@ -43,7 +43,20 @@ Repository = "https://github.com/SeanMA668/hea-alloy-property-pipeline"
 Dashboard = "https://seanma668.github.io/hea-alloy-property-pipeline/"
 
 [tool.setuptools]
-packages = ["pipeline"]
+# pipeline._data* are the repository's data folders: only the small tables the models are fitted
+# on, so that `hea predict` works without a clone.
+packages = ["pipeline", "pipeline._data.calphad", "pipeline._data.mlip", "pipeline._data.rounds"]
+
+[tool.setuptools.package-dir]
+pipeline = "pipeline"
+"pipeline._data.calphad" = "data/calphad"
+"pipeline._data.mlip" = "data/mlip"
+"pipeline._data.rounds" = "data/rounds"
+
+[tool.setuptools.package-data]
+"pipeline._data.calphad" = ["calphad_vs_ml.csv", "study_results.csv"]
+"pipeline._data.mlip" = ["*.csv"]
+"pipeline._data.rounds" = ["*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

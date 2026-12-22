@@ -132,6 +132,15 @@ def main(argv: list[str] | None = None) -> int:
         out = predict(_parse_composition(a.composition), surrogates=not a.no_gp)
         print(json.dumps(out, indent=2))
         return 0
+    from pipeline import paths as P
+
+    if not P.IN_REPO and (cmd == "reports" or cmd in COMMANDS):
+        print(
+            f"`hea {cmd}` reads and writes files of the repository, so it needs a clone "
+            "(see docs/quickstart.md). `hea predict` works without one.",
+            file=sys.stderr,
+        )
+        return 2
     if cmd == "reports":
         for name in REPORT_ORDER:
             print(f"== hea {name}", flush=True)

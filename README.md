@@ -252,6 +252,10 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 ## Install and use as a package
 
 ```bash
+# predictions only, no clone needed
+pip install git+https://github.com/SeanMA668/hea-alloy-property-pipeline
+
+# everything, from a clone
 pip install -r requirements.txt && pip install --no-deps -e .   # adds the `hea` command
 hea predict W=35 Mo=21.4 Ta=28.8 Nb=8.4 V=6.4                   # every modelled property, as JSON
 hea list                                                        # one subcommand per script below
@@ -308,7 +312,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 114 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 116 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```

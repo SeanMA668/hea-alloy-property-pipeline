@@ -5,6 +5,13 @@ All notable changes to this project. Dates are when the change was made; version
 
 ## [Unreleased]
 
+### Installable without a clone, 2026-12-22
+No reported number changed.
+- The package now ships the small tables its models are fitted on, so `hea predict` and
+  `pipeline.api` work after `pip install git+https://github.com/SeanMA668/hea-alloy-property-pipeline`.
+  Before, an installed copy failed with `FileNotFoundError`.
+- Commands that need the repository say so instead of crashing.
+
 ### Ready for the next Thermo-Calc results, 2026-12-22
 No reported number changed.
 

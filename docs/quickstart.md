@@ -2,8 +2,17 @@
 
 ## Install
 
-The package is used from a clone of the repository, because the models are fitted at
-run time on data committed under `data/`.
+**Only predictions?** No clone needed (Python 3.11+):
+
+```bash
+pip install git+https://github.com/SeanMA668/hea-alloy-property-pipeline
+hea predict W=35 Mo=21.4 Ta=28.8 Nb=8.4 V=6.4
+```
+
+This installs current versions of the dependencies, so the last digits can differ from the reports.
+
+**Reports, the optimizer or new Thermo-Calc data** need a clone, because those commands read
+and write files in the repository:
 
 ```bash
 git clone https://github.com/SeanMA668/hea-alloy-property-pipeline
