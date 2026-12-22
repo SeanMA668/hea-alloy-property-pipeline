@@ -114,7 +114,7 @@ def figure(t, out=None):
     ax.set_yscale("log")
     ax.set_xlabel("Solidus (°C, Thermo-Calc)")
     ax.set_ylabel(f"Creep strength at 1300 °C relative to {REF}")
-    ax.set_title("Power-law creep ranking, 28 single-phase alloys", fontsize=10)
+    ax.set_title(f"Power-law creep ranking, {len(t)} single-phase alloys", fontsize=10)
     fig.tight_layout()
     fig.savefig(out)
     plt.close(fig)
@@ -169,7 +169,7 @@ def report() -> str:
         L.append(f"| {r['alloy']} | {r['solidus_C']:.0f} | {r['Q_kJmol']:.0f} | {r['G_GPa']:.0f} | "
                  f"{r['strength_rel_1100C']:.2f} / {r['strength_rel_1300C']:.2f} / {r['strength_rel_1500C']:.2f} | "
                  f"{r['rate_rel_1300C']:.1f}× |")
-    L += ["", "## Top 5 of the 28 single-phase alloys at 1300 °C\n",
+    L += ["", f"## Top 5 of the {len(t)} single-phase alloys at 1300 °C\n",
           "| Alloy | W | Mo | Ta | Nb | V | Solidus (°C) | Creep strength vs R5-1 |",
           "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for _, r in top.head(5).iterrows():
@@ -178,7 +178,7 @@ def report() -> str:
     L += ["", "![Creep ranking](figures/creep_ranking.png)\n",
           "## What drives the ranking\n",
           f"- Creep strength follows the solidus almost exactly (Spearman ρ = {rho_sol:.2f} across "
-          "the 28 alloys), because Q scales with Tm and enters an exponential: 100 °C of solidus "
+          f"the {len(t)} alloys), because Q scales with Tm and enters an exponential: 100 °C of solidus "
           f"changes the creep rate at 1300 °C by about {np.exp(17 * 100 / 1573.15):.0f}×.",
           f"- After removing the solidus trend, the remainder tracks the shear modulus "
           f"(ρ = {rho_G:.2f}): at equal solidus, stiffer alloys creep slower.",

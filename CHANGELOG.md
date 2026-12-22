@@ -5,6 +5,26 @@ All notable changes to this project. Dates are when the change was made; version
 
 ## [Unreleased]
 
+### Ready for the next Thermo-Calc results, 2026-12-22
+No reported number changed.
+
+Added:
+- `reports/run_plan.md` (`hea run-plan`): order, entry values and expected results of the next
+  session, with replacements BO-9 and BO-10 if T3 turns out to be a mass-% error.
+- `hea check-run <ID>`: compares a new export with the model and with common entry mistakes.
+  On past runs: 10 of 11 entry errors identified, 1 false alarm in 44. `--accept` relabels a
+  mass-% run and keeps both results.
+- `tests/study_size.py`: the tests fail when new alloys are added until the report texts have
+  been read through.
+
+Fixed:
+- Results saved for BO-1 to BO-8 would have been ignored: the optimizer's batches were never
+  read as planned compositions. They now are (`data/rounds/mobo_batch*_points.csv`).
+- Rerunning the optimizer after new results would have reused the names BO-1 to BO-8 for other
+  alloys. A BO number now always means one composition.
+- BO alloys, and rounds from 10 on, would have been counted as round 1 in the by-round forecasts.
+- Alloy counts in five reports were typed into the text; they are now computed.
+
 ### Audit, 2026-12-22 (`reports/audit.md`)
 Reported numbers that changed (old → new). No finalist result changed.
 - ML strength model, repeated MPEA measurements now counted once: tests 337 → 295, error

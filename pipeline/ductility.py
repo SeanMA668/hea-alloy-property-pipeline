@@ -330,11 +330,11 @@ def report() -> str:
              "rule-of-mixtures D gives trends that disagree with experiment, which is why it "
              "is not computed here.\n")
 
-    L.append("## 5. The 50 study alloys and finalists\n")
+    L.append(f"## 5. The {len(study)} study alloys and finalists\n")
     L.append("![Ductility map](figures/ductility_map.png)\n")
-    L.append(f"All 50 alloys: B/G {study['pugh_BG'].min():.2f}–{study['pugh_BG'].max():.2f}, "
+    L.append(f"All {len(study)} alloys: B/G {study['pugh_BG'].min():.2f}–{study['pugh_BG'].max():.2f}, "
              f"Cauchy {study['cauchy_GPa'].min():.0f}–{study['cauchy_GPa'].max():.0f} GPa, VEC "
-             f"{study['VEC'].min():.2f}–{study['VEC'].max():.2f}. The 28 single-phase alloys: "
+             f"{study['VEC'].min():.2f}–{study['VEC'].max():.2f}. The {len(sp)} single-phase alloys: "
              f"B/G {sp['pugh_BG'].min():.2f}–{sp['pugh_BG'].max():.2f}.\n")
     L.append("| Alloy | W | Mo | Ta | Nb | V | B/G | Poisson | Cauchy (GPa) | Zener A | VEC |")
     L.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")

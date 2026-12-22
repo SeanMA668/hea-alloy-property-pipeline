@@ -29,6 +29,8 @@ COMMANDS: dict[str, tuple[str, str, str]] = {
     "calphad-vs-ml": ("calphad_vs_ml", "Compare Thermo-Calc phases with the ML screen", ""),
     "active-learning": ("active_learning", "Propose the next Thermo-Calc batch (writes a round file)", ""),
     "study-design": ("study_design", "Propose a multi-objective Thermo-Calc batch (writes a round file)", ""),
+    "check-run": ("check_run", "Was a Thermo-Calc run entered correctly? (hea check-run BO-2)", ""),
+    "run-plan": ("run_plan", "Order and expected results of the next Thermo-Calc session", ""),
     "study-results": ("study_results", "Study summary table and CSV", ""),
     "figures": ("figures", "README figures", ""),
     "finalists": ("finalists", "Finalist validation report", ""),

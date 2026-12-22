@@ -5,6 +5,7 @@ import pytest
 
 from pipeline import cost_supply as cs
 from pipeline import sensitivity as sens
+from tests.study_size import N_ALLOYS
 
 ELS = sens.ELS
 
@@ -44,7 +45,7 @@ def test_solidus_signs_follow_melting_points(result):
 
 
 def test_split_sensitivity_uses_only_alloys_above_the_floor(result):
-    assert result["n_split"] + result["n_single"] == 50
+    assert result["n_split"] + result["n_single"] == N_ALLOYS
     assert result["split_range"][0] > sens.FLOOR_C
 
 

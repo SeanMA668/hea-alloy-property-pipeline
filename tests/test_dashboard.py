@@ -10,6 +10,7 @@ from pipeline import creep as CR
 from pipeline import ductility as DU
 from pipeline import mobo as MB
 from pipeline import paths as P
+from tests.study_size import N_ALLOYS, N_SINGLE
 
 SITE = P.ROOT / "site"
 ELS = ["W", "Mo", "Ta", "Nb", "V"]
@@ -113,10 +114,10 @@ def test_browser_pareto_matches_python(data):
 
 
 def test_data_file_is_current(data):
-    assert len(data["alloys"]) == 50 and len(data["X"]) == 50
+    assert len(data["alloys"]) == len(data["X"]) == N_ALLOYS
     prop = pd.read_csv(P.ROUNDS / "mobo_proposal.csv")
     assert [p["id"] for p in data["mobo"]["proposal"]] == prop["id"].tolist()
-    assert len(data["mobo"]["observed"]) == 28
+    assert len(data["mobo"]["observed"]) == N_SINGLE
     u = MB.UsfModel(0)
     assert data["usf"]["alloys"] == u.table["alloy"].tolist()
     assert np.allclose(data["usf"]["y"], u.y)

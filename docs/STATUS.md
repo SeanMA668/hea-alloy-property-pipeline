@@ -5,12 +5,12 @@ and `reports/`; what changed is in `CHANGELOG.md`; the latest full check is `rep
 
 ## Next in Thermo-Calc (access resumes after 2026-12-30)
 
-1. **Rerun T3 first**, in mole %: Mo 32.1, Ta 28.2, Nb 29.4, V 5.2, W balance (5.1).
-   If it was entered correctly the first time, the solidus comes back at 2460 °C and the split at
-   668 °C. If it was a mass-% error, expect about 2600 °C and no clear split above 500 °C.
-2. **BO-2, BO-3, BO-4, BO-5, BO-7, BO-8** (`data/rounds/mobo_proposal.csv`): worth running either way.
-3. **BO-1 and BO-6** only if T3 comes back unchanged.
-4. Ti/Cr screen (TiNbMoTaW, TiVNbMoTaW, CrMoNbTaW): needs TCHEA8 or later; the project has TCHEA6.
+**Follow [`reports/run_plan.md`](https://github.com/SeanMA668/hea-alloy-property-pipeline/blob/main/reports/run_plan.md)**:
+entry values, order and expected results. In short: T3 first, then BO-2, BO-3, BO-4, BO-5, BO-7 and
+BO-8, then BO-9 and BO-10 if T3 was a mass-% error, or BO-1 and BO-6 if it was not. Check each run
+with `hea check-run <ID>` before starting the next.
+
+Later: a Ti/Cr screen (TiNbMoTaW, TiVNbMoTaW, CrMoNbTaW) needs TCHEA8 or later; the project has TCHEA6.
 
 ## Thermo-Calc rules that caused errors before
 

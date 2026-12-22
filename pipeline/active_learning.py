@@ -88,6 +88,19 @@ def _n_points() -> int:
     return len(pd.read_csv(P.COMPARISON))
 
 
+def round_of(alloy: str) -> int:
+    """Study round of an alloy: #1-#5 and T1-T9 are round 1, R<k>-... is round k, and the
+    optimizer's batches (data/rounds/mobo_batch<b>*_points.csv, ids BO-n) follow round 5."""
+    if m := re.match(r"R(\d+)-", alloy):
+        return int(m.group(1))
+    if alloy.startswith("BO-"):
+        for f in sorted(P.ROUNDS.glob("mobo_batch*_points.csv")):
+            if alloy in set(pd.read_csv(f)["id"]):
+                return 5 + int(re.match(r"mobo_batch(\d+)", f.name).group(1))
+        raise KeyError(f"{alloy} is in no data/rounds/mobo_batch*_points.csv")
+    return 1
+
+
 def next_round() -> int:
     nums = [int(m.group(1)) for p in P.ROUNDS.glob("calphad_round*_points.csv")
             if (m := re.search(r"round(\d+)_", p.name))]

@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from pipeline import creep as C
+from tests.study_size import N_SINGLE
 
 COMP = {"W": 20, "Mo": 20, "Ta": 20, "Nb": 20, "V": 20}
 
@@ -26,7 +27,7 @@ def test_table_reference_is_one():
     t = C.table().set_index("alloy")
     assert t.loc[C.REF, "strength_rel_1300C"] == pytest.approx(1.0)
     assert t.loc[C.REF, "rate_rel_1300C"] == pytest.approx(1.0)
-    assert len(t) == 28
+    assert len(t) == N_SINGLE
 
 
 def test_n1_sensitivity_and_finalist_order():

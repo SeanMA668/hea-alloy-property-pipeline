@@ -42,7 +42,7 @@ MOBO_CHECK_OUT = P.DATA / "mlip" / "mobo_check_usf.csv"
 
 
 def composition(alloy: str) -> dict:
-    """Mole percent. Looks in CHECKS, then study_results.csv, then the MOBO proposal (BO-n),
+    """Mole percent. Looks in CHECKS, then study_results.csv, the frozen MOBO batches, the current proposal,
     then mobo_check_usf.csv (so BO compositions stay readable after the proposal is replaced);
     an explicit spec such as 'W=30,Mo=20,Ta=20,Nb=20,V=10' is also accepted."""
     if alloy in CHECKS:
@@ -51,7 +51,8 @@ def composition(alloy: str) -> dict:
         c = {k.strip(): float(v) for k, v in (x.split("=") for x in alloy.split(","))}
         assert set(c) <= set(ELEMENTS), f"unknown element in {alloy}"
         return {e: c.get(e, 0.0) for e in ELEMENTS}
-    for f, key in ((P.CALPHAD / "study_results.csv", "alloy"), (PROPOSAL, "id"),
+    batches = [(f, "id") for f in sorted(P.ROUNDS.glob("mobo_batch*_points.csv"))]
+    for f, key in ((P.CALPHAD / "study_results.csv", "alloy"), *batches, (PROPOSAL, "id"),
                    (MOBO_CHECK_OUT, "alloy")):
         if f.exists():
             d = pd.read_csv(f).drop_duplicates(key).set_index(key)

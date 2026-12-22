@@ -43,6 +43,7 @@ def compositions() -> dict[str, dict[str, float]]:
         comps[f"#{n}"] = c
     extra = P.ROUNDS / "calphad_extra_points.csv"  # runs at compositions other than planned (e.g. mass-% entry)
     for f in [P.ROUNDS / "calphad_test_points.csv", *sorted(P.ROUNDS.glob("calphad_round*_points.csv")),
+              *sorted(P.ROUNDS.glob("mobo_batch*_points.csv")),
               *([extra] if extra.exists() else [])]:
         for _, r in pd.read_csv(f).iterrows():
             comps[r["id"]] = {e: r[e] / 100 for e in hm.ELEMENTS}
