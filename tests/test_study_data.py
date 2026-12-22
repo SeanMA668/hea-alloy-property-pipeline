@@ -5,6 +5,7 @@ import pytest
 
 from pipeline import active_learning as al
 from pipeline import paths as P
+from tests.study_size import N_ALLOYS, N_SINGLE
 
 ELS = al.ELS
 
@@ -14,8 +15,9 @@ def study():
     return pd.read_csv(P.COMPARISON)
 
 
-def test_fifty_unique_alloys(study):
-    assert len(study) == 50
+def test_reports_were_reviewed_for_this_dataset(study):
+    """Fails when Thermo-Calc results are added: see tests/study_size.py for what to do."""
+    assert (len(study), int(study["single_to_500"].sum())) == (N_ALLOYS, N_SINGLE)
     assert study["alloy"].is_unique
 
 

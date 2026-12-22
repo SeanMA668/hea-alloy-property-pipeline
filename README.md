@@ -20,7 +20,8 @@ On top of the Thermo-Calc loop, the project screens room-temperature ductility (
 indicators and stacking-fault energies from the MACE-MPA-0 machine-learning potential on
 random-alloy cells), ranks creep resistance, and runs a constrained multi-objective Bayesian
 optimization over solidus, high-temperature strength, density and a ductility proxy. A
-batch of eight compositions from it is ready to calculate in Thermo-Calc. Models are checked
+batch of eight compositions from it is ready to calculate in Thermo-Calc, with a
+[run plan](reports/run_plan.md) that lists what each run should give. Models are checked
 against measurements or DFT wherever data exist, and the whole pipeline installs as a package with a `hea` command and a
 `predict(composition)` API.
 
@@ -203,7 +204,9 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
 - **The surrogate caught data-entry errors.** Two batches came back hundreds of degrees
   off prediction in one direction. Testing alternatives showed one batch was entered as
   mass % instead of mole %, and another was shifted one element over; both were confirmed
-  and the runs kept at the compositions actually calculated (`data/rounds/`).
+  and the runs kept at the compositions actually calculated (`data/rounds/`). `hea check-run`
+  now makes that check right after each run; on past runs it identified 10 of 11 entry errors, with
+  1 false alarm in 44.
 - **Composition pattern.** Single-phase alloys average 9.6 at.% V against 23.1 % for those
   that split, and contain more W and Ta. This is a pattern in these calculations, not a
   tested rule. The surrogate's slopes agree: +1 at.% V lowers the solidus by 18 °C and
@@ -293,9 +296,9 @@ pytest                           # tests
 
 To run another round: `python -m pipeline.study_design --batch 8` writes the next
 compositions to `data/rounds/`. Calculate them in Thermo-Calc (mole %, W as balance,
-500–3000 °C), save the tables as `data/calphad/hea_<ID>.csv`, then rerun the last three
-commands. The optimizer's batch (`python -m pipeline.mobo`) is in
-`data/rounds/mobo_proposal.csv`, in Thermo-Calc's entry order (Mo, Ta, Nb, V, W as balance).
+500–3000 °C), save the tables as `data/calphad/hea_<ID>.csv`, check each with
+`hea check-run <ID>`, then run `hea reports`. The next planned session, including the
+optimizer's batch, is in [`reports/run_plan.md`](reports/run_plan.md).
 Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps need the
 `[mlip]` extra (mace-torch, atomman, icet, ase) and take about 7 minutes per cell on 2 cores.
 
@@ -305,7 +308,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 106 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 114 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```

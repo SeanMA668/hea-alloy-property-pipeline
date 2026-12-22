@@ -41,11 +41,6 @@ plt.rcParams.update({
 })
 
 
-def round_of(alloy: str) -> int:
-    """Round 1 = initial candidates (#1-#5) and test points T1-T9; R<k>-... = round k."""
-    return int(alloy[1]) if alloy.startswith("R") else 1
-
-
 def melting_vs_density(d: pd.DataFrame, out):
     s, m = d[d["single_phase_500C"]], d[~d["single_phase_500C"]]
     front = s.iloc[sd.pareto(np.column_stack([s["solidus_C"], -s["density_gcc"]]))]
@@ -119,7 +114,7 @@ def prediction_by_round(d: pd.DataFrame, out):
 def main():
     P.FIGURES.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(P.CALPHAD / "study_results.csv")
-    d["round"] = d["alloy"].map(round_of)
+    d["round"] = d["alloy"].map(al.round_of)
     melting_vs_density(d, P.FIGURES / "melting_vs_density.png")
     r = prediction_by_round(d, P.FIGURES / "prediction_by_round.png")
     print(r.round(1).to_string(index=False))

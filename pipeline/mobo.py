@@ -171,9 +171,27 @@ class HV:
 
 # ---------------- main ----------------
 
-def run(batch: int = 8, seed: int = 0, n_pool: int = 6000, n_mc: int = 24) -> dict:
+def batch_ids(rows: list[dict]) -> list[str]:
+    """IDs for a proposal. A BO number always means one composition: a batch that repeats a
+    frozen one (data/rounds/mobo_batch*_points.csv) keeps its IDs, anything new continues
+    after the highest number ever used."""
+    used = 0
+    comps = [tuple(float(r[e]) for e in ELS) for r in rows]
+    for f in sorted(P.ROUNDS.glob("mobo_batch*_points.csv")):
+        b = pd.read_csv(f)
+        if [tuple(float(r[e]) for e in ELS) for _, r in b.iterrows()] == comps:
+            return b["id"].tolist()
+        used = max(used, *(int(i.split("-")[1]) for i in b["id"]))
+    return [f"BO-{used + k}" for k in range(1, len(rows) + 1)]
+
+
+def run(batch: int = 8, seed: int = 0, n_pool: int = 6000, n_mc: int = 24,
+        table: pd.DataFrame | None = None, planned: np.ndarray | None = None) -> dict:
+    """table: Thermo-Calc results to learn from (default: the committed study table).
+    planned: mole fractions already going to be calculated; they join the front at their
+    predicted means before the first pick, so new picks complement them."""
     rng = np.random.default_rng(seed)
-    d = pd.read_csv(P.COMPARISON)
+    d = pd.read_csv(P.COMPARISON) if table is None else table
     Xd = d[ELS].to_numpy() / 100
     cv_split = al.loo(Xd, d["split_C"].to_numpy(), seed)
     cv_sol = al.loo(Xd, d["solidus_C"].to_numpy(), seed)
@@ -205,6 +223,10 @@ def run(batch: int = 8, seed: int = 0, n_pool: int = 6000, n_mc: int = 24) -> di
     norm_ = lambda Y: (Y * SENSE - lo) / (hi - lo)
     front_o = norm_(Yo)[pareto_mask(norm_(Yo))]
     hv = HV(front_o, seed=seed)
+    if planned is not None:
+        Yk = np.column_stack([m_sol.predict(planned), strength(planned), density(planned), usf.predict(planned)])
+        for y in norm_(Yk):
+            hv.add(y)
     hv0 = hv.value()
 
     # EHVI for every feasible candidate, then greedy batch
@@ -234,16 +256,17 @@ def run(batch: int = 8, seed: int = 0, n_pool: int = 6000, n_mc: int = 24) -> di
         base.append(h.value() - hv0)
 
     rows = []
-    for k, (j, g) in enumerate(zip(picks, gains), 1):
+    for j, g in zip(picks, gains):
         pct = {e: round(100 * Xp[j, i], 1) for i, e in enumerate(ELS) if e != "W"}
         pct["W"] = round(100 - sum(pct.values()), 1)
-        rows.append({"id": f"BO-{k}", **{e: pct[e] for e in ELS},
+        rows.append({"id": "", **{e: pct[e] for e in ELS},
                      "p_single_phase": round(float(p_ok[j]), 2),
                      "pred_solidus_C": round(float(sol_mu[j])), "solidus_sd_C": round(float(sol_sd[j])),
                      "YS_1300C_MPa": round(float(ys[j])), "density_gcc": round(float(rho[j]), 2),
                      "pred_usf_Jm2": round(float(u_mu[j]), 2), "usf_sd_Jm2": round(float(u_sd[j]), 2),
                      "ehvi": round(g, 4)})
     prop = pd.DataFrame(rows)
+    prop["id"] = batch_ids(rows)
     obs = d.loc[ok, ["alloy"] + ELS].reset_index(drop=True)
     obs[OBJ] = Yo
     obs["on_front"] = pareto_mask(norm_(Yo))

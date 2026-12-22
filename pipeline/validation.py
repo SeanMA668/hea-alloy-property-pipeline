@@ -195,10 +195,6 @@ def coverage(y, mu, sd, censor_at=None) -> dict:
     return out
 
 
-def round_of(alloy: str) -> int:
-    return int(alloy[1]) if alloy.startswith("R") else 1
-
-
 def _abs_z(y, mu, sd, cens):
     z = np.abs((y - mu) / sd)
     return z[~np.isclose(y, cens)] if cens is not None else z
@@ -250,7 +246,7 @@ def gp_calibration(seed: int = 0, exclude=()) -> tuple[pd.DataFrame, pd.DataFram
         pts.append(pd.DataFrame({"alloy": d["alloy"], "target": t, "y": y, "mu_loo": mu,
                                  "sd_raw": sd, "z": (y - mu) / sd, "censored": ~ok}))
 
-    d["round"] = d["alloy"].map(round_of)
+    d["round"] = d["alloy"].map(al.round_of)
     for t, cens in (("solidus_C", None), ("split_C", 500.0)):
         Y, M, S, F, Q68, Q95 = [], [], [], [], [], []
         for k in sorted(d["round"].unique())[1:]:
@@ -424,6 +420,7 @@ def build(seed: int = 0) -> str:
          "pconf": "prospective: conformal quantiles from earlier-round LOO"}
     rows_in = dens[dens["in_system"]]
     rms_dens = float(np.sqrt(np.mean(dens["err_pct"] ** 2)))
+    n_cens = int(pts["censored"].sum())
     sol_raw = (c(cal, "solidus_C", S["raw"], "cov68"), c(cal, "solidus_C", S["raw"], "cov95"))
 
     L = ["# Model validation and uncertainty", "",
@@ -452,13 +449,13 @@ def build(seed: int = 0) -> str:
          f"| Rule-of-mixtures density | MPEA, refractory-only alloys | median abs. error "
          f"{dens['err_pct'].abs().median():.1f} %, RMS {rms_dens:.1f} % | {len(dens)} alloys "
          f"({len(rows_in)} in system: {', '.join(f'{e:+.1f} %' for e in rows_in['err_pct'])}) | Good |",
-         f"| GP solidus, 68 / 95 % intervals | 50 Thermo-Calc alloys, leave-one-out | coverage raw "
+         f"| GP solidus, 68 / 95 % intervals | {len(pts) // 2} Thermo-Calc alloys, leave-one-out | coverage raw "
          f"{_pct(sol_raw[0])} / {_pct(sol_raw[1])}; conformal {_pct(c(cal, 'solidus_C', S['conf'], 'cov68'))} / "
-         f"{_pct(c(cal, 'solidus_C', S['conf'], 'cov95'))} | 50 | Raw sd overconfident, mostly because of one alloy (T3, section 3); conformal intervals calibrated |",
-         f"| GP split temperature, 68 / 95 % | same (28 censored at 500 °C) | coverage raw "
+         f"{_pct(c(cal, 'solidus_C', S['conf'], 'cov95'))} | {len(pts) // 2} | Raw sd overconfident, mostly because of one alloy (T3, section 3); conformal intervals calibrated |",
+         f"| GP split temperature, 68 / 95 % | same ({n_cens} censored at 500 °C) | coverage raw "
          f"{_pct(c(cal, 'split_C', S['raw'], 'cov68'))} / {_pct(c(cal, 'split_C', S['raw'], 'cov95'))}; "
          f"with the pipeline's rms factor {_pct(c(cal, 'split_C', S['rms'], 'cov68'))} / "
-         f"{_pct(c(cal, 'split_C', S['rms'], 'cov95'))} | 50 | Raw too narrow; the factor the pipeline applies fixes it (slightly wide at 68 %) |",
+         f"{_pct(c(cal, 'split_C', S['rms'], 'cov95'))} | {len(pts) // 2} | Raw too narrow; the factor the pipeline applies fixes it (slightly wide at 68 %) |",
          f"| GP, prospective by round | rounds 2–5, model fitted on earlier rounds | solidus 95 % coverage raw "
          f"{_pct(c(cal, 'solidus_C', S['praw'], 'cov95'))}, conformal {_pct(c(cal, 'solidus_C', S['pconf'], 'cov95'))}; "
          f"split raw {_pct(c(cal, 'split_C', S['praw'], 'cov95'))}, conformal {_pct(c(cal, 'split_C', S['pconf'], 'cov95'))} "
@@ -657,7 +654,7 @@ def build(seed: int = 0) -> str:
     L += ["### T3 looks like a mass-% entry error", "",
           "T3 is the largest outlier for both targets (solidus 140 °C below the leave-one-out "
           "prediction, split 162 °C above). The same check that found the round-2 mass-% batch "
-          "(`calphad_extra_points.csv`) was repeated with the GP fitted on the other 49 alloys:", "",
+          f"(`calphad_extra_points.csv`) was repeated with the GP fitted on the other {len(pts) // 2 - 1} alloys:", "",
           "| Composition tested | W | Mo | Ta | Nb | V | GP solidus | Thermo-Calc solidus | GP split | Thermo-Calc split |",
           "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for _, r in t3.iterrows():
@@ -696,7 +693,7 @@ def build(seed: int = 0) -> str:
           "is available.",
           "2. **Calibration factor (`active_learning.loo`).** The rms factor is computed from all "
           "leave-one-out errors including each scored alloy's own, and one outlier dominates it. "
-          f"`active_learning.md` reports the split factor as 1.5 on 34 alloys; on the current 50 it is "
+          f"`active_learning.md` reports the split factor as 1.5 on 34 alloys; on the current {len(pts) // 2} it is "
           f"{f_spl:.2f}, or {f_spl_wo:.2f} without T3. A robust alternative (conformal quantiles, "
           "section 3) is provided in `validation.py`. Decision: not switched on before T3 is rerun, "
           "because the rerun removes the cause (`audit.md`).",
