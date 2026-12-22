@@ -10,7 +10,8 @@ isotropically with the potential. Then, with the same atoms:
                                                        atoms relaxed along the normal only)
   D = gamma_surf / gamma_usf
 Pure-element check (reports/mlip_planar.md): MACE D within 5 % for W, Mo, Nb; low by 13 % (Ta)
-and 18 % (V). One SQS and one fault position per alloy, so chemical scatter is not sampled.
+and 18 % (V). One fault position per cell; chemical scatter is sampled only by running several
+SQS seeds (single cells scatter by about 0.1 J/m2 in gamma_usf and up to 0.8 in D).
 
 Usage: python -m pipeline.mlip_alloy_d --compute [--seed=N] ALLOY [ALLOY ...]
        python -m pipeline.mlip_alloy_d --usf [--seed=N] ALLOY ...   (gamma_usf only -> alloy_usf.csv)

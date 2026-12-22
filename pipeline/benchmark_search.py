@@ -136,6 +136,11 @@ def runs_to_find(r):
     return ok.combine_first(allr).reset_index()
 
 
+def median_runs(runs: pd.Series) -> float:
+    """Median runs to find the target, counting repeats that never found it as infinitely many."""
+    return float(runs.fillna(np.inf).median())
+
+
 def report(r, a, random_expected):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.grid": True, "grid.color": "#e6e5e1",
@@ -183,7 +188,8 @@ def report(r, a, random_expected):
     for s in STRATS:
         q = f[f["strategy"] == s]["runs"]
         g20 = r[(r["strategy"] == s) & (r["runs"] == 20)]["gap_C"].median()
-        med = f"{q.median():.0f}" if q.notna().sum() > a.repeats / 2 else f"> {r['runs'].max()}"
+        m = median_runs(q)
+        med = f"{m:.0f}" if np.isfinite(m) else f"> {r['runs'].max()}"
         L.append(f"| {LABEL[s]} | {q.notna().sum()}/{a.repeats} | {med} | {g20:.0f} |")
     L += ["", f"Random search would need about **{random_expected:.0f} runs** on average "
           "(median over repeats of 1 / fraction of the pool that qualifies), against 8–10 for the "

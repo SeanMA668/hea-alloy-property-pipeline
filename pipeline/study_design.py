@@ -49,8 +49,8 @@ def pareto(obj: np.ndarray) -> np.ndarray:
 def strength_model(seed: int):
     with contextlib.redirect_stdout(io.StringIO()):
         df = hp.load(hp.DATA)
-    YS, T, TT, MS = (hp.col(df, s) for s in ("YS (MPa)", "Test temperature", "Type of test", "Microstructure"))
-    s = df[df[YS].notna() & (df[TT] == "C") & (df[MS].str.strip() == "BCC") & df[T].notna()]
+    YS, T = hp.col(df, "YS (MPa)"), hp.col(df, "Test temperature")
+    s = hp.strength_rows(df)
     feats = hm.FEATURES + ["rho_mix", T]
     return hp.rf(seed).fit(s[feats].to_numpy(), s[YS].to_numpy())
 

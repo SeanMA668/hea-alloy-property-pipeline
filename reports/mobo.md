@@ -10,7 +10,7 @@ Code: `pipeline/mobo.py`. Picks the next compositions to calculate by how much t
 | Yield strength at 1300 °C | max | Maresca–Curtin, elemental inputs (`strength_model.py`) | mean error 154 MPa at room temperature (n = 4) |
 | Density | min | rule of mixtures | 0.3 % median error on measured alloys |
 | γ_usf (110)[111] | min | Δ-learning: rule of mixtures of MACE elemental values + GP on SQS residuals (14 alloys, 36 SQS cells) | leave-one-out below |
-| Constraint: single-phase BCC to 500 °C | P ≥ 0.9 | split-temperature GP, calibrated | leave-one-out MAE 26 °C |
+| Constraint: split below 550 °C | P ≥ 0.9 | split-temperature GP, calibrated | leave-one-out MAE 26 °C |
 
 γ_usf stands in for ductility because it separated R5-4 from R5-1 with no overlap across six random cells each, while D's surface-energy half added scatter (`mlip_alloy_d.md`).
 
@@ -135,6 +135,8 @@ n = 8. Mean absolute error 0.091 J/m² (rule of mixtures 0.169); mean signed err
 
 ## Caveats
 
+- The constraint is a split below 550 °C, 50 °C looser than "single-phase to 500 °C", so a pick can meet it and still split just above 500 °C.
+- The solidus sd is multiplied by a calibration factor of 6.3, almost all of it caused by one suspect alloy (T3). `validation.md` section 3 shows which picks depend on T3.
 - Only solidus and γ_usf carry uncertainty; strength and density are deterministic model outputs, so EHVI cannot account for their model error.
 - Maresca–Curtin underpredicts measured strength at high temperature (literature notes, C40), so the 1300 °C values rank alloys rather than predict them.
 - γ_usf is an MLIP quantity (V, Ta biased) and a ductility proxy, not a ductility prediction; the GP is trained on few alloys and its uncertainty grows away from them.

@@ -149,7 +149,7 @@ def main():
           f"{ref['eq_range_C'].min():.0f}–{ref['eq_range_C'].max():.0f} °C. So the search that "
           "favoured high melting point also produced alloys that should segregate less. The "
           "finalists are also lower in V, which is consistent with V widening the freezing range "
-          "in these calculations; this is an observation across seven alloys, not a tested rule. "
+          "in these calculations; this is an observation across eight alloys, not a tested rule. "
           "In the five Scheil runs added for this report (finalists and #5), the "
           "Thermo-Calc plots show only liquid + BCC; no other phase forms during "
           "solidification.\n"]

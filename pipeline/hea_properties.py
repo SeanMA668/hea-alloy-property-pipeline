@@ -72,6 +72,24 @@ def load(path: Path) -> pd.DataFrame:
     return df
 
 
+def strength_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Compression yield strengths of single-phase BCC alloys, each measurement counted once.
+
+    Later compilations in the dataset quote earlier papers' values again under their own DOI
+    (room temperature sometimes as 23 instead of 25 C). A row with the same composition,
+    temperature and strength as an earlier row from a DIFFERENT source is dropped; the first
+    (primary) one stays. Equal values within one source are kept: they are separate tests.
+    """
+    YS, T, TT, MS, DOI = (col(df, c) for c in ("YS (MPa)", "Test temperature", "Type of test",
+                                               "Microstructure", "doi"))
+    s = df[df[YS].notna() & (df[TT] == "C") & (df[MS].str.strip() == "BCC") & df[T].notna()].copy()
+    key = pd.DataFrame({
+        "comp": s["comp"].map(lambda c: tuple(sorted((str(e), round(float(v), 3)) for e, v in c.items()))),
+        "T": np.where(s[T] <= 30, 25.0, s[T]), "YS": s[YS]}, index=s.index)
+    first_doi = s[DOI].fillna("").groupby([key["comp"], key["T"], key["YS"]]).transform("first")
+    return s[s[DOI].fillna("") == first_doi].copy()
+
+
 def rf(seed):
     return RandomForestRegressor(n_estimators=500, min_samples_leaf=2, n_jobs=-1, random_state=seed)
 
@@ -84,7 +102,7 @@ def main(argv=None):
 
     df = load(DATA)
     YS, HV, T = col(df, "YS (MPa)"), col(df, "HV"), col(df, "Test temperature")
-    TT, MS, ED = col(df, "Type of test"), col(df, "Microstructure"), col(df, "Exp. Density")
+    MS, ED = col(df, "Microstructure"), col(df, "Exp. Density")
 
     # ---- density check ------------------------------------------------------
     d = df[df[ED].notna()].drop_duplicates("FORMULA")
@@ -93,7 +111,7 @@ def main(argv=None):
 
     # ---- yield strength ---------------------------------------------------
     feats = hm.FEATURES + ["rho_mix", T]
-    s = df[df[YS].notna() & (df[TT] == "C") & (df[MS].str.strip() == "BCC") & df[T].notna()].copy()
+    s = strength_rows(df)
     X, y, g = s[feats].to_numpy(), s[YS].to_numpy(), s["system"].to_numpy()
     p = cross_val_predict(rf(args.seed), X, y, cv=GroupKFold(5), groups=g)
     ys_metrics = {"n": len(s), "systems": s["system"].nunique(),
@@ -143,7 +161,8 @@ def main(argv=None):
     L.append("")
     L.append("## How far to trust it\n")
     L.append(f"- **Yield strength:** {ys_metrics['n']} compression tests on single-phase BCC alloys "
-             f"from {ys_metrics['systems']} chemical systems. Cross-validation grouped by system: "
+             f"from {ys_metrics['systems']} chemical systems (values quoted again by a later paper are "
+             f"counted once). Cross-validation grouped by system: "
              f"R² {ys_metrics['r2']:.2f}, mean absolute error **{ys_metrics['mae']:.0f} MPa** "
              f"(predicting the average every time: {ys_metrics['mae_base']:.0f} MPa). Differences "
              f"between candidates smaller than about {ys_metrics['mae']:.0f} MPa are not meaningful.")
@@ -169,11 +188,16 @@ def main(argv=None):
              + ", and it narrows the measured gap. The same WMoTaNbV alloy is reported at "
              "1246 and 2612 MPa at room temperature by different studies: measured strength "
              "depends strongly on processing and testing.")
-    L.append("- **Reading the candidate table:** #1, #2, #3 and the control are predicted within "
-             "a few tens of MPa of each other above 600 °C, well inside the model error, so the "
-             "model cannot separate them on strength. #4 is predicted about 240 MPa weaker at "
-             "1000 °C, which is just above the error. Small non-monotonic steps with temperature "
-             "(e.g. 600 vs 1000 °C) are noise from the forest, not physics.")
+    others = [r for r in rows if not r["name"].startswith("#4")]
+    r4 = next(r for r in rows if r["name"].startswith("#4"))
+    hot = [t for t in TEMPS_C if t >= 1000]
+    spread = max(max(r[t][0] for r in others) - min(r[t][0] for r in others) for t in hot)
+    gap = float(np.mean([r[1000][0] for r in others])) - r4[1000][0]
+    L.append(f"- **Reading the candidate table:** #1, #2, #3 and the control are predicted within "
+             f"{spread:.0f} MPa of each other at 1000 and 1200 °C, well inside the model error, so the "
+             f"model cannot separate them on strength. #4 is predicted about {gap:.0f} MPa weaker at "
+             f"1000 °C, which is {'above' if gap > ys_metrics['mae'] else 'also inside'} the error. "
+             "Small non-monotonic steps with temperature are noise from the forest, not physics.")
     L.append(f"- **Density:** rule of mixtures vs {len(d)} measured densities: median error "
              f"{derr.abs().median():.1f} %; for this system "
              + ", ".join(f"{r['FORMULA'].replace(' ', '')} {r['rho_mix']:.2f} vs {r[ED]:.2f} g/cm³"
@@ -182,7 +206,7 @@ def main(argv=None):
     L.append(f"- **Hardness was not usable:** {hv_metrics['n']} room-temperature BCC alloys, grouped "
              f"cross-validation R² {hv_metrics['r2']:.2f}, error {hv_metrics['mae']:.0f} HV vs "
              f"{hv_metrics['mae_base']:.0f} HV for the average. It is not reported for the candidates.")
-    L.append("- **Not modelled:** ductility, oxidation resistance, creep. Refractory alloys of this "
+    L.append("- **Not modelled here:** ductility (`ductility.md`), creep (`creep.md`), oxidation. Refractory alloys of this "
              "family are known to be brittle at room temperature; strength alone does not make a "
              "usable alloy.\n")
     Path(args.out).write_text("\n".join(L))

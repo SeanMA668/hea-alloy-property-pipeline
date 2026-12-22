@@ -296,6 +296,32 @@ def entry_check(alloy: str = "T3", seed: int = 0) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def batch_check(suspect: str = "T3", seed: int = 0) -> pd.DataFrame:
+    """Do the optimizer's proposed alloys still pass the single-phase constraint if one suspect
+    training alloy is dropped, or re-read as mass %? Same GP and calibration as mobo.py."""
+    from pipeline import active_learning as al
+    from pipeline.composition import mass_to_mole
+    d = pd.read_csv(P.COMPARISON)
+    b = pd.read_csv(P.ROUNDS / "mobo_proposal.csv")
+    Xb = b[al.ELS].to_numpy(float) / 100
+    X = d[al.ELS].to_numpy(float) / 100
+    keep = (d["alloy"] != suspect).to_numpy()
+    X_mass = X.copy()
+    X_mass[~keep] = mass_to_mole(X[~keep], al.ELS)
+    y = d["split_C"].to_numpy()
+    out = b[["id", *al.ELS]].copy()
+    for name, Xt, yt in (("as_recorded", X, y), ("without", X[keep], y[keep]), ("as_mass_pct", X_mass, y)):
+        cv = al.loo(Xt, yt, seed)
+        mu, sd = al.gp(seed).fit(Xt, yt).predict(Xb, return_std=True)
+        out[f"split_{name}"] = mu
+        out[f"p_{name}"] = norm.cdf((al.SPLIT_GOAL - mu) / np.maximum(sd * cv["calib"], 1e-6))
+    dist = np.linalg.norm(Xb[:, None] - X[None], axis=2) * 100
+    near = dist.argmin(1)
+    out["nearest"], out["nearest_dist"] = d["alloy"].to_numpy()[near], dist.min(1)
+    out["nearest_split"] = y[near]
+    return out
+
+
 # ---------------------------------------------------------------- figure
 
 def strength_figure(d: pd.DataFrame, beta: float, out=None):
@@ -372,6 +398,8 @@ def build(seed: int = 0) -> str:
     pts.to_csv(OUT / "gp_loo_points.csv", index=False)
     t3 = entry_check("T3", seed)
     t3.to_csv(OUT / "T3_entry_check.csv", index=False)
+    bc = batch_check("T3", seed)
+    bc.to_csv(OUT / "T3_batch_check.csv", index=False)
 
     s_uq, s_rank = U.strength_uq()
     d_uq = U.density_uq()
@@ -570,7 +598,7 @@ def build(seed: int = 0) -> str:
           "`creep.py` with the stress exponent n uniform 3–5, κ uniform 0.3–0.7, sampled shear "
           "modulus and Burgers vector, and the solidus uncertainty as independent normal errors "
           "per alloy (0, 25, 50 °C: assumptions, since TCHEA6's solidus error is unknown). The last "
-          "scenario adds a per-alloy scatter of 0.5 in Q/(R·Tm) around Brown and Ashby's 17 "
+          "scenario adds a per-alloy scatter of 0.5 in Q/(R·Tm) around Cahoon and Sherby's 17 "
           "(also an assumption).", "",
           "| Scenario | " + " | ".join(U.ORDER) + " |", "|---|" + "---|" * len(U.ORDER)]
     for sc in scen:
@@ -614,9 +642,9 @@ def build(seed: int = 0) -> str:
           f"- The rms calibration factor is dominated by one alloy. With T3 it is {f_sol:.1f} for the "
           f"solidus and {f_spl:.2f} for the split; without T3 it is {f_sol_wo:.1f} and {f_spl_wo:.2f}. "
           "With T3 the solidus factor makes the intervals about six times too wide for every other "
-          "alloy (96 % inside the nominal 68 % interval). The pipeline applies the factor only to the "
-          "split temperature, where it works (coverage close to nominal), but is wider than needed "
-          "because of T3.",
+          "alloy (96 % inside the nominal 68 % interval). The optimizer (`mobo.py`), the API and the "
+          "dashboard apply it to both targets, so their solidus ± values are about six times too wide. "
+          "The split factor gives coverage close to nominal but is wider than needed because of T3.",
           "- The conformal intervals are close to nominal in leave-one-out for both targets and are "
           "robust to a single outlier. Prospectively the solidus 68 % interval is still too narrow "
           f"({_pct(c(cal, 'solidus_C', S['pconf'], 'cov68'))}) while the 95 % interval holds "
@@ -643,28 +671,43 @@ def build(seed: int = 0) -> str:
           "resumes after 2026-12-30). If confirmed, T3 should be re-labelled like R2-1m…R2-5m, "
           "which would also narrow the split-temperature uncertainty used in the optimizer. T3 is "
           "not a finalist and is single-phase in neither reading, so no finalist result changes.", ""]
+    from pipeline.active_learning import SPLIT_GOAL
+    lost = bc[bc["p_without"] < 0.9]
+    kept = bc[bc["p_without"] >= 0.9]
+    L += ["### The proposed batch depends on T3", "",
+          f"The optimizer's batch (`mobo.md`) must have P(split < {SPLIT_GOAL:.0f} °C) ≥ 0.9. The same "
+          "check with T3 left out, and with T3 read as mass %:", "",
+          "| Pick | P, T3 as recorded | P, without T3 | P, T3 as mass % | Predicted split without T3 (°C) | "
+          "Nearest calculated alloy (distance, at.%) | Its split (°C) |",
+          "|---|---:|---:|---:|---:|---|---:|"]
+    for _, r in bc.iterrows():
+        ns = "none ≥ 500" if r.nearest_split <= 500 else f"{r.nearest_split:.0f}"
+        L.append(f"| {r.id} | {r.p_as_recorded:.2f} | {r.p_without:.2f} | {r.p_as_mass_pct:.2f} | "
+                 f"{r.split_without:.0f} | {r.nearest} ({r.nearest_dist:.1f}) | {ns} |")
+    L += ["", f"**{' and '.join(lost['id'])} fail the constraint** once T3 is out or corrected; the other "
+          f"{len(kept)} pass more clearly (P ≥ {kept['p_without'].min():.2f}). So rerun T3 first: one "
+          "calculation decides whether these picks are worth running. The batch itself is left "
+          "unchanged until then.", ""]
 
     # ---- findings about existing work
     L += ["## 4. Problems found in existing work", "",
-          "None of these changes a reported number in this pull request; each is for the owner to decide.", "",
+          "Status after the December 2026 audit (`audit.md`).", "",
           "1. **T3 composition (data).** Probable mass-% entry, section 3. Unconfirmed until Thermo-Calc "
           "is available.",
           "2. **Calibration factor (`active_learning.loo`).** The rms factor is computed from all "
           "leave-one-out errors including each scored alloy's own, and one outlier dominates it. "
           f"`active_learning.md` reports the split factor as 1.5 on 34 alloys; on the current 50 it is "
           f"{f_spl:.2f}, or {f_spl_wo:.2f} without T3. A robust alternative (conformal quantiles, "
-          "section 3) is provided in `validation.py` but not switched on.",
-          "3. **README wording.** \"Their uncertainty is calibrated by leave-one-out\" holds for the "
-          "split temperature (the only place the factor is used). The solidus GP's raw sd, which the "
-          "pipeline does not use for decisions, is overconfident (95 % intervals cover "
-          f"{_pct(sol_raw[1])} in LOO, {_pct(c(cal, 'solidus_C', S['praw'], 'cov95'))} prospectively).",
-          "4. **Strength-model statement.** `strength_model.md` says high-temperature values are \"not "
-          "validated here\" and \"likely low\". Section 1 quantifies this: 1.3–1.9× low at "
-          "1000–1600 °C for both alloys with data.",
-          "5. **MPEA duplicates.** The dataset repeats Senkov et al.'s values under "
-          "doi:10.1016/j.actamat.2019.06.032. `hea_properties.py` keeps these duplicates in the "
-          "Random Forest training set; grouped cross-validation keeps them in the same fold, so "
-          "there is no leakage, only double weighting of two alloys.", ""]
+          "section 3) is provided in `validation.py`. Decision: not switched on before T3 is rerun, "
+          "because the rerun removes the cause (`audit.md`).",
+          "3. **Solidus uncertainty (corrected statement).** This report and the README said the "
+          "calibration factor was used only for the split temperature. That was wrong: the "
+          f"optimizer, the API and the dashboard also multiply the solidus sd by {f_sol:.1f}.",
+          "4. **Strength-model statement (fixed).** `strength_model.md` called the high-temperature "
+          "values \"not validated here\"; it now quotes section 1.",
+          "5. **MPEA duplicates (fixed).** Later compilations in the dataset quote earlier papers' "
+          "strengths again. `hea_properties.py` now counts each measurement once "
+          "(`strength_rows`; before → after values in `audit.md`).", ""]
 
     # ---- limitations
     L += ["## Limitations", "",

@@ -164,12 +164,12 @@
           <h4>Phase stability and melting <span class="src">GP surrogates of Thermo-Calc</span></h4>
           <div class="tiles">
             <div class="tile gp"><div class="k">Solidus</div><div class="v" id="t-sol">–</div><div class="s" id="t-sol-s"></div></div>
-            <div class="tile gp"><div class="k">P(single-phase BCC to 500 °C)</div><div class="v" id="t-p">–</div><div class="s" id="t-p-s"></div></div>
+            <div class="tile gp"><div class="k">P(split below 550 °C)</div><div class="v" id="t-p">–</div><div class="s" id="t-p-s"></div></div>
           </div>
           <details class="lim"><summary>Limitations</summary><ul>
             <li>Gaussian processes trained on 50 Thermo-Calc (TCHEA6) calculations; leave-one-out error about <span id="mae-sol">10</span> °C (solidus) and <span id="mae-split">26</span> °C (split temperature) inside the sampled region.</li>
             <li>Thermo-Calc itself agrees with all four experimental phase reports for this family, but those are all single-phase and equiatomic, so failure predictions are untested.</li>
-            <li>"Single-phase" means the predicted two-BCC split stays below 550 °C; uncertainties are rescaled to match leave-one-out errors.</li>
+            <li>"Single-phase" means the predicted two-BCC split stays below 550 °C; uncertainties are rescaled to match leave-one-out errors, and one suspect alloy (T3) makes the solidus ± about six times too wide.</li>
             <li>Greyed out when the composition is more than 0.12 (fraction-space distance) from every calculated alloy or the solidus uncertainty exceeds 60 °C.</li>
           </ul></details>
         </div>
@@ -197,7 +197,7 @@
             <div class="tile gp"><div class="k">Creep rate vs R5-1, same stress</div><div class="v" id="t-rate">–</div><div class="s" id="t-rate-s"></div></div>
           </div>
           <details class="lim"><summary>Limitations</summary><ul>
-            <li>Power-law (Mukherjee–Bird–Dorn) creep with n = 4 and activation energy Q = 17·R·T<sub>m</sub> (Brown–Ashby); the solidus here comes from the GP, so creep inherits its uncertainty (range shown is solidus ±1σ).</li>
+            <li>Power-law (Mukherjee–Bird–Dorn) creep with n = 4 and activation energy Q = 17·R·T<sub>m</sub> (Cahoon &amp; Sherby 1992); the solidus here comes from the GP, so creep inherits its uncertainty (range shown is solidus ±1σ).</li>
             <li>A ranking only: the prefactor and diffusion constant are unknown, so no absolute rates or rupture lives.</li>
             <li>Diffusion depends only on the solidus; sluggish diffusion, solute drag, grain size and oxidation are not modelled. Within this model creep strength tracks solidus almost exactly (Spearman ρ 0.98).</li>
             <li>Valid above roughly half the melting point; lower-temperature glide-controlled creep is not included.</li>
@@ -217,7 +217,7 @@
             <li>No criterion is a ductility prediction. Pugh (B/G &gt; 1.75) and Cauchy (&gt; 0) call pure tungsten ductile; VEC &lt; 4.5 calls ductile Nb, Ta and V brittle. Every alloy in this system sits on the "ductile" side of Pugh and Cauchy and the "brittle" side of VEC.</li>
             <li>As relative rankings, all three order the four measured W-Mo-Ta-Nb-V alloys by compressive fracture strain (2–21 %), but four points are too few for significance.</li>
             <li>Elastic constants are rule-of-mixtures single-crystal values (Hill averages); alloying effects are ignored.</li>
-            <li>γ<sub>usf</sub>: MACE-MPA-0 machine-learned-potential value, Δ-learning (rule of mixtures + GP on residuals of <span id="usf-n">14</span> SQS alloys). Leave-one-out MAE <span id="usf-mae">0.08</span> J/m² vs <span id="usf-mae-rom">0.21</span> for the rule of mixtures; least accurate for W-rich alloys; single SQS cells scatter about ±0.13 J/m². A proxy, not a ductility prediction.</li>
+            <li>γ<sub>usf</sub>: MACE-MPA-0 machine-learned-potential value, Δ-learning (rule of mixtures + GP on residuals of <span id="usf-n">14</span> SQS alloys). Leave-one-out MAE <span id="usf-mae">0.08</span> J/m² vs <span id="usf-mae-rom">0.21</span> for the rule of mixtures; least accurate for W-rich alloys; single SQS cells scatter about ±0.1 J/m². A proxy, not a ductility prediction.</li>
             <li>Expect the W- and Mo-rich finalists to be brittle at room temperature (reports/ductility.md).</li>
           </ul></details>
         </div>
@@ -564,7 +564,7 @@ function announce(t) { $("share-msg").textContent = t; }
 const CROWS = [
   ["Composition", null],
   ["Solidus (°C)", m => m.solidus, 0, 1, m => m.solSrc === "GP" ? `± ${fmt(m.sol.sd)} (GP)` : "Thermo-Calc"],
-  ["P(single-phase BCC to 500 °C)", m => m.single === null ? m.p : (m.single ? 1 : 0), 2, 1, m => m.single === null ? "GP" : "Thermo-Calc"],
+  ["P(split below 550 °C)", m => m.single === null ? m.p : (m.single ? 1 : 0), 2, 1, m => m.single === null ? "GP" : "Thermo-Calc"],
   ["Density (g/cm³)", m => m.rho, 2, -1],
   ["Yield strength 25 °C (MPa)", m => m.ys25, 0, 1],
   ["Yield strength 1300 °C (MPa)", m => m.ys1300, 0, 1],

@@ -155,7 +155,7 @@ This is uncertainty relative to TCHEA6, not to experiment. The database's own so
 
 ### Creep ranking (1300 °C)
 
-`creep.py` with the stress exponent n uniform 3–5, κ uniform 0.3–0.7, sampled shear modulus and Burgers vector, and the solidus uncertainty as independent normal errors per alloy (0, 25, 50 °C: assumptions, since TCHEA6's solidus error is unknown). The last scenario adds a per-alloy scatter of 0.5 in Q/(R·Tm) around Brown and Ashby's 17 (also an assumption).
+`creep.py` with the stress exponent n uniform 3–5, κ uniform 0.3–0.7, sampled shear modulus and Burgers vector, and the solidus uncertainty as independent normal errors per alloy (0, 25, 50 °C: assumptions, since TCHEA6's solidus error is unknown). The last scenario adds a per-alloy scatter of 0.5 in Q/(R·Tm) around Cahoon and Sherby's 17 (also an assumption).
 
 | Scenario | R5-1 | R5-2 | R5-13 | T6 | R5-4 |
 |---|---|---|---|---|---|
@@ -213,7 +213,7 @@ Coverage = fraction of held-out alloys inside the nominal 68 % / 95 % interval. 
 **Reading.**
 
 - The raw GP sd is too narrow for both targets (solidus 95 % coverage 84 % in LOO, 67 % prospectively). Never quote raw GP sd.
-- The rms calibration factor is dominated by one alloy. With T3 it is 6.3 for the solidus and 2.47 for the split; without T3 it is 1.0 and 1.33. With T3 the solidus factor makes the intervals about six times too wide for every other alloy (96 % inside the nominal 68 % interval). The pipeline applies the factor only to the split temperature, where it works (coverage close to nominal), but is wider than needed because of T3.
+- The rms calibration factor is dominated by one alloy. With T3 it is 6.3 for the solidus and 2.47 for the split; without T3 it is 1.0 and 1.33. With T3 the solidus factor makes the intervals about six times too wide for every other alloy (96 % inside the nominal 68 % interval). The optimizer (`mobo.py`), the API and the dashboard apply it to both targets, so their solidus ± values are about six times too wide. The split factor gives coverage close to nominal but is wider than needed because of T3.
 - The conformal intervals are close to nominal in leave-one-out for both targets and are robust to a single outlier. Prospectively the solidus 68 % interval is still too narrow (50 %) while the 95 % interval holds (94 %): the errors are heavier-tailed than Gaussian, so quote 95 % intervals.
 - Without T3 the raw solidus sd is roughly calibrated already (LOO 84 % / 94 %), with a typical 95 % half-width of about 5 °C.
 
@@ -232,15 +232,32 @@ T3 is the largest outlier for both targets (solidus 140 °C below the leave-one-
 
 Read as mass %, T3's recorded values reproduce both Thermo-Calc results to within 2 °C; as recorded, the model misses by 140 and 162 °C. No other alloy shows this (scan of all 50 alloys for mass-% and shifted entries: T3 is the only one an alternative explains). **This is strong but indirect evidence; the data are left unchanged.** It should be confirmed by rerunning T3 at its intended mole-% composition in Thermo-Calc (access resumes after 2026-12-30). If confirmed, T3 should be re-labelled like R2-1m…R2-5m, which would also narrow the split-temperature uncertainty used in the optimizer. T3 is not a finalist and is single-phase in neither reading, so no finalist result changes.
 
+### The proposed batch depends on T3
+
+The optimizer's batch (`mobo.md`) must have P(split < 550 °C) ≥ 0.9. The same check with T3 left out, and with T3 read as mass %:
+
+| Pick | P, T3 as recorded | P, without T3 | P, T3 as mass % | Predicted split without T3 (°C) | Nearest calculated alloy (distance, at.%) | Its split (°C) |
+|---|---:|---:|---:|---:|---|---:|
+| BO-1 | 0.94 | 0.37 | 0.34 | 555 | R5-14 (5.5) | 545 |
+| BO-2 | 0.90 | 0.99 | 1.00 | 505 | #1 (10.5) | none ≥ 500 |
+| BO-3 | 0.98 | 1.00 | 1.00 | 508 | #2 (5.4) | 573 |
+| BO-4 | 0.92 | 0.98 | 0.99 | 517 | T2 (4.3) | none ≥ 500 |
+| BO-5 | 0.94 | 1.00 | 1.00 | 494 | R4-2 (9.1) | none ≥ 500 |
+| BO-6 | 0.93 | 0.66 | 0.68 | 543 | T6 (12.4) | none ≥ 500 |
+| BO-7 | 0.95 | 1.00 | 1.00 | 503 | R2-4 (4.5) | none ≥ 500 |
+| BO-8 | 0.90 | 1.00 | 1.00 | 507 | #1 (7.3) | none ≥ 500 |
+
+**BO-1 and BO-6 fail the constraint** once T3 is out or corrected; the other 6 pass more clearly (P ≥ 0.98). So rerun T3 first: one calculation decides whether these picks are worth running. The batch itself is left unchanged until then.
+
 ## 4. Problems found in existing work
 
-None of these changes a reported number in this pull request; each is for the owner to decide.
+Status after the December 2026 audit (`audit.md`).
 
 1. **T3 composition (data).** Probable mass-% entry, section 3. Unconfirmed until Thermo-Calc is available.
-2. **Calibration factor (`active_learning.loo`).** The rms factor is computed from all leave-one-out errors including each scored alloy's own, and one outlier dominates it. `active_learning.md` reports the split factor as 1.5 on 34 alloys; on the current 50 it is 2.47, or 1.33 without T3. A robust alternative (conformal quantiles, section 3) is provided in `validation.py` but not switched on.
-3. **README wording.** "Their uncertainty is calibrated by leave-one-out" holds for the split temperature (the only place the factor is used). The solidus GP's raw sd, which the pipeline does not use for decisions, is overconfident (95 % intervals cover 84 % in LOO, 67 % prospectively).
-4. **Strength-model statement.** `strength_model.md` says high-temperature values are "not validated here" and "likely low". Section 1 quantifies this: 1.3–1.9× low at 1000–1600 °C for both alloys with data.
-5. **MPEA duplicates.** The dataset repeats Senkov et al.'s values under doi:10.1016/j.actamat.2019.06.032. `hea_properties.py` keeps these duplicates in the Random Forest training set; grouped cross-validation keeps them in the same fold, so there is no leakage, only double weighting of two alloys.
+2. **Calibration factor (`active_learning.loo`).** The rms factor is computed from all leave-one-out errors including each scored alloy's own, and one outlier dominates it. `active_learning.md` reports the split factor as 1.5 on 34 alloys; on the current 50 it is 2.47, or 1.33 without T3. A robust alternative (conformal quantiles, section 3) is provided in `validation.py`. Decision: not switched on before T3 is rerun, because the rerun removes the cause (`audit.md`).
+3. **Solidus uncertainty (corrected statement).** This report and the README said the calibration factor was used only for the split temperature. That was wrong: the optimizer, the API and the dashboard also multiply the solidus sd by 6.3.
+4. **Strength-model statement (fixed).** `strength_model.md` called the high-temperature values "not validated here"; it now quotes section 1.
+5. **MPEA duplicates (fixed).** Later compilations in the dataset quote earlier papers' strengths again. `hea_properties.py` now counts each measurement once (`strength_rows`; before → after values in `audit.md`).
 
 ## Limitations
 

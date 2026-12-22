@@ -10,7 +10,8 @@ Four objectives, each from the best model the project has for it:
                               Delta-learning = rule of mixtures of the elemental MACE values
                               plus a GP fitted to the residuals of alloy SQS calculations
                               (gamma_usf separates R5-4 from R5-1 cleanly; D is noisier)
-Constraint: calibrated P(split < 550 C) >= 0.9 from the split-temperature GP.
+Constraint: calibrated P(split < 550 C) >= 0.9 from the split-temperature GP. This is 50 C
+looser than the "single-phase to 500 C" label used for calculated alloys.
 
 Acquisition: Monte-Carlo expected hypervolume improvement (EHVI) over the current front of
 Thermo-Calc-verified single-phase alloys, sampling the two uncertain objectives (solidus,
@@ -362,7 +363,7 @@ def report(res) -> str:
          "| Density | min | rule of mixtures | 0.3 % median error on measured alloys |",
          f"| γ_usf (110)[111] | min | Δ-learning: rule of mixtures of MACE elemental values + GP "
          f"on SQS residuals ({len(t)} alloys, {int(t['count'].sum())} SQS cells) | leave-one-out below |",
-         f"| Constraint: single-phase BCC to 500 °C | P ≥ {P_MIN} | split-temperature GP, calibrated | "
+         f"| Constraint: split below {al.SPLIT_GOAL:.0f} °C | P ≥ {P_MIN} | split-temperature GP, calibrated | "
          f"leave-one-out MAE {res['cv_split']['mae']:.0f} °C |\n",
          "γ_usf stands in for ductility because it separated R5-4 from R5-1 with no overlap across "
          "six random cells each, while D's surface-energy half added scatter (`mlip_alloy_d.md`).\n",
@@ -414,6 +415,11 @@ def report(res) -> str:
                  f"{r['density_gcc']:.2f} | {r['usf_Jm2']:.2f} |")
     L += [""] + check_section()
     L += ["", "## Caveats\n",
+          f"- The constraint is a split below {al.SPLIT_GOAL:.0f} °C, 50 °C looser than \"single-phase to "
+          "500 °C\", so a pick can meet it and still split just above 500 °C.",
+          f"- The solidus sd is multiplied by a calibration factor of {res['cv_sol']['calib']:.1f}, "
+          "almost all of it caused by one suspect alloy (T3). `validation.md` section 3 shows which "
+          "picks depend on T3.",
           "- Only solidus and γ_usf carry uncertainty; strength and density are deterministic model "
           "outputs, so EHVI cannot account for their model error.",
           "- Maresca–Curtin underpredicts measured strength at high temperature (literature notes, "

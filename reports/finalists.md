@@ -32,7 +32,7 @@ Equilibrium freezing assumes the solid stays fully mixed; Scheil assumes no diff
 | #3 | 14.6 | 2693 | 172 | 803 |
 | #5 | 20.0 | 2665 | 208 | 785 |
 
-**Reading:** the finalists freeze over 623–732 °C under Scheil, against 785–844 °C for the earlier candidates and equiatomic WMoTaNbV; equilibrium ranges are 122–144 °C against 172–238 °C. So the search that favoured high melting point also produced alloys that should segregate less. The finalists are also lower in V, which is consistent with V widening the freezing range in these calculations; this is an observation across seven alloys, not a tested rule. In the five Scheil runs added for this report (finalists and #5), the Thermo-Calc plots show only liquid + BCC; no other phase forms during solidification.
+**Reading:** the finalists freeze over 623–732 °C under Scheil, against 785–844 °C for the earlier candidates and equiatomic WMoTaNbV; equilibrium ranges are 122–144 °C against 172–238 °C. So the search that favoured high melting point also produced alloys that should segregate less. The finalists are also lower in V, which is consistent with V widening the freezing range in these calculations; this is an observation across eight alloys, not a tested rule. In the five Scheil runs added for this report (finalists and #5), the Thermo-Calc plots show only liquid + BCC; no other phase forms during solidification.
 
 T6, the cheapest single-phase alloy (`cost_supply.md`), has the narrowest Scheil range calculated so far (600 °C) and also forms only liquid + BCC, which strengthens the case for adding it to the finalists.
 

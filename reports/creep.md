@@ -4,7 +4,7 @@ Code: `pipeline/creep.py`. Mukherjee–Bird–Dorn power law, ε̇ = A·D·G·b/
 
 - **Tm**: Thermo-Calc solidus.
 - **Q = R·Tm·(16 + V)**, Engel–Brewer valence V = 1 for bcc, so Q = 17·R·Tm (Cahoon & Sherby, *Metall. Trans. A* 23 (1992) 2491, doi:10.1007/BF02658053).
-- **G, b**: rule-of-mixtures Hill shear modulus and Vegard Burgers vector (`strength_model.py`); G(T) = G0[1 − κ(T − 300)/Tm], κ = 0.5 (assumption).
+- **G, b**: shear modulus √(C44·(C11 − C12)/2) from rule-of-mixtures elastic constants (within 2 % of the Hill average for the finalists) and Vegard Burgers vector (`strength_model.py`); G(T) = G0[1 − κ(T − 300)/Tm], κ = 0.5 (assumption).
 - **n = 4**: Nb45Ta25Ti15Hf15 measured n = 4.1 in vacuum tensile creep (Sahragard-Monfared et al.). The only W-Mo-Ta-Nb-V creep study (equiatomic VNbMoTaW, Shen et al., *J. Mater. Res. Technol.* 24 (2023) 4796; abstract only) found n ≈ 1 at 130–390 MPa (lowest stress tested; 100 MPa is slightly below it) and n ≈ 4 only at 390–520 MPa and 1123–1173 K, so n = 1 is in the sensitivity table below.
 
 A and D0 are unknown for these alloys, so everything is relative to R5-1: the creep **rate** at the same stress (100 MPa) and the **creep strength**, the stress that gives the same rate. Diffusion is treated as a function of the solidus only; composition-specific (sluggish) diffusion is not modelled, because no HEA mobility database is available.
@@ -59,6 +59,8 @@ The ranking barely moves with n or κ (lowest ρ = 0.981); only the size of the 
 ## Caveats
 
 - Ranking only; no absolute creep rates or rupture lives (A and D0 unknown).
+- The one like-for-like check of Q: 17·R·Tm gives 386 kJ/mol for equiatomic WMoTaNbV, 3–26 % above the 307–373 kJ/mol measured for VNbMoTaW at high temperature (Shen et al. 2023, abstract only; `docs/research/run-2026-12-19`).
+- The study behind n = 4.1 attributes it to screw dislocations and cross-kinks, not climb, so it supports the exponent used here but not the climb picture.
 - Power-law creep applies above roughly half the melting point; at lower temperatures glide-controlled creep (for example the Rao–Suzuki screw-dislocation model, Scripta Mater. 265 (2025)) would be the right physics and is not included.
 - Uses the solidus, so it inherits the Thermo-Calc (TCHEA6) solidus uncertainty; grain size, oxidation and microstructure are ignored.
 - Composition-resolved vacancy energetics were attempted with MACE-MPA-0 and dropped: the potential failed its pre-registered pure-metal check (V +0.68 eV vs PBE; `mlip_vacancy.md`), so Q stays tied to the solidus.
