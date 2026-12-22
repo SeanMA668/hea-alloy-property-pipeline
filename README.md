@@ -346,7 +346,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 176 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 182 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```
