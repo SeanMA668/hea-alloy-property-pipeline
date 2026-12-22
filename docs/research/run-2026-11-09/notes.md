@@ -46,6 +46,8 @@ Simulations predict ordering instead. For MoNbTaW, an A2 to B2 transition is pre
 
 ## Q5. Strength
 
+> **Correction, 2026-12-22:** the compression samples of Senkov et al. 2011 were **as cast**. The 1400 °C anneal applies only to the powder used for neutron diffraction ([preprint](https://apps.dtic.mil/sti/pdfs/ADA550865.pdf); checked in runs 2026-11-11 and 2026-12-22). The strength values are unaffected.
+
 **Literature.** Arc-melted WMoTaNb annealed at 1400 °C yielded at 1058 MPa at 23 °C and 548 MPa at 1000 °C [C34]. WMoTaNbV yielded at 1246 MPa at 23 °C, 842 MPa at 1000 °C and 477 MPa at 1600 °C [C35]. WNbMoTaV made by mechanical alloying and spark plasma sintering reached 2612 MPa with 8.8 % failure strain, with oxide inclusions in a fine-grained BCC matrix [C37]; the authors credit grain-boundary, solid-solution and oxide (Orowan) strengthening [C38]. A parameter-free solute-strengthening theory matches room-temperature strengths but underpredicts at high temperature [C40]; its authors list O and N impurities, dendritic microstructure (158 MPa stronger dendrites in MoNbTaV) and about 50 MPa of Hall-Petch strengthening for 80-200 µm grains as factors that can raise measured strength above the intrinsic prediction [C41].
 
 **Comparison with our results.** In our held-out check (properties_results.md), the measured WMoTaNbV values at 23-1600 °C and the WMoTaNb values at 600-1600 °C match the arc-melted series [C34, C35]; the WMoTaNb room-temperature entries (996 MPa at 23 °C; 996, 1058, 1217 MPa at 25 °C) include values not from that series. The 1246 and 2612 MPa room-temperature entries are two processing routes [C35, C37], not repeat tests of one material; the model predicted 1379 MPa for both (properties_results.md).

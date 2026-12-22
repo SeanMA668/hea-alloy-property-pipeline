@@ -507,7 +507,7 @@ def build(seed: int = 0) -> str:
     L += ["", "**Reading.** At room temperature the model is within about 10 % on average, slightly low "
           "(4 of 5 tests underpredicted). From 800 °C up it underpredicts every point, and the shortfall grows with "
           "temperature: the measured alloys keep a plateau between 600 and 1000 °C that the model "
-          "does not have. The authors report the same gap, for 900–1300 K. Two powder-processed specimens "
+          "does not have. The authors report the same gap (900–1300 K in their text, 800–1100 K in an appendix). Two powder-processed specimens "
           "(WMoTaNbV 2612 MPa, MoNbTaW 1217 MPa) are excluded from the metrics: their fine grains "
           "and oxides add strengthening the model does not represent, and including them would "
           "make the room-temperature error look much worse "
