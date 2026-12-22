@@ -187,7 +187,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   enough to rank (Rice D within 5 % for W, Mo, Nb; V and Ta read low)
   ([`reports/mlip_planar.md`](reports/mlip_planar.md)). On six random-alloy cells each, R5-4's
   mean D is 2.32 against R5-1's 1.76 (Welch p = 0.003), and their stacking-fault energies do
-  not overlap (0.91–1.20 vs 1.39–1.74 J/m²). Both are below the ~3.5 usually taken as
+  not overlap (0.91–1.20 vs 1.39–1.74 J/m²). In larger cells (216 atoms, three each) every R5-4
+  value is above every R5-1 value (means 2.24 and 1.77), which passed a test set in advance. Both are below the ~3.5 usually taken as
   ductile, as are the published values for MoNbTaW and MoNbTaVW (which MACE reproduces to
   within 8–11 %) ([`reports/mlip_alloy_d.md`](reports/mlip_alloy_d.md)).
 - **The optimizer finds a batch worth calculating.** The proposed eight compositions raise

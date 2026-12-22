@@ -21,6 +21,8 @@ Added:
   of our own system (exploratory).
 - `moduli_check.md`: rule-of-mixtures moduli rank 160 alloys as DFT does (ρ 0.99) but are 11.5 % low;
   two of three limits missed narrowly.
+- `mlip_alloy_d.md`: R5-4 against R5-1 in 216-atom cells, pre-registered, **passed**: every R5-4 value of D is
+  above every R5-1 value, and the scatter fell from 0.25 to 0.11. The 96-atom numbers are unchanged.
 - `film_hardness.md`: strength-model trend against two sets of sputtered films; mixed (ρ 0.83 and 0.37),
   **failed** as planned.
 - `mobo.md`: γ_usf against measured strain. Without the strength objective, six of BO-1 to BO-8 add nothing.

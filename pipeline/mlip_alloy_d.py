@@ -207,6 +207,7 @@ def large_cells(path=None, small_path=None) -> dict:
     if complete:
         r["gap"] = float(g.min()["R5-4"] - g.max()["R5-1"])
         r["sd"], r["sd_small"] = pooled(g), pooled(h)
+        r["mean"] = g.mean().to_dict()
         r["shift"] = (g.mean() - h.mean()).to_dict()
         r["pass"] = {"a": r["gap"] > 0, "b": r["sd"] <= 2 / 3 * r["sd_small"],
                      "c": max(abs(v) for v in r["shift"].values()) <= 0.25}
@@ -230,7 +231,9 @@ def large_section(path=None, small_path=None) -> list[str]:
             f"| Lowest D of R5-4 minus highest D of R5-1 | > 0 | {r['gap']:+.2f} | {ok('a')} |",
             f"| Scatter of D (pooled sd) | ≤ {2 / 3 * r['sd_small']:.2f} | {r['sd']:.2f} (96 atoms: {r['sd_small']:.2f}) | {ok('b')} |",
             f"| Shift of mean D from 96 atoms | within 0.25 | R5-4 {r['shift']['R5-4']:+.2f}, R5-1 {r['shift']['R5-1']:+.2f} | {ok('c')} |",
-            "", "Three cells per alloy, so the scatter check is rough.\n"]
+            "", f"Mean D: R5-4 {r['mean']['R5-4']:.2f}, R5-1 {r['mean']['R5-1']:.2f}. Three cells per alloy, so the scatter "
+            "check is rough. Both alloys stay below the ductile range (about 3.5), and D comes from a machine-learned potential, "
+            "not from experiment.\n"]
 
 
 def report() -> str:

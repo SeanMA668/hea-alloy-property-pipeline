@@ -27,3 +27,9 @@ def test_incomplete_set_is_not_scored(tmp_path):
     assert not A.large_cells(part, small)["complete"]
     assert "3 of 6 planned runs" in "\n".join(A.large_section(part, small))
     assert A.large_section(tmp_path / "missing.csv") == []
+
+
+def test_recorded_verdict():
+    r = A.large_cells()
+    assert r["complete"] and r["pass"] == {"a": True, "b": True, "c": True}
+    assert r["gap"] == pytest.approx(0.28, abs=0.01)

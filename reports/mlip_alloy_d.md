@@ -41,3 +41,25 @@ Published values: Hu et al., *Acta Mater.* 210 (2021) 116800, Table C.1 (model t
 - **MoNbTaVW check**: mean D 2.02 vs 2.28 published (-11 %).
 - **R5-4 vs R5-1**: mean 2.32 vs 1.76; lowest R5-4 minus highest R5-1 = -0.24: single configurations overlap, but the means differ significantly, so R5-4 > R5-1 on average is resolved. Welch t-test p = 0.003 (n = 6 each). The stacking-fault energies alone do separate cleanly: R5-4 0.91–1.20 J/m² vs R5-1 1.39–1.74 J/m²; the overlap in D comes from surface-energy scatter, which larger cells would reduce.
 - **Neither finalist reaches the ductile range** (about 3.5 for alloys; 3.0–3.4 for the ductile pure metals by DFT). MACE reads V and Ta low, so R5-4's true D is probably slightly higher.
+
+
+## Larger cells (216 atoms, pre-registered)
+
+The plan and pass marks are in `docs/preregistration/2026-12-22-larger-cells.md`. Same method, 3x3 in-plane instead of 2x2. These runs are not mixed into the tables above.
+
+| Alloy | Seed | γ_surf(110) (J/m²) | γ_usf(110) (J/m²) | D |
+|---|---:|---:|---:|---:|
+| R5-4 | 1 | 2.49 | 1.13 | 2.20 |
+| R5-4 | 2 | 2.49 | 1.05 | 2.37 |
+| R5-4 | 3 | 2.43 | 1.13 | 2.15 |
+| R5-1 | 1 | 2.89 | 1.63 | 1.78 |
+| R5-1 | 2 | 2.75 | 1.47 | 1.87 |
+| R5-1 | 3 | 2.75 | 1.65 | 1.67 |
+
+| Pre-registered check | Needed | Got | |
+|---|---:|---:|---|
+| Lowest D of R5-4 minus highest D of R5-1 | > 0 | +0.28 | pass |
+| Scatter of D (pooled sd) | ≤ 0.17 | 0.11 (96 atoms: 0.25) | pass |
+| Shift of mean D from 96 atoms | within 0.25 | R5-4 -0.08, R5-1 +0.01 | pass |
+
+Mean D: R5-4 2.24, R5-1 1.77. Three cells per alloy, so the scatter check is rough. Both alloys stay below the ductile range (about 3.5), and D comes from a machine-learned potential, not from experiment.
