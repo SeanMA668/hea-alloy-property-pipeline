@@ -187,7 +187,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   enough to rank (Rice D within 5 % for W, Mo, Nb; V and Ta read low)
   ([`reports/mlip_planar.md`](reports/mlip_planar.md)). On six random-alloy cells each, R5-4's
   mean D is 2.32 against R5-1's 1.76 (Welch p = 0.003), and their stacking-fault energies do
-  not overlap (0.91–1.20 vs 1.39–1.74 J/m²). Both are below the ~3.5 usually taken as
+  not overlap (0.91–1.20 vs 1.39–1.74 J/m²). In larger cells (216 atoms, three each) every R5-4
+  value is above every R5-1 value (means 2.24 and 1.77), which passed a test set in advance. Both are below the ~3.5 usually taken as
   ductile, as are the published values for MoNbTaW and MoNbTaVW (which MACE reproduces to
   within 8–11 %) ([`reports/mlip_alloy_d.md`](reports/mlip_alloy_d.md)).
 - **The optimizer finds a batch worth calculating.** The proposed eight compositions raise
@@ -196,7 +197,8 @@ Details and caveats: [`reports/ashby.md`](reports/ashby.md).
   0.068 J/m² (rule of mixtures alone: 0.205); on ten proposals it had not seen, MACE gave an
   error of 0.090 J/m², with 9 of 10 within 2σ. Predicted γ_usf also tracks measured room-temperature
   strain (ρ = −0.66, 13 alloys). **Six of the eight add nothing without the strength model**, which
-  failed on new alloys, so a second batch was chosen without it
+  failed on new alloys, so a second batch, BO-11 to BO-18, was chosen without it. MACE then agreed
+  with its predicted γ_usf to 0.038 J/m² on average
   ([`reports/mobo_robust.md`](reports/mobo_robust.md)). Solidus and γ_usf correlate
   (ρ = 0.79): melting point and ductility pull against each other
   ([`reports/mobo.md`](reports/mobo.md), batch in `data/rounds/mobo_proposal.csv`).
@@ -344,7 +346,7 @@ Thermo-Calc and the TCHEA6 database need their own licence. ML-potential steps n
 pipeline/   all code; run as python -m pipeline.<script>
 data/       MPEA dataset, Thermo-Calc exports (data/calphad/), batch files (data/rounds/)
 reports/    generated reports and figures
-tests/      pytest suite, 176 tests (runs without Thermo-Calc, MACE or an API key)
+tests/      pytest suite, 182 tests (runs without Thermo-Calc, MACE or an API key)
 docs/       user docs and model cards (mkdocs.yml); literature runs, each fact-checked and audited (docs/research/)
 site/       browser explorer, deployed to GitHub Pages
 ```

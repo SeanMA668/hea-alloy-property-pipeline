@@ -18,11 +18,11 @@ Save this one as `new_T3.csv` outside `data/calphad/`, so the old result is not 
 |---|---|---|
 | Solidus near 2600 °C, split none or near 500 °C | the old run was typed as mass % | `hea check-run T3 new_T3.csv --accept`, then step 2 (step 3a if you also run the earlier batch) |
 | Solidus 2460 °C, split 668 °C, same as before | the old run was right and the model is wrong there | keep the old file, then step 2 (step 3b if you also run the earlier batch) |
-| Anything else | probably a new entry mistake | check fields and units, rerun |
+| Anything else | probably a new entry mistake | check fields and units, rerun. If it repeats, refit the models (`hea reports`) before step 2, because a much higher split would put most of the batch in doubt |
 
-## 2. Recommended batch: BO-11 to BO-18, whatever T3 shows
+## 2. Recommended batch: BO-11 to BO-18, for either expected T3 result
 
-Chosen on solidus, density and γ_usf (`mobo_robust.md`). They meet the split limit whether or not T3 was a mass-% error. If time is short, run them in this order and stop anywhere.
+Chosen on solidus, density and γ_usf (`mobo_robust.md`). They meet the split limit (P about 0.9 or better) whether or not T3 was a mass-% error. If time is short, run them in this order and stop anywhere.
 
 | ID | Mo | Ta | Nb | V | W (greyed) | Expected solidus (°C) | Expected split (°C) |
 |---|---:|---:|---:|---:|---:|---:|---|

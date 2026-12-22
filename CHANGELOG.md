@@ -21,9 +21,14 @@ Added:
   of our own system (exploratory).
 - `moduli_check.md`: rule-of-mixtures moduli rank 160 alloys as DFT does (ρ 0.99) but are 11.5 % low;
   two of three limits missed narrowly.
+- `mlip_alloy_d.md`: R5-4 against R5-1 in 216-atom cells, pre-registered, **passed**: every R5-4 value of D is
+  above every R5-1 value, and the scatter fell from 0.25 to 0.11. The 96-atom numbers are unchanged.
+- `film_hardness.md`: strength-model trend against two sets of sputtered films; mixed (ρ 0.83 and 0.37),
+  **failed** as planned.
 - `mobo.md`: γ_usf against measured strain. Without the strength objective, six of BO-1 to BO-8 add nothing.
 - `mobo_robust.md`: a second batch, BO-11 to BO-18, chosen without the strength model and valid for either
-  reading of T3. `run_plan.md` now recommends it.
+  reading of T3. `run_plan.md` now recommends it. MACE check of its γ_usf: mean error 0.038 J/m², 8 of 8
+  within 2σ (partly luck: cell scatter alone would give about 0.06).
 - Data files with sources: `ultera_in_system.csv`, `ge_ductility.csv`, `dft_moduli_jang2024.csv`.
 
 ### High-temperature strength, surrogate checks and research run, 2026-12-22

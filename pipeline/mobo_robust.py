@@ -163,6 +163,25 @@ def compare(s: Space, b: pd.DataFrame) -> dict:
             "p_new": chance(s.splits, x(b)), "split_new": s.splits[1][0].predict(x(b))}
 
 
+def check_batch() -> list[str]:
+    """MACE gamma_usf of the batch, never used for training, against the predictions frozen with it."""
+    f = P.DATA / "mlip" / "batch2_check_usf.csv"
+    if not f.exists():
+        return []
+    d = pd.read_csv(f)
+    g = d.groupby("alloy").agg(got=("usf110", "mean"), n=("usf110", "size"), pred=("pred_usf_Jm2", "first"),
+                               sd=("usf_sd_Jm2", "first")).reset_index()
+    g["err"] = g["pred"] - g["got"]
+    g["z"] = g["err"] / np.sqrt(g["sd"] ** 2 + M.SQS_SD ** 2 / g["n"])
+    L = ["## MACE check of the batch\n",
+         "Calculated after the batch was frozen and not used for training.\n",
+         "| ID | Predicted (J/m²) | MACE (J/m²) | Cells | Error | z |", "|---|---:|---:|---:|---:|---:|"]
+    L += [f"| {r.alloy} | {r.pred:.2f} ± {r.sd:.2f} | {r.got:.2f} | {r.n} | {r.err:+.2f} | {r.z:+.1f} |" for r in g.itertuples()]
+    return [*L, "", f"{len(g)} of 8 alloys: mean error {g['err'].abs().mean():.3f} J/m², {int((g['z'].abs() <= 2).sum())} of {len(g)} "
+            f"within 2σ, mean signed error {g['err'].mean():+.3f}. The scatter between cells alone would give about "
+            f"{M.SQS_SD / np.sqrt(g['n'].mean()) * np.sqrt(2 / np.pi):.3f} J/m², so part of this agreement is luck. Do not quote it as the model's accuracy.\n"]
+
+
 def report(seed: int = 0) -> str:
     s, b = Space(seed), pd.read_csv(BATCH)
     c, lu = compare(s, b), s.usf.loo_table
@@ -170,7 +189,7 @@ def report(seed: int = 0) -> str:
     zero = [i for i, v in c["alone_old"].items() if v == 0]
     L = ["# A Thermo-Calc batch that does not need the strength model\n",
          f"**{len(zero)} of the 10 proposed alloys (BO-1 to BO-10) add nothing on solidus, density and γ_usf.** They were picked for "
-         "strength, using a model that failed its test on new alloys. This page proposes {len(b)} others that need neither the strength model nor an answer on T3.\n",
+         f"strength, using a model that failed its test on new alloys. This page proposes {len(b)} others that need neither the strength model nor an answer on T3.\n",
          "Code: `pipeline/mobo_robust.py`. Same method as `mobo.md` with three changes: strength is not an objective (solidus, density "
          "and γ_usf remain); the split limit must hold with P ≥ 0.9 both with T3 as recorded and with T3 read as mass %; and picks "
          f"must be at least {MIN_GAP:.0f} at.% from each other and from every calculated alloy.\n",
@@ -194,7 +213,11 @@ def report(seed: int = 0) -> str:
           "## The γ_usf model used here\n",
           f"It is trained on {len(lu)} alloys instead of 14: the MACE cells for BO-1 to BO-10 and R5-13 are added. Leave-one-out error "
           f"{err('delta_gp'):.3f} J/m² (rule of mixtures {err('rom'):.3f}). `mobo.md` keeps the 14-alloy model, because those cells are its test.\n",
+          *check_batch(),
           "## Limits\n",
+          "- The chances were filtered at 0.9 before the compositions were rounded to 0.1 at.%, so one or two sit just under it (0.897).",
+          "- Every pick is within 2 at.% of the 5 % or 35 % bound, where the surrogates have fewer neighbours to learn from.",
+          "- It is a good batch, not the only one. Another random seed or pool gives different compositions; every variant tried still beat random picks.",
           "- BO-16, BO-17 and BO-18 add little; stop after BO-15 if time is short.",
           "- These alloys have no strength case at all. A strength requirement could rule them out later.",
           "- γ_usf is a stand-in for ductility: ρ = −0.66 with measured strain on 13 alloys, and VEC does as well.",
