@@ -174,7 +174,7 @@ def report() -> str:
          "([source](https://github.com/amkrajewski/ULTERA-contribute-amkrajewski)). The plan and pass marks "
          "(`docs/preregistration/2026-12-22-new-strength-data.md`) were pushed to GitHub before any value was read. "
          "Nothing was fitted.\n",
-         "**How far the data are checked.** Eight of the 27 values were seen in excerpts of the papers themselves, and none was "
+         "**How far the data are checked.** Eight of the 27 main values were seen in excerpts of the papers themselves, and none was "
          "contradicted. The other 19, including the whole W25Mo19Ta34Nb17V5 series, rest on the transcription "
          "(`docs/research/run-2026-12-22/factcheck-strength-data.md`). The main verdict does not depend on them: the three "
          f"room-temperature values confirmed by an abstract alone carry {conf.sum():.0f} MPa of error, and check (a) allows "
